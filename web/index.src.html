@@ -1308,6 +1308,7 @@ function draw(fade){
   blob = null; const job = ++blobJob;
   clearTimeout(draw.t); draw.t = setTimeout(()=>cv.toBlob(b=>{ if (job===blobJob) blob=b }, 'image/png'), 250);
   const busy = $('phone').classList.contains('busy');
+  $('follow').checked = S.follow && fromAlbum();
   const crating = isCrate(S.layout); if (!saving) $('saveboth').textContent = crating ? 'Save crate' : 'Save both'; $('saveboth').setAttribute('aria-label',crating ? 'Save crate, one lock screen picture for each album' : 'Save both, one picture for the lock screen and one for the home screen'); if (crating) fetchShelves();
   $('save').disabled = (busy || !use.length) && !!store.get('token'); $('saveboth').disabled = busy || !use.length;
   const when = {short_term:'the last 4 weeks',medium_term:'the last 6 months',long_term:'the last year'}[got];
@@ -1483,13 +1484,16 @@ radios('arrange','arrange',[['played','Most played'],['colour','By color']]);
 $('size').onchange = e => { const v = e.target.value; if (v==='shelf') S.shelves = true; else { S.size = v; if (!S.clock) S.shelves = false } change() };
 $('bg').onchange = e => { drawSwatches.hold = false; const v=e.target.value; if (isHex(v)) { S.bg='own'; S.tint=v } else S.bg=v; e.target.id==='tint' && e.target.blur(); change() };
 $('bg').oninput = e => { if (e.target.id==='tint') { drawSwatches.hold = true; S.bg='own'; S.tint=e.target.value; e.target.parentElement.querySelector('i').style.background=S.tint; draw() } };
-for (const k of ['singles','fade','mix','follow']) $(k).onchange = e => { S[k]=e.target.checked; change() };
+/* Only Deep, Rich and Light come from the album. With a fixed color the switch reads off, and turning it on picks Rich. */
+const fromAlbum = () => ['deep','rich','light'].includes(S.bg);
+$('follow').onchange = e => { S.follow = e.target.checked; if (S.follow && !fromAlbum()) S.bg = 'rich'; change() };
+for (const k of ['singles','fade','mix']) $(k).onchange = e => { S[k]=e.target.checked; change() };
 function screenFor(lock){ if (S.clock===lock) return; S.clock=lock; sync(); change();
   const c = $('cap'), was = c.textContent, tip = 'Touch and hold the preview to hide the icons'; if (!lock && was && !store.get('peeked')) { c.textContent = tip; setTimeout(()=>{ if (c.textContent===tip) c.textContent = was },3500) } }
 $('clock').onchange = $('homescreen').onchange = () => screenFor($('clock').checked);
 function sync(){
   for (const n of ['layout','range','arrange']) { const r=$(n+'-'+S[n]); if (r) r.checked = true }
-  $('singles').checked=S.singles; $('fade').checked=S.fade; $('mix').checked=S.mix; $('follow').checked=S.follow; $('followrow').hidden = S.layout!=='crate'; $('mixrow').hidden = !isCrate(S.layout) || !store.get('token'); $('clock').checked=!!S.clock; $('homescreen').checked=!S.clock;
+  $('singles').checked=S.singles; $('fade').checked=S.fade; $('mix').checked=S.mix; $('followrow').hidden = S.layout!=='crate'; $('mixrow').hidden = !isCrate(S.layout) || !store.get('token'); $('clock').checked=!!S.clock; $('homescreen').checked=!S.clock;
   $('arrange-played').nextSibling.textContent = source.length && myOrder().length ? 'My order' : isOwn ? 'As added' : 'Most played';
   $('undo').disabled = !past.length;
 }
