@@ -2,7 +2,7 @@ import sys,io,json,re,time,hashlib,base64,pathlib
 from urllib.parse import urlparse,parse_qs
 from PIL import Image
 from playwright.sync_api import sync_playwright
-SRC=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else '/home/claude/sleeves/index.src.html').read_text()
+SRC=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else pathlib.Path(__file__).resolve().parent.parent/'index.src.html').read_text()
 COV=pathlib.Path('/home/claude/sleeves/covers.js').read_text()
 APP='https://sleeves.test/app/'; CID='0123456789abcdef'*2; CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*'}
 def png(i):

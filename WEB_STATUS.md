@@ -18,7 +18,7 @@ Quality: beats speed. Run all tests after the last change and never loosen one. 
 To go back: commit dbba8f4.
 1. **Save both**: one tap saves the lock and home screen pictures as a matching pair, with steps for setting each. Tests: `web/tests/both.py` (11 layouts from both screens), Spotify test 73 of 75. Not tested on a real iPhone: whether the share sheet saves both pictures at once, and the exact wording of Apple's wallpaper buttons.
 
-2. **Top five** (layout `five`, the twelfth): the first album large, the next four beside it, and the first one's record below. On the Home Screen the covers run edge to edge. With fewer than five albums it shows the first cover and its record. It works alone and also under the iPhone app's Lock Screen card (`IPHONE_CARD.md`). Tests: `web/tests/topfive.py`, `both.py` with 12 layouts, `verify_lock.py`, Spotify test 73 of 75. The other 11 layouts are laid out exactly as before in 3,168 cases.
+2. **Top five** (layout `five`, the twelfth): the first album large, the next four beside it, and the first one's record below. On the Home Screen the covers run edge to edge. With fewer than five albums it shows the first cover and its record. It works alone and also under the iPhone app's Lock Screen card (`plan/old/IPHONE_CARD.md`). Tests: `web/tests/topfive.py`, `both.py` with 12 layouts, `verify_lock.py`, Spotify test 73 of 75. The other 11 layouts are laid out exactly as before in 3,168 cases.
 
 ## Live since December 27, 2026: Crate, an experiment
 To go back: commit 7d6aea5 on `main`.
@@ -52,8 +52,18 @@ Tests: `web/tests/crates.py`. Not tested on a real iPhone: the record picker sho
 ## Live since December 27, 2026: Skip these steps next time
 To go back: commit 477ee7f on `main`.
 
-Under Save crate, folded steps for the Save to Setlist shortcut, which replaces the pictures in a Photos album. The owner tested the shortcut on a real iPhone. `IPHONE_WEEKLY_CRATE.md` is the plan to run it weekly from the iPhone app.
+Under Save crate, folded steps for the Save to Setlist shortcut, which replaces the pictures in a Photos album. The owner tested the shortcut on a real iPhone. Step 4 of `IPHONE_PLAN.md` is the plan to run it weekly from the iPhone app.
 
 ## Tried and dropped
 - Choosing the clock color without reading the picture back: same result in 1,148 cases, but no faster in the test browser. Look at speed again only with timings from a real iPhone.
 - Big record, a wallpaper with only a blank record: dropped by the owner, because wallpapers keep album covers.
+
+## On `next`, waiting for the owner's approval (December 27, 2026)
+1. **New versions show up by themselves.** The build stamps a version. On opening, the app looks for a newer one: untouched, it reloads once; later, it shows "There is a new version of Setlist" with an Update button. Offline it says nothing, and it cannot reload in a loop. Works only from the version that contains it onward. Test: `web/tests/update.py`.
+2. **Text no longer runs under the close button** in the sheets; it fades out above. Worst case before: the warning that the shortcut deletes the old crate.
+3. **Vinyl view**: closing right after skipping no longer causes a hidden drawing error. Nothing was visible.
+
+Checked on this build: all suites pass, Spotify test 73 of 75, 3,168 older layouts unchanged, no errors in 560 random taps including offline and full storage, and odd names, 24 albums and four screen sizes looked at. `web/tests/api_test_v2.py` now tests this source by default. Not tested on a real iPhone: how the reload feels when opening from the Home Screen.
+
+## For the iPhone app
+`IPHONE_PLAN.md` is the only plan. `iphone/CrateKit` is tested Swift code that makes the same crates as the web app.
