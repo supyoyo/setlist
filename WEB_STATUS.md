@@ -7,6 +7,7 @@ Updated December 27, 2026.
 - The test files use paths from the workspace they were written in.
 - Fixed since the testers finished: one stuck cover no longer holds up the screen, and a damaged setup step no longer opens an empty Connect sheet.
 - Live on `main` since December 27, 2026. The version before it is commit bbdbd9b, to go back to if needed.
+- Improvement 1, live: the preview no longer sits under the side buttons on computers and iPads. No other change was clearly worth making without the owner trying it first.
 
 ## Working rules from the owner
 Hands-off; make reasonable choices; stop only for money, things that cannot be undone, or a login. Put the update live only if it passes; check the live site after; put the old version back if it is broken. Then up to five small improvements: fixes can go live once they pass, design changes go on a `next` branch with before and after pictures for approval.
