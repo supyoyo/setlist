@@ -16,15 +16,20 @@ for sch,sz in(('light',(393,852)),('dark',(375,667)),('light',(440,956))):
         c=lambda s:(g.evaluate("s=>document.querySelector(s).click()",s),g.wait_for_timeout(700)); cap=lambda:g.inner_text('#cap')
         if sz[0]==393:
             r=g.evaluate("""()=>{const b=[];for(const [W,H] of [[1290,2796],[1170,2532],[1320,2868],[750,1334],[1080,1920],[1290,1720],[1536,2048],[138,300]]){const p=tiles(W,H,1,{layout:'crate',clock:true})[0],d=p.disc;if(p.y<H*.275-1||p.x<0||d.y+d.r>H*.875+1||d.x+d.r>W||d.y-d.r<p.y)b.push([W,H].join())}return b}"""); ok('cover and record inside on eight screens',not r,r)
+        if sz[0]==393:
+            r=g.evaluate("""()=>{const b=[];for(const [W,H] of [[1290,2796],[1170,2532],[1320,2868],[750,1334],[1080,1920],[1290,1720],[1536,2048],[138,300]])for(let n=1;n<=24;n++){const t=tiles(W,H,n,{layout:'crate',clock:false}),id=[W,H,n].join();if(t.length!==n)b.push(id+' count '+t.length);for(const p of t){if(p.x<-1||p.y<-1||p.x+p.s>W+1||p.y+p.s>H+1||!(p.s>8))b.push(id+' out');for(const q of t)if(p!==q&&Math.min(p.x+p.s,q.x+q.s)-Math.max(p.x,q.x)>1&&Math.min(p.y+p.s,q.y+q.s)-Math.max(p.y,q.y)>1)b.push(id+' overlap')}}return b}"""); ok('collage: every album, whole, no overlap, 1 to 24 on eight screens',not r,r[:6])
         c('#layout-crate'); a=cap(); p=f'/tmp/pic/cr_{sz[0]}_page.png'; g.screenshot(path=p)
         seen=[a]
         for k in range(6 if sz[0]==393 else 3):
             q=f'/tmp/pic/cr_{sz[0]}_{k}.png'; g.locator('#phone').screenshot(path=q); f.append(q); g.locator('#cv').click(position={'x':90,'y':190}); g.wait_for_timeout(800); seen.append(cap())
         ok(f'{sz} each tap shows another album',len(set(seen))==len(seen),seen); ok(f'{sz} no request while locked',not calls,calls)
-        c('#homescreen'); g.wait_for_timeout(1500); q=f'/tmp/pic/cr_{sz[0]}_home.png'; g.locator('#phone').screenshot(path=q); f.append(q)
+        l=g.locator('#cap a'); ok(f'{sz} link opens the album on show',l.count()==1 and l.get_attribute('href').startswith('https://open.spotify.com/') and l.inner_text()=='Open in Spotify')
+        c('#homescreen'); q=f'/tmp/pic/cr_{sz[0]}_collage.png'; g.locator('#phone').screenshot(path=q); f.append(q)
+        r=g.evaluate("[crateLook(W_,H_,{...S_,clock:true,at:0}).all,crateLook(W_,H_,{...S_,clock:false}).use].map(l=>l.map(a=>a.id).join())"); ok(f'{sz} collage holds the same albums as the crate',r[0]==r[1]); ok(f'{sz} collage asks Spotify for nothing',not calls,calls)
+        c('#size-shelf'); g.wait_for_timeout(1500); q=f'/tmp/pic/cr_{sz[0]}_home.png'; g.locator('#phone').screenshot(path=q); f.append(q)
         s=g.evaluate("shelfLists().map(r=>r.map(a=>a.id))"); flat=sum(s,[]); ok(f'{sz} three shelves, no repeats',len(s)==3 and len(set(flat))==len(flat),[len(x) for x in s])
         ok(f'{sz} asked for the two other periods only',sorted({u.split("time_range=")[1].split("&")[0] for u in calls})==['long_term','short_term'],calls)
-        n=len(calls); c('#clock'); c('#homescreen'); ok(f'{sz} periods asked for once',len(calls)==n)
+        ok(f'{sz} shelves stay chosen',g.evaluate('S_.shelves')); n=len(calls); c('#clock'); c('#homescreen'); ok(f'{sz} periods asked for once',len(calls)==n)
         g.evaluate("document.querySelector('.home').style.display='none'") if g.locator('.home').count() else 0; g.wait_for_timeout(200); q=f'/tmp/pic/cr_{sz[0]}_bare.png'; g.locator('#phone').screenshot(path=q); f.append(q)
         c('#clock'); g.evaluate("document.querySelector('#saveboth').click()"); g.wait_for_function("!document.querySelector('#crategive').disabled",timeout=60000); g.screenshot(path=f'/tmp/pic/cr_{sz[0]}_sheet.png')
         g.locator('#crategive').click(); g.wait_for_timeout(2500); o=g.evaluate('S.at(-1)'); ok(f'{sz} twelve pictures, in order',[x[0] for x in o]==[f'setlist-crate-{k:02}.jpg' for k in range(1,13)],[x[0] for x in o])
@@ -36,12 +41,12 @@ for sch,sz in(('light',(393,852)),('dark',(375,667)),('light',(440,956))):
         ok(f'{sz} right album in each',miss<=6,miss)
         g.evaluate("CANCEL=1"); g.evaluate("document.querySelector('#saveboth').click()"); g.wait_for_timeout(600); early=g.evaluate("document.querySelector('#crategive').disabled"); c('#crate [data-close]'); g.wait_for_timeout(900); ok(f'{sz} (it really was still working)',early); ok(f'{sz} closing early stops the work',g.evaluate('crate.files.length')==0 and not g.locator('#crate').is_visible())
         g.evaluate("()=>{const b=document.querySelector('#saveboth');b.click();b.click()}"); g.wait_for_timeout(50); g.evaluate("document.querySelector('#saveboth').click()"); g.wait_for_function("!document.querySelector('#crategive').disabled",timeout=60000); c('#crategive'); ok(f'{sz} cancelled share can be tried again',g.locator('#crategive').is_enabled() and g.locator('#crate').is_visible()); c('#crate [data-close]')
-        c('#size-s'); ok(f'{sz} six in the crate',cap().endswith('of 6'),cap()); c('#layout-grid'); ok(f'{sz} back to Save both',g.inner_text('#saveboth')=='Save both'); c('#homescreen'); ok(f'{sz} no errors',not g.errors,g.errors)
+        c('#size-s'); ok(f'{sz} six in the crate','of 6' in cap(),cap()); c('#layout-grid'); ok(f'{sz} back to Save both',g.inner_text('#saveboth')=='Save both'); c('#homescreen'); ok(f'{sz} no errors',not g.errors,g.errors)
 # few albums, and samples
 with phone(app=T,init=SH) as g:
     c=lambda s:(g.evaluate("s=>document.querySelector(s).click()",s),g.wait_for_timeout(600)); c('#layout-crate'); ok('samples flip','Samples shown' in g.inner_text('#cap'),g.inner_text('#cap'))
     for n in(1,2,4,7,14):
-        g.evaluate("n=>{const ids=usable().map(a=>a.id);S_.hidden=[...S_.hidden,...ids.slice(n)];draw()}",n) if 0 else g.evaluate("n=>{window.ALL??=usable().map(a=>a.id);S_.hidden=ALL.slice(n);draw()}",n); c('#homescreen'); q=f'/tmp/pic/cr_few_{n}.png'; g.locator('#phone').screenshot(path=q); f.append(q); c('#clock')
+        g.evaluate("n=>{const ids=usable().map(a=>a.id);S_.hidden=[...S_.hidden,...ids.slice(n)];draw()}",n) if 0 else g.evaluate("n=>{window.ALL??=usable().map(a=>a.id);S_.hidden=ALL.slice(n);draw()}",n); c('#homescreen'); n>4 and c('#size-shelf') if n%2 else c('#size-m') if g.locator('#size-m').count() else 0; q=f'/tmp/pic/cr_few_{n}.png'; g.locator('#phone').screenshot(path=q); f.append(q); c('#clock')
     ok('few albums, no errors',not g.errors,g.errors)
 # Spotify refuses the other periods: shelves still show
 old=harness.route
@@ -50,7 +55,7 @@ def route(r,app):
     return old(r,app)
 harness.route=route
 with phone(linked=True,app=T,init=SH) as g:
-    g.evaluate("document.querySelector('#layout-crate').click()"); g.wait_for_timeout(500); g.evaluate("document.querySelector('#homescreen').click()"); g.wait_for_timeout(2500); ok('other periods fail: shelves still show, no message',g.evaluate("shelfLists().length")==3 and not g.locator('#msg').is_visible() and not g.errors,g.errors)
+    g.evaluate("document.querySelector('#layout-crate').click()"); g.wait_for_timeout(500); g.evaluate("document.querySelector('#homescreen').click()"); g.wait_for_timeout(500); g.evaluate("document.querySelector('#size-shelf').click()"); g.wait_for_timeout(2500); ok('other periods fail: shelves still show, no message',g.evaluate("shelfLists().length")==3 and not g.locator('#msg').is_visible() and not g.errors,g.errors)
 harness.route=old
 w,hh=230,500; o=Image.new('RGB',(9*(w+6),((len(f)+8)//9)*(hh+6)),'#777')
 for i,p in enumerate(f): m=Image.open(p).convert('RGB'); m.thumbnail((w,hh)); o.paste(m,(i%9*(w+6),i//9*(hh+6)))

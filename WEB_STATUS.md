@@ -20,8 +20,9 @@ To go back: commit dbba8f4.
 
 2. **Top five** (layout `five`, the twelfth): the first album large, the next four beside it, and the first one's record below. On the Home Screen the covers run edge to edge. With fewer than five albums it shows the first cover and its record. It works alone and also under the iPhone app's Lock Screen card (`IPHONE_CARD.md`). Tests: `web/tests/topfive.py`, `both.py` with 12 layouts, `verify_lock.py`, Spotify test 73 of 75. The other 11 layouts are laid out exactly as before in 3,168 cases.
 
-## Waiting for the owner's OK (branch `next`): Crate, an experiment
-The thirteenth layout, a trial of `ideas/collection`. Lock Screen: one picture per album with a record colored from its cover; tapping the preview flips to the next. Save crate makes 6, 12 or 24 pictures for iPhone's Photo Shuffle set to On Tap. Home Screen: three shelves for 4 weeks, 6 months and 1 year, no album twice. The other two periods are fetched from Spotify only when the shelves are shown; the permission is the same.
+## Live since December 27, 2026: Crate, an experiment
+To go back: commit 7d6aea5 on `main`.
+The thirteenth layout, a trial of `ideas/collection`. Lock Screen: one picture per album with a record colored from its cover; tapping the preview flips to the next. Save crate makes 6, 12 or 24 pictures for iPhone's Photo Shuffle set to On Tap. Home Screen: a collage of the same albums, the owner's choice as the default, or three shelves for 4 weeks, 6 months and 1 year with no album twice. The album on show has an Open in Spotify link. The other two periods are fetched from Spotify only when the shelves are shown; the permission is the same.
 To pivot: everything sits between the two `Crate` marker comments in `web/index.src.html`, plus the lines that mention `crate`. Going back is reverting that one commit. Surprise me never picks it.
 Tests: `web/tests/crate.py`, 0 problems; `both.py`, `topfive.py`, `verify_lock.py` pass; Spotify test 73 of 75; the first 11 layouts laid out exactly as before in 3,168 cases.
 Not testable here: tapping with Photo Shuffle, sharing 12 or 24 pictures at once, and speed and memory on a real iPhone.

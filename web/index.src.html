@@ -440,7 +440,7 @@ dialog img{width:auto;height:min(34dvh,300px);border-radius:18px;box-shadow:0 0 
     <li>In Settings, tap Wallpaper, Add New Wallpaper, then Photo Shuffle.</li>
     <li>Choose Select Photos Manually and pick these pictures.</li>
     <li>Set the shuffle frequency to On Tap, then tap Add.</li>
-    <li>For your Home Screen, tap Home in Setlist and save your shelves. Use that picture under Customize Home Screen.</li>
+    <li>For your Home Screen, tap Home in Setlist and save that picture too. Use it under Customize Home Screen.</li>
   </ol>
   <button class="text" data-close>Done</button>
 </div></dialog>
@@ -463,7 +463,7 @@ const store = {
 };
 const inClaude = !!window.claude?.use;
 
-const S = {layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:''};
+const S = {layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:'',shelves:false};
 { // Saved settings are used only where they are the right kind of value and a choice this version knows
   const was = Object(store.get('settings')), kind = v => Array.isArray(v) ? 'list' : v===null ? 'none' : typeof v, ids = v => Array.isArray(v) ? v.filter(x=>typeof x==='string') : [];
   for (const k in was) if (!(k in S) || kind(was[k])===kind(S[k])) S[k] = was[k];
@@ -875,7 +875,11 @@ function homeTiles(W,H,n,o){
     return done([{x:(1-s)/2, y, s, r:1, disc:{x:W/2, y:(y-r*.26)*W, r:r*W}}]);
   }
 
-  if (o.layout === 'crate') return done([{x:0,y:0,s:Math.min(1,R)}]);      // stands in for the shelves, which paint() draws itself
+  if (o.layout === 'crate') {         // every album in the crate, edge to edge, in rows of growing number: the rows that fit the screen best
+    if (n<5) return homeTiles(W,H,n,{...o,layout:'ranked'});
+    let win, top = -9; const add = (ks,left) => { if (!left) { const v = cover(ks)-(ks[1]===1 ? .15 : 0)-(ks[0]>1 ? .1 : 0); if (v>top) { top = v; win = ks } return }
+      for (let k=ks.at(-1)||1; k<=Math.min(6,left); k++) if (left===k || left>=2*k) add([...ks,k],left-k) }; add([],n); return done(stack(win));
+  }
 
   if (o.layout === 'five') {          // the first cover edge to edge, the next four in a row under it, then the record
     const all = n>4, high = all ? 1.25 : 1, k = Math.min(1,R/(high+.453)), x = (1-k)/2, y = (R-(high+.453)*k)/2, r = k<1 && {r:1};
@@ -1087,7 +1091,7 @@ function drawRecord(c, x, y, r, labelColor){
 }
 /* ========== Crate: an experiment, kept in one place so it can be taken out. ==========
    Lock Screen: one picture per album, made for iPhone's Photo Shuffle, which can change the picture when you tap.
-   Home Screen: three shelves for 4 weeks, 6 months and 1 year. No album appears twice.
+   Home Screen: a collage of the same albums or, if chosen, three shelves for 4 weeks, 6 months and 1 year with no album twice.
    Every record is colored from its cover. The covers themselves stay as they are. */
 const crate = {at:0, lists:{}, asked:''};
 const crateSize = o => ({s:6,m:12,l:24})[sizeFor('crate',o.size)];
@@ -1095,6 +1099,7 @@ const inCrate = o => usable().slice(0,crateSize(o));
 function crateLook(W,H,o){
   const all = inCrate(o); if (!all.length) return {t:[],use:[],all};
   if (o.clock) { const a = all[(o.at ?? crate.at)%all.length]; return {t:tiles(W,H,1,o), use:[a], lead:a, all} }
+  if (!o.shelves) { const t = tiles(W,H,all.length,o); return {t, lead:all[0], all, use:o.arrange==='colour' && all.length>2 ? byColour(all,t,true) : all} }
   const shelves = shelfLists(), use = shelves.flat(); return {t:[], use, lead:use[0], all:use, shelves};
 }
 function shelfLists(){
@@ -1105,11 +1110,11 @@ function shelfLists(){
 }
 /* The other two periods are only fetched when the shelves need them. If that fails, the shelves use the albums already here. */
 async function fetchShelves(){
-  const key = got; if (S.layout!=='crate' || S.clock || isSample || isOwn || !store.get('token') || crate.asked===key || $('phone').classList.contains('busy')) return;
+  const key = got; if (S.layout!=='crate' || S.clock || !S.shelves || isSample || isOwn || !store.get('token') || crate.asked===key || $('phone').classList.contains('busy')) return;
   crate.asked = key; const me = run;
   try {
     for (const r of ['short_term','medium_term','long_term']) if (r!==got && !crate.lists[r]) { const list = (await topAlbums(r)).slice(0,30); await Promise.all(list.map(a=>loadArt(a))); if (me!==run) return; crate.lists[r] = list }
-    if (S.layout==='crate' && !S.clock && got===key) draw(true);
+    if (S.layout==='crate' && !S.clock && S.shelves && got===key) draw(true);
   } catch { /* the shelves already show something */ }
 }
 const oklab = ([r,g,b]) => { const [L,C,h] = oklch(r,g,b); return [L,C*Math.cos(h*Math.PI/180),C*Math.sin(h*Math.PI/180)] };
@@ -1262,7 +1267,10 @@ function draw(fade){
   $('save').disabled = (busy || !use.length) && !!store.get('token'); $('saveboth').disabled = busy || !use.length;
   const when = {short_term:'the last 4 weeks',medium_term:'the last 6 months',long_term:'the last year'}[got];
   if (!busy) $('cap').textContent = isSample ? 'Your top albums as a wallpaper. Samples shown.' : !use.length ? '' : isOwn ? use.length < usable().length ? `${use.length} of your ${usable().length} covers ${use.length===1?'fits':'fit'} this layout` : use.length===1 ? 'Your cover' : `Your ${use.length} covers` : !use.length ? '' : edited() ? `Your picks from ${when}` : `Your top ${use.length === 1 ? 'album' : use.length+(use.some(a=>a.type==='single') ? ' albums and singles' : ' albums')} from ${when}`;
-  if (crating && use.length && !busy) $('cap').textContent = (S.clock ? `${lead.name}, ${look.all.indexOf(lead)+1} of ${look.all.length}` : isSample ? 'Your albums on three shelves' : isOwn ? 'Your covers on shelves' : 'Your 4 weeks, 6 months and year')+(isSample ? '. Samples shown.' : '');
+  if (crating && use.length && !busy) {
+    if (S.clock) { $('cap').textContent = `${lead.name.length>22 ? lead.name.slice(0,21).trimEnd()+'…' : lead.name}, ${look.all.indexOf(lead)+1} of ${look.all.length}.`+(isSample ? ' Samples shown.' : ''); if (/^https:\/\/open\.spotify\.com\//.test(lead.url||'')) $('cap').append(' ',make('a','Open in Spotify',{href:lead.url,target:'_blank',rel:'noopener'})) }
+    else if (S.shelves && !isSample) $('cap').textContent = isOwn ? 'Your covers on shelves' : 'Your 4 weeks, 6 months and year';
+  }
   const about = `${LAYOUTS.find(l=>l[0]===S.layout)[1]} layout for the ${S.clock?'lock':'home'} screen, ${S.bg==='own'?'custom':S.bg} background, ${use.length} album${use.length===1?'':'s'}: ${use.slice(0,6).map(a=>a.name+' by '+a.artist).join(', ')}${use.length>6?` and ${use.length-6} more`:''}.`;
   cv.setAttribute('aria-label', 'Wallpaper preview. '+about); $('savimg').alt = 'Your finished wallpaper. '+about;
   if (source.length && !use.length && !$('phone').classList.contains('busy')) !source.some(a=>art.has(a.id)) ? say("The album covers didn't load.", 'Try again', load) : say(source.some(a=>S.hidden.includes(a.id)) ? 'Every album here is hidden.' : 'Only singles in this period.',
@@ -1290,12 +1298,13 @@ function drawThumbs(){
   drawThumbs.f = requestAnimationFrame(()=>drawThumbs.f = requestAnimationFrame(next));
 }
 function drawSizes(){
-  const n = usable().length, all = [...(SIZES[S.layout] || '')], now = sizeFor(S.layout,S.size), solo = S.layout==='solo';
+  const n = usable().length, all = [...(SIZES[S.layout] || '')], crating = S.layout==='crate', solo = S.layout==='solo', now = crating && !S.clock && S.shelves ? 'shelf' : sizeFor(S.layout,S.size);
   const count = v => S.layout==='crate' ? Math.min(n,crateSize({size:v})) : tiles(W,H,n,{...S,size:v}).length, name = {s:'Small',m:'Medium',l:'Large'};
-  const opts = solo ? all.map(v=>[v,name[v]]) : [...new Map(all.map(v=>[count(v),v]).concat(all.length?[[count(now),now]]:[]))].sort((a,b)=>a[0]-b[0]).map(([c,v])=>[v,c]);
-  const show = opts.length>1 && n>0; $('sizerow').hidden = !show; $('hint').hidden = show; $('sizel').textContent = solo ? 'Size' : S.layout==='crate' ? 'Albums in the crate' : 'Covers';
+  const opts = solo ? all.map(v=>[v,name[v]]) : [...new Map(all.map(v=>[count(v),v]).concat(all.length && now!=='shelf' ? [[count(now),now]] : []))].sort((a,b)=>a[0]-b[0]).map(([c,v])=>[v,c]);
+  if (crating && !S.clock) opts.push(['shelf','Shelves']);
+  const show = opts.length>1 && n>0; $('sizerow').hidden = !show; $('hint').hidden = show; $('sizel').textContent = solo ? 'Size' : crating ? S.clock ? 'Albums in the crate' : 'Collage' : 'Covers';
   $('hint').textContent = !n ? '' : S.layout==='ranked' ? (!isOwn && (S.arrange==='colour' || edited()) ? 'Your first album leads. The rest get smaller.' : isOwn ? 'Your first cover leads. The rest get smaller.' : 'The more you play it, the bigger it gets.') : S.layout==='record' ? `Your first ${isOwn ? 'cover' : 'album'}, with its record.` : S.layout==='five' ? (n>4 ? `Your first five ${isOwn ? 'covers' : 'albums'}, with the first one’s record.` : `Add ${isOwn ? 'covers' : 'albums'} until you have five to fill this one.`) : S.layout==='spiral' ? 'Your first covers, from biggest to smallest.' : `With more ${isOwn ? 'covers' : 'albums'}, you can choose how many show.`;
-  const html = opts.map(([v,l])=>`<label>${l}<input type="radio" name="size" id="size-${v}" value="${v}" aria-label="${solo?l:l+' covers'}"></label>`).join('');
+  const html = opts.map(([v,l])=>`<label>${l}<input type="radio" name="size" id="size-${v}" value="${v}" aria-label="${solo || v==='shelf' ? l : l+' covers'}"></label>`).join('');
   if (drawSizes.was !== html) { $('size').innerHTML = html; drawSizes.was = html }
   const on = $('size-'+now); if (on) on.checked = true;
 }
@@ -1347,7 +1356,7 @@ function coverAt(e){
 cv.onclick = e => {
   if ($('full').open || coverAt.swiped || e.timeStamp-(cv.tapped||-999) < 350) return;
   cv.tapped = e.timeStamp;
-  if (S.layout==='crate') { if (S.clock && !sel) flip(); else choose(null); return }
+  if (S.layout==='crate') { if (S.clock && !sel) return flip(); if (S.clock || S.shelves) return choose(null) }
   const a = coverAt(e);
   if (sel?.mode==='move' && a) { const from = sel.id; sel = null; if (a.id!==from) { swap(from,a.id,true); sync(); change(); tell('Swapped') } else drawEdit(); return }
   choose(a && a.id!==sel?.id ? a.id : null);
@@ -1426,7 +1435,7 @@ const radios = (box, name, opts, inner) => { $(box).innerHTML = opts.map(([v,l])
 radios('lay','layout',LAYOUTS,v=>`<canvas data-v="${v}" width="138" height="300" aria-hidden="true"></canvas>`);
 radios('range','range',[['short_term','4 weeks'],['medium_term','6 months'],['long_term','1 year']]);
 radios('arrange','arrange',[['played','Most played'],['colour','By color']]);
-$('size').onchange = e => { S.size=e.target.value; change() };
+$('size').onchange = e => { const v = e.target.value; if (v==='shelf') S.shelves = true; else { S.size = v; if (!S.clock) S.shelves = false } change() };
 $('bg').onchange = e => { drawSwatches.hold = false; const v=e.target.value; if (isHex(v)) { S.bg='own'; S.tint=v } else S.bg=v; e.target.id==='tint' && e.target.blur(); change() };
 $('bg').oninput = e => { if (e.target.id==='tint') { drawSwatches.hold = true; S.bg='own'; S.tint=e.target.value; e.target.parentElement.querySelector('i').style.background=S.tint; draw() } };
 for (const k of ['singles','fade']) $(k).onchange = e => { S[k]=e.target.checked; change() };
