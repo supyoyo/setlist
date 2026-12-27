@@ -1,0 +1,8 @@
+{
+  "name": "Setlist",
+  "short_name": "Setlist",
+  "display": "standalone",
+  "scope": "./",
+  "background_color": "#f4623a",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
