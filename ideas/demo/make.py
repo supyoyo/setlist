@@ -45,7 +45,8 @@ js='''
     if (still.matches) return done(); $('home').animate([{scale:.86,opacity:.2},{scale:1,opacity:1}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'});
     c.animate([{translate:'0 0'},{translate:'0 -102%'}],{duration:430,easing:'cubic-bezier(.35,.1,.2,1)',fill:'forwards'}).onfinish = done };
   const relock = () => { if (moving || S.clock) return; moving = true; dark.classList.add('on'); setTimeout(()=>{ show(true); setTimeout(()=>{ dark.classList.remove('on'); moving = false },260) },260) };
-  const open = on => { $('demo').hidden = on; (on ? $('phonebox') : $('dbox')).append(phone); if (!on) { show(S.clock) } else { draw(); tab('layout'); reveal('layout-'+S.layout) } };
+  crate.plain = true;      /* the phone's own Lock Screen has no lift animation; the app does */
+  const open = on => { crate.plain = !on; $('demo').hidden = on; (on ? $('phonebox') : $('dbox')).append(phone); if (!on) { show(S.clock) } else { draw(); tab('layout'); reveal('layout-'+S.layout) } };
   let y0, x0, t0; const box = $('dbox');
   box.addEventListener('pointerdown',e=>{ x0 = e.clientX; y0 = e.clientY; t0 = 1 });
   addEventListener('pointerup',e=>{ if (!t0 || $('demo').hidden) return; t0 = 0; const dx = e.clientX-x0, dy = e.clientY-y0; if (dy<-45 && Math.abs(dy)>Math.abs(dx)) { box.swiped = Date.now(); unlock() } else if (dy>70 && dy>Math.abs(dx) && !S.clock) { box.swiped = Date.now(); relock() } else if (Math.hypot(dx,dy)>14) box.swiped = Date.now() });
