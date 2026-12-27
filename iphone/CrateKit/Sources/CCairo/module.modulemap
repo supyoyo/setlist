@@ -1,0 +1,1 @@
+module CCairo { header "shim.h" link "cairo" link "jpeg" export * }
