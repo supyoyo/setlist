@@ -75,7 +75,7 @@ def signin(b):
   t.g.fill('#cid',CID); t.g.click('#go'); t.g.wait_for_timeout(1500); s=t.st(); a=t.auth[0]; p=t.toks[0]
   ck('S256',a['code_challenge']==base64.urlsafe_b64encode(hashlib.sha256(p['code_verifier'].encode()).digest()).rstrip(b'=').decode() and a['code_challenge_method']=='S256' and 43<=len(p['code_verifier'])<=128)
   ck('redirect equal',a['redirect_uri']==p['redirect_uri']==APP,p['redirect_uri']); ck('params',p['grant_type']=='authorization_code' and p['client_id']==CID and a['scope']=='user-top-read')
-  ck('url clean',s['url']==APP+'?id='+CID,s['url']); ck('connected',s['conn']=='Spotify settings' and 'Your top 20' in s['cap'],s); ck('pkce gone',t.ls('pkce') is None)
+  ck('url clean',s['url']==APP+'?id='+CID,s['url']); ck('connected',s['conn']=='Spotify settings' and 'Your top 24' in s['cap'],s); ck('pkce gone',t.ls('pkce') is None)
   t.g.reload(); t.g.wait_for_timeout(900); ck('reopen',len(t.toks)==1 and t.st()['conn']=='Spotify settings'); ck('no errors',not t.err,t.err)
 @test
 def installed_copy(b):

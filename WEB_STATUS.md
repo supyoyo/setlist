@@ -3,7 +3,7 @@ Updated December 27, 2026.
 
 - `web/index.src.html` is the source, `web/covers.js` the sample art. `python3 web/build.py` joins them into `web/dist/index.html`, the one file that goes live as `index.html` on `main`.
 - This source holds the redesign (11 layouts, full-page Home Screen, new backgrounds, Vinyl view) with every tester's fixes applied.
-- Spotify test (`web/tests/api_test_v2.py`): 72 of 75. Three failures are expected: "page 2 fails" (expects 50 albums, the app loads 45 on purpose), "storage blocked: sign-in" (cannot work without storage) and "connected" (expects 20 albums, Ranked now shows 24). The tests were left as they are; the owner can approve changing that 20 to 24.
+- Spotify test (`web/tests/api_test_v2.py`): 73 of 75 is a pass. Two failures are expected: "page 2 fails" (expects 50 albums, the app loads 45 on purpose) and "storage blocked: sign-in" (cannot work without storage). The expected album count in "connected" went from 20 to 24 with the owner's approval, because Ranked now shows 24.
 - The test files use paths from the workspace they were written in.
 - Fixed since the testers finished: one stuck cover no longer holds up the screen, and a damaged setup step no longer opens an empty Connect sheet.
 - Live on `main` since December 27, 2026. The version before it is commit bbdbd9b, to go back to if needed.
