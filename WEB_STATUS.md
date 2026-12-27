@@ -27,7 +27,8 @@ To pivot: everything sits between the two `Crate` marker comments in `web/index.
 Tests: `web/tests/crate.py`, 0 problems; `both.py`, `topfive.py`, `verify_lock.py` pass; Spotify test 73 of 75; the first 11 layouts laid out exactly as before in 3,168 cases.
 Not testable here: tapping with Photo Shuffle, sharing 12 or 24 pictures at once, and speed and memory on a real iPhone.
 
-## Waiting for the owner's OK (branch `next`): Crate becomes Dig
+## Live since December 27, 2026: Crate becomes Dig
+To go back: commit b6124e1 on `main`.
 - Crate now shows an open crate at the bottom that stays still; each picture lifts out another album and leaves its slot empty, so the phone's own fade looks like flipping. The background follows the first album and does not change.
 - The earlier look with the larger record is its own layout, Color vinyl (`vinyl`).
 - Forgotten favorites: albums in the top 25 of the year that are missing from the last 4 weeks. 1 of 6, 3 of 12 or 5 of 24. The caption says so. A switch under Time range turns them off.
