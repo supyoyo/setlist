@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Setlist</title>
-<meta name="claude:search" content="Setlist is a phone app that turns a person's most played albums into a lock screen wallpaper. They connect a music account, pick a layout, time range and background, hide albums they don't want, and save the image. An editor-style screen with a phone preview, coloured by the top album cover. Also known as an album cover wallpaper maker or album collage generator.">
+<meta name="claude:search" content="Setlist is a phone app that turns a person's most played albums into a lock screen wallpaper. They connect a music account, pick one of ten layouts, a time range and a background, reorder or hide albums, preview lock and home screens, and save the image. An editor-style screen with a phone preview, coloured by the top album cover. Also known as an album cover wallpaper maker or album collage generator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,13 +16,15 @@
 <style>
 /* The whole interface takes its hue (--h) and strength (--c) from the top album cover. */
 :root{color-scheme:light dark;--h:35;--c:1;
- --bg:light-dark(oklch(.87 calc(.1*var(--c)) var(--h)),oklch(.27 calc(.065*var(--c)) var(--h)));
- --panel:light-dark(oklch(.965 calc(.022*var(--c)) var(--h)),oklch(.2 calc(.04*var(--c)) var(--h)));
+ --bg:light-dark(oklch(.87 calc(.1*var(--c)) var(--h)),oklch(.21 calc(.05*var(--c)) var(--h)));
+ --panel:light-dark(oklch(.965 calc(.022*var(--c)) var(--h)),oklch(.265 calc(.05*var(--c)) var(--h)));
  --ink:light-dark(oklch(.22 calc(.06*var(--c)) var(--h)),oklch(.96 calc(.02*var(--c)) var(--h)));
  --soft:light-dark(oklch(.4 calc(.06*var(--c)) var(--h)),oklch(.8 calc(.04*var(--c)) var(--h)));
- --well:light-dark(oklch(.9 calc(.05*var(--c)) var(--h)),oklch(.29 calc(.055*var(--c)) var(--h)));
- --chip:light-dark(#fff,oklch(.42 calc(.08*var(--c)) var(--h)))}
-@supports not (color:light-dark(#fff,#000)){:root{color-scheme:light;--bg:oklch(.87 calc(.1*var(--c)) var(--h));--panel:oklch(.965 calc(.022*var(--c)) var(--h));--ink:oklch(.22 calc(.06*var(--c)) var(--h));--soft:oklch(.4 calc(.06*var(--c)) var(--h));--well:oklch(.9 calc(.05*var(--c)) var(--h));--chip:#fff}}
+ --well:light-dark(oklch(.9 calc(.05*var(--c)) var(--h)),oklch(.34 calc(.06*var(--c)) var(--h)));
+ --chip:light-dark(#fff,oklch(.45 calc(.08*var(--c)) var(--h)));
+ --glass:light-dark(oklch(.93 calc(.06*var(--c)) var(--h)/.62),oklch(.36 calc(.06*var(--c)) var(--h)/.62));
+ --rim:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.2))}
+@supports not (color:light-dark(#fff,#000)){:root{color-scheme:light;--bg:oklch(.87 calc(.1*var(--c)) var(--h));--panel:oklch(.965 calc(.022*var(--c)) var(--h));--ink:oklch(.22 calc(.06*var(--c)) var(--h));--soft:oklch(.4 calc(.06*var(--c)) var(--h));--well:oklch(.9 calc(.05*var(--c)) var(--h));--chip:#fff;--glass:oklch(.93 calc(.06*var(--c)) var(--h)/.62);--rim:rgb(0 0 0/.1)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -39,157 +41,273 @@ a{color:inherit}h1,h2,p,ol{margin:0}
 <body>
 <style>
 .app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px 6px}
-h1{font:400 24px/1 "Dela Gothic One","Instrument Sans",sans-serif}
-.pill{white-space:nowrap;flex:none;min-height:44px;padding:0 18px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:600}
-.pill.quiet{background:none;color:var(--ink);padding:0 4px;text-decoration:underline;text-underline-offset:4px}
-.stage{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:8px;padding:6px 18px 12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px 4px}
+h1{flex:none;font:400 24px/1 "Dela Gothic One","Instrument Sans",sans-serif}
+.ic{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pill{line-height:1.15;min-height:44px;padding:0 16px;border-radius:22px;background:var(--glass);font-size:15px;font-weight:600}
+.stage{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:10px;padding:8px 14px 12px}
 .phonebox{height:100%;width:100%;display:grid;place-items:center;container-type:size}
-.phone{position:relative;aspect-ratio:var(--ar,.4615);width:min(100cqw,calc(100cqh*var(--ar,.4615)));border-radius:calc(min(100cqw,100cqh*var(--ar,.4615))*.13);overflow:hidden;background:#222;box-shadow:0 0 0 5px #17171a,0 14px 40px -12px rgb(0 0 0/.45);container-type:inline-size}
-.phone canvas{display:block;width:100%;height:100%;transition:opacity .25s}
-.busy canvas{opacity:.35}
-.clock{position:absolute;inset:8% 0 auto;text-align:center;pointer-events:none;color:var(--clock,#fff);line-height:1}
+/* The phone. Everything on top of the canvas is only for show and is never in the saved picture. */
+.phone{--w:min(100cqw,calc(100cqh*var(--ar,.4615)));position:relative;aspect-ratio:var(--ar,.4615);width:var(--w);border-radius:calc(var(--w)*.13);background:#111;box-shadow:0 0 0 1px #3b3b40,0 0 0 5px #111114,0 0 0 6px var(--rim),0 24px 48px -20px rgb(0 0 0/.55),0 6px 14px -6px rgb(0 0 0/.3);container-type:inline-size}
+.phone canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+#cv{touch-action:manipulation;cursor:pointer;transition:opacity .25s}
+#ghost{pointer-events:none;opacity:0}
+.busy #cv{opacity:.4}.busy.wait #cv{animation:wait 1.6s ease-in-out infinite alternate}
+@keyframes wait{from{opacity:.95}to{opacity:.55}}
+.lock,.home{position:absolute;inset:0;pointer-events:none;color:var(--clock,#fff);transition:opacity .25s}
+.phone:not(.ishome) .home,.ishome .clock,.ishome .torch{opacity:0}
+.clock{position:absolute;inset:9.2% 0 auto;text-align:center;line-height:1;font-family:-apple-system,system-ui,"Instrument Sans",sans-serif}
 .clock span{display:block;font-weight:600;font-size:5.6cqw}
-.clock b{display:block;font-weight:600;font-size:25cqw;letter-spacing:-.03em;margin-top:.04em;font-variant-numeric:tabular-nums}
-.msg{position:absolute;z-index:2;inset:auto 18px 8px;max-width:420px;margin:auto;box-shadow:0 10px 30px -8px rgb(0 0 0/.5);background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;text-align:center;font-size:15px}
-.msg button{margin-top:10px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--panel);font-weight:600}
-.cap{font-size:14px;color:var(--ink);text-align:center;min-height:20px;text-wrap:balance}
+.clock b{display:block;font-weight:600;font-size:24.5cqw;letter-spacing:-.025em;margin-top:.03em;font-variant-numeric:tabular-nums}
+.island{position:absolute;top:1.35%;left:50%;width:31%;height:4.3%;translate:-50% 0;border-radius:9cqw;background:#000}
+.flat .island,.flat .bar{display:none}
+.torch{position:absolute;bottom:5.6%;width:12.8%;aspect-ratio:1;border-radius:50%;background:rgb(28 28 30/.62);color:#fff;display:grid;place-items:center;transition:opacity .25s}
+.torch svg{width:50%;height:50%}
+.torch:nth-of-type(1){left:11.5%}.torch:nth-of-type(2){right:11.5%}
+.bar{position:absolute;bottom:.95%;left:50%;width:35%;height:.6%;border-radius:9cqw;translate:-50% 0;background:currentColor}
+.home i{position:absolute;width:16%;aspect-ratio:1;border-radius:3.8cqw;box-shadow:0 .4cqw 1.4cqw rgb(0 0 0/.18)}
+.home .tray{left:3.4%;right:3.4%;width:auto;aspect-ratio:auto;height:10.6%;bottom:2.8%;border-radius:8.6cqw;background:rgb(235 235 240/.5);box-shadow:none}
+#ring{position:absolute;pointer-events:none;border-radius:2px;box-shadow:0 0 0 2px #fff,0 0 0 4px #111}
+/* Controls either side of the phone */
+.side{position:absolute;bottom:46px;display:grid;padding:4px;border-radius:20px;background:var(--glass)}
+.side.l{left:14px}.side.r{right:14px}
+.side button,.side label{position:relative;display:grid;place-items:center;align-content:center;gap:2px;min-width:56px;min-height:52px;border-radius:16px;font-size:12px;line-height:1.2;font-weight:600;cursor:pointer}
+.side label:has(:checked){background:var(--chip);box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.side button:disabled{opacity:.42;cursor:default}
+.side input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.msg{position:absolute;z-index:2;inset:auto 18px 10px;max-width:420px;margin:auto;box-shadow:0 16px 40px -12px rgb(0 0 0/.5);background:var(--panel);color:var(--ink);border-radius:22px;padding:18px 18px 16px;text-align:center;font-size:15px;text-wrap:balance}
+.msg button{margin-top:12px;min-height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--panel);font-weight:600}
+.cap{font-size:14px;color:var(--ink);text-align:center;min-height:20px;line-height:20px;text-wrap:balance}
+@media(max-height:700px){.side button,.side label{min-height:46px}.stage{gap:8px;padding-bottom:8px}.side{bottom:36px}}
+#full{width:100vw;max-width:none;height:100dvh;max-height:none;background:#000;margin:0;border-radius:0;overflow:hidden;animation-name:fade}
+#full[open]{display:grid;place-items:center;container-type:size}
+#full .phone{border-radius:calc(var(--w)*.12);box-shadow:none}
+#full #ring{display:none}
+#unfull{position:absolute;inset:0;width:100%;height:100%;opacity:0;scale:1!important}
 </style>
+<svg hidden aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.2c1.6 0 2.7.7 3.6 2l4 6c.9 1.3 2 2 3.6 2H21M3 17h3.200c1.6 0 2.7-.7 3.6-2M13.8 9c.9-1.3 2-2 3.6-2H21M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5V4.500A1.5 1.5 0 0 0 14 3H5a2 2 0 0 0-2 2v9a1.5 1.5 0 0 0 1.5 1.500H5"/></symbol>
+  <symbol id="i-first" viewBox="0 0 24 24"><path d="M5 4h14M12 20V9M7 13.5 12 8.500l5 5"/></symbol>
+  <symbol id="i-hide" viewBox="0 0 24 24"><path d="M10 5.300A9.8 9.8 0 0 1 12 5c5 0 8.3 4.2 9.5 7a14 14 0 0 1-2.7 3.800M6.2 6.700A14 14 0 0 0 2.5 12c1.2 2.8 4.5 7 9.5 7a9.4 9.4 0 0 0 5-1.400M9.9 9.900a3 3 0 0 0 4.2 4.200M3 3l18 18"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24"><path d="M8 3h8v3.500l-2 3V20a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9.500l-2-3zM8 6.200h8M12 12.500v2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M8.5 6 10 4h4l1.5 2H19a2 2 0 0 1 2 2v9.500a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="12.5" r="3.7"/></symbol>
+</svg>
 <div class="app">
 <header>
   <h1>Setlist</h1>
-  <button id="connect" class="pill quiet">Connect Spotify</button>
+  <button id="connect" class="pill">Connect Spotify</button>
 </header>
 <main class="stage">
-  <div class="phonebox"><div class="phone" id="phone">
+  <div class="phonebox" id="phonebox"><div class="phone" id="phone">
     <canvas id="cv" role="img" aria-label="Wallpaper preview"></canvas>
-    <div class="clock" aria-hidden="true"><span id="cdate"></span><b id="ctime"></b></div>
+    <canvas id="ghost" aria-hidden="true"></canvas>
+    <div class="home" id="home" aria-hidden="true"></div>
+    <div class="lock" aria-hidden="true">
+      <span class="island"></span>
+      <div class="torch"><svg class="ic"><use href="#i-torch"/></svg></div><div class="torch"><svg class="ic"><use href="#i-camera"/></svg></div>
+      <section class="clock"><span id="cdate"></span><b id="ctime"></b></section>
+      <span class="bar"></span>
+    </div>
+    <div id="ring" hidden></div>
   </div></div>
+  <div class="side l" role="radiogroup" aria-label="Which screen this is for">
+    <label><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Lock<input type="radio" name="screen" id="clock" value="lock" aria-label="Lock screen"></label>
+    <label><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home<input type="radio" name="screen" id="homescreen" value="home" aria-label="Home screen"></label>
+  </div>
+  <div class="side r">
+    <button id="shuffle" aria-label="Surprise me with another look"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>Surprise</button>
+    <button id="undo" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
+    <button id="expand" aria-label="View full screen"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>View</button>
+  </div>
   <div class="msg" id="msg" role="alert" hidden><p id="msgt"></p><button id="msgb"></button></div>
   <p class="cap" id="cap" aria-live="polite"></p>
+  <p class="sr" id="live" role="status"></p>
 </main>
 
 <style>
-@property --ph{syntax:"<length>";inherits:true;initial-value:158px}
-.dock{--ph:158px}.dock:has(#p-albums:not([hidden])){--ph:min(44dvh,400px)}
-.dock{background:var(--panel);border-radius:24px 24px 0 0;padding:6px 16px calc(12px + env(safe-area-inset-bottom));transition:background .5s,--ph .28s cubic-bezier(.2,.8,.2,1);width:100%;max-width:560px;margin:auto}
+@property --ph{syntax:"<length>";inherits:true;initial-value:194px}
+.dock{--ph:194px;--th:88px}.dock:has(#p-albums:not([hidden])){--ph:min(44dvh,400px)}
+.dock{position:relative;background:var(--panel);border-radius:28px 28px 0 0;padding:6px 16px calc(12px + env(safe-area-inset-bottom));transition:background .5s,--ph .28s cubic-bezier(.2,.8,.2,1);width:100%;max-width:560px;margin:auto;box-shadow:0 -1px 0 var(--rim)}
 .tabs{display:flex;justify-content:space-between;border-bottom:1px solid var(--well)}
-.tabs button{flex:1;min-height:46px;color:var(--soft);font-weight:600;font-size:15px;position:relative}
+.tabs button{white-space:nowrap;flex:1;min-width:min-content;min-height:46px;color:var(--soft);font-weight:600;font-size:15px;position:relative}
 .tabs [aria-selected=true]{color:var(--ink)}
-.tabs [aria-selected=true]::after{content:"";position:absolute;inset:auto 14% -1px;height:3px;border-radius:3px;background:var(--ink)}
-.pane{height:var(--ph);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px 0}
-.pane.tall{justify-content:flex-start}
+.tabs [aria-selected=true]::after{content:"";position:absolute;inset:auto 22% -1px;height:3px;border-radius:3px 3px 0 0;background:var(--ink)}
+.pane{min-height:var(--ph);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px 0 8px}
+.pane.tall{height:var(--ph);justify-content:flex-start}
 .seg{display:flex;background:var(--well);border-radius:14px;padding:3px;flex:none}
-.seg label{flex:1;position:relative;display:grid;place-items:center;min-height:44px;border-radius:11px;font-size:15px;font-weight:600;text-align:center;cursor:pointer}
+.seg label{flex:1;min-width:min-content;padding:0 4px;position:relative;display:grid;place-items:center;min-height:44px;border-radius:11px;font-size:15px;font-weight:600;text-align:center;cursor:pointer;color:var(--soft)}
 .seg input,.lay input,.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.seg label:has(:checked){background:var(--chip);box-shadow:inset 0 0 0 2px var(--ink)}
+.seg label:has(:checked){background:var(--chip);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.16),inset 0 0 0 1.5px var(--ink)}
 label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
-.lay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.lay label{position:relative;display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:600;padding:6px 0;border-radius:12px;cursor:pointer}
-.lay label:has(:checked){background:var(--well);box-shadow:inset 0 0 0 2px var(--ink)}
-.lay svg{height:48px;width:auto;display:block;border-radius:4px;background:var(--ink)}
-.lay rect{fill:var(--panel)}
-.hint{height:50px;display:grid;place-items:center;text-align:center;font-size:14px;color:var(--soft);flex:none}
-.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.sw label{position:relative;display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:600;cursor:pointer;border-radius:12px;padding:5px 0}
-.sw i{width:34px;height:34px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--soft)}
-.sw label:has(:checked) i{box-shadow:0 0 0 3px var(--ink)}
+.row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;font-size:15px;font-weight:600;flex:none}
+/* Rows that scroll sideways run to the edges of the panel */
+.scroll{display:flex;overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:0 12px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;flex:none}
+.scroll::-webkit-scrollbar{display:none}
+.lay label{position:relative;flex:none;display:grid;justify-items:center;gap:7px;min-width:66px;padding:4px 6px 0;font-size:13px;line-height:18px;font-weight:600;color:var(--soft);cursor:pointer}
+.lay canvas{height:var(--th);width:auto;display:block;border-radius:7px;box-shadow:0 0 0 1px var(--rim)}
+.lay label:has(:checked){color:var(--ink)}
+.lay label:has(:checked) canvas{box-shadow:0 0 0 2px var(--panel),0 0 0 4.5px var(--ink)}
+.lay label:has(:focus-visible),.sw label:has(:focus-visible){outline-offset:-3px;border-radius:12px}
+.hint{min-height:50px;display:grid;place-items:center;text-align:center;font-size:14px;color:var(--soft);flex:none}
+.sw label{position:relative;flex:none;width:44px;height:48px;display:grid;place-items:center;cursor:pointer}
+.sw i{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--rim)}
+.any i{background:conic-gradient(from 90deg,#e5484d,#f5a524,#46a758,#0091ff,#8e4ec6,#e5484d)}
+.any.on i,.sw label:has(:checked) i{box-shadow:inset 0 0 0 1px var(--rim),0 0 0 3px var(--panel),0 0 0 5.5px var(--ink)}
 .switch{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;flex:none}
 .switch input{appearance:none;-webkit-appearance:none;width:52px;height:32px;margin:0;border-radius:16px;background:var(--soft);position:relative;cursor:pointer;flex:none;transition:background .2s;opacity:.75}
-.switch input::after{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;border-radius:50%;background:#fff;transition:translate .2s}
+.switch input::after{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;border-radius:50%;background:var(--panel);transition:translate .2s}
 .switch input:checked{background:var(--ink);opacity:1}.switch input:checked::after{translate:20px;background:var(--panel)}
 .list{overflow-y:auto;flex:1;margin:0 -4px;padding:0 4px;list-style:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.list li{display:grid;grid-template-columns:48px 1fr auto auto;align-items:center;gap:10px;padding:5px 0}
-.list canvas{width:48px;height:48px;border-radius:4px;display:block}
-.list strong,.list small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
-.list small{font-size:13px;font-weight:500;color:var(--soft)}
-.list strong{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25}
-.list button{min-width:44px;min-height:44px;font-size:14px;font-weight:600;border-radius:12px;padding:0 8px}
-.list .off canvas,.list .off div{opacity:.45}
-.list .add{display:block}.list .add button{width:100%;background:var(--well);min-height:48px;font-size:15px}
+.list li{display:grid;grid-template-columns:48px 1fr auto 44px;align-items:center;gap:12px;padding:5px 0}
+.list canvas,.cover canvas{width:48px;height:48px;border-radius:4px;display:block}
+.list strong,.list small,.who strong,.who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;line-height:1.3;font-weight:600}
+.list small,.who small{font-size:13px;font-weight:500;color:var(--soft)}
+.list strong{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.list strong a{text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--soft)}
+.list button{min-width:44px;min-height:44px;font-size:14px;font-weight:600;border-radius:12px;padding:0 6px}
+.list .cover{padding:0;border-radius:4px}
+.list [data-k^=h]{justify-self:end;padding:0}
+.list .off canvas{opacity:.4}.list .off strong{color:var(--soft)}
+.list .add{display:block}.list .add button{width:100%;background:var(--well);min-height:48px;border-radius:14px;font-size:15px}
 .list .note{display:block;font-size:13px;color:var(--soft);padding:10px 0}
+/* What you can do with one cover. Sits over the tabs, so the phone does not move. */
+.edit{position:absolute;z-index:1;inset:0 0 calc(72px + env(safe-area-inset-bottom));border-radius:inherit;background:var(--panel);padding:14px 16px 0;display:grid;align-content:center;gap:16px;animation:fade .2s}
+.who{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:12px}
+.who canvas{width:52px;height:52px;border-radius:4px;display:block}
+.who strong{font-size:17px}.who small{font-size:14px}
+.round{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--well)}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.acts button{display:grid;justify-items:center;align-content:center;gap:7px;min-height:78px;border-radius:16px;background:var(--well);font-size:14px;font-weight:600}
+.acts button:disabled{opacity:.45;cursor:default}
+.spare{gap:8px;padding:2px 16px}
+.spare button{flex:none;border-radius:4px}.spare canvas{width:78px;height:78px;border-radius:4px;display:block}
 .save{width:100%;min-height:52px;border-radius:26px;background:var(--ink);color:var(--panel);font-weight:700;font-size:17px;margin-top:4px}
 .save:disabled{opacity:.5}
-@media(max-height:620px){.dock{--ph:140px}.pane{gap:4px;padding:6px 0}.lay svg{height:40px}}
+@media(max-height:700px){.dock{--ph:172px;--th:70px}.pane{padding:6px 0 4px;gap:6px}.acts button{min-height:66px}.edit{gap:10px}}
+@media(max-width:340px){header{flex-wrap:wrap}.side.l{left:4px}.side.r{right:4px}.side{bottom:64px}.app:has(#p-albums:not([hidden])) #shuffle{display:none}.list li{row-gap:0}.list li{grid-template-columns:48px 1fr 44px}.list li>div{grid-column:2/-1}.list [data-k^=f]{grid-column:2;justify-self:end}}
+@media(max-height:520px) and (max-width:899px){body{overflow:auto}.app{height:auto;grid-template-rows:auto 280px auto}}
 @media(min-width:900px) and (min-height:560px){
  .app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 440px;column-gap:24px;padding:12px 40px 28px;max-width:1160px;margin:auto}
- header{grid-column:1/-1}.dock{border-radius:24px;align-self:center;padding:10px 22px 22px}.dock:has(#p-albums:not([hidden])){--ph:420px}}
+ header{grid-column:1/-1}.dock{border-radius:28px;align-self:center;padding:10px 22px 22px}.dock:has(#p-albums:not([hidden])){--ph:420px}
+ .scroll{margin:0 -22px;padding:0 18px;scrollbar-width:thin}.edit{inset-block-end:80px;padding-inline:22px}
+ .side{bottom:50%;translate:0 50%}.side.l{left:12%}.side.r{right:12%}}
+@media(orientation:landscape) and (min-width:560px) and (max-height:559px){
+ body{overflow:hidden}.app{height:100dvh;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.25fr)}
+ header{grid-area:1/1}.stage{grid-area:2/1;padding-bottom:8px}.side{bottom:36px}.side button,.side label{min-height:46px}
+ .dock,.dock:has(#p-albums:not([hidden])){grid-area:1/2/3/3;--ph:calc(100dvh - 124px - env(safe-area-inset-bottom));--th:70px;align-self:end;max-width:none;border-radius:28px 0 0 0}}
+@keyframes fade{from{opacity:0}}
 </style>
 <section class="dock" aria-label="Wallpaper options">
   <div class="tabs" role="tablist">
     <button role="tab" id="t-layout" aria-controls="p-layout">Layout</button>
-    <button role="tab" id="t-time" aria-controls="p-time">Time</button>
     <button role="tab" id="t-colour" aria-controls="p-colour">Color</button>
+    <button role="tab" id="t-time" aria-controls="p-time">Time range</button>
     <button role="tab" id="t-albums" aria-controls="p-albums">Albums</button>
   </div>
   <div class="pane" id="p-layout" role="tabpanel" aria-labelledby="t-layout">
-    <div class="lay" id="lay" role="radiogroup" aria-label="Layout"></div>
-    <div class="seg" id="size" role="radiogroup" aria-label="Cover size"></div>
+    <div class="lay scroll" id="lay" role="radiogroup" aria-label="Layout"></div>
+    <div class="row" id="sizerow" hidden><span id="sizel">Covers</span><div class="seg" id="size" role="radiogroup" aria-labelledby="sizel"></div></div>
     <p class="hint" id="hint"></p>
+  </div>
+  <div class="pane" id="p-colour" role="tabpanel" aria-labelledby="t-colour" hidden>
+    <div class="sw scroll" id="bg" role="radiogroup" aria-label="Background"></div>
+    <label class="switch" for="fade">Soft gradient<input type="checkbox" role="switch" id="fade"></label>
+    <div class="row"><span id="arrl">Order</span><div class="seg" id="arrange" role="radiogroup" aria-labelledby="arrl"></div></div>
   </div>
   <div class="pane" id="p-time" role="tabpanel" aria-labelledby="t-time" hidden>
     <div class="seg" id="range" role="radiogroup" aria-label="Listening period"></div>
     <label class="switch" for="singles">Include singles<input type="checkbox" role="switch" id="singles"></label>
   </div>
-  <div class="pane" id="p-colour" role="tabpanel" aria-labelledby="t-colour" hidden>
-    <div class="sw" id="bg" role="radiogroup" aria-label="Background"></div>
-    <label class="switch" for="clock">Leave room for the clock<input type="checkbox" role="switch" id="clock"></label>
-  </div>
   <div class="pane tall" id="p-albums" role="tabpanel" aria-labelledby="t-albums" hidden>
-    <div class="seg" id="arrange" role="radiogroup" aria-label="Arrange covers"></div>
     <ul class="list" id="list"></ul>
   </div>
+  <div class="edit" id="edit" role="group" aria-label="Change this cover" hidden></div>
   <button class="save" id="save">Save wallpaper</button>
 </section>
 </div>
 
 <style>
-dialog{border:0;padding:0;color:var(--ink);background:var(--panel);width:100%;max-width:560px;max-height:88dvh;margin:auto auto 0;border-radius:24px 24px 0 0;overflow-y:auto;overscroll-behavior:contain}
-dialog::backdrop{background:rgb(0 0 0/.5)}
-dialog>div{padding:22px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:16px}
-dialog h2:focus{outline:0}dialog h2{font:400 22px/1.15 "Dela Gothic One","Instrument Sans",sans-serif;text-wrap:balance}
-dialog ol{padding-left:1.4em;display:grid;gap:14px}dialog li::marker{font-weight:700}
+dialog{border:0;padding:0;color:var(--ink);background:var(--panel);width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:28px 28px 0 0;overflow-y:auto;overscroll-behavior:contain;animation:sheet .34s cubic-bezier(.2,.85,.25,1)}
+dialog::backdrop{background:rgb(0 0 0/.5);animation:fade .25s}
+@keyframes sheet{from{transform:translateY(100%)}}
+#saved{animation-name:fade}
+/* The grabber and close button stay put while a sheet scrolls */
+.grab{position:sticky;z-index:1;top:0;height:0;touch-action:none}
+.grab::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--soft);opacity:.45}
+.grab::after{content:"";position:absolute;inset:0 64px auto;height:28px}
+.grab .round{position:absolute;top:14px;right:14px}
+dialog>.grab+div{padding:28px 20px calc(16px + env(safe-area-inset-bottom));display:grid;gap:16px}
+dialog h2:focus{outline:0}dialog h2{font:400 22px/1.2 "Dela Gothic One","Instrument Sans",sans-serif;text-wrap:balance;padding-right:50px}
+dialog ol{padding-left:1.4em;display:grid;gap:18px}dialog li::marker{font-weight:700}
 dialog a{font-weight:600;text-underline-offset:3px}
-.copy{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:var(--well);border-radius:12px;padding-left:12px;margin-top:8px}
-.copy code{font:500 14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;padding:8px 0;user-select:all;-webkit-user-select:all}
-.copy button{min-height:48px;padding:0 14px;font-weight:700}
-.field{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--soft);background:var(--panel);padding:0 12px;margin-top:6px;font-size:16px}
+.copy{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:var(--well);border-radius:14px;padding:3px 3px 3px 14px;margin-top:10px}
+.copy code{font:500 14px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;padding:8px 0;user-select:all;-webkit-user-select:all}
+.copy button{min-height:44px;padding:0 16px;border-radius:11px;background:var(--chip);font-size:15px;font-weight:600}
+.field{width:100%;min-height:50px;border-radius:14px;border:1.5px solid var(--soft);background:var(--panel);padding:0 14px;margin-top:10px;font-size:16px}
+.field:focus{outline:3px solid var(--ink);outline-offset:1px}
 .field::placeholder{color:var(--soft);opacity:1}
-.err{font-weight:600;font-size:15px}
-.text{min-height:44px;font-weight:600;justify-self:center;padding:0 12px}
-dialog img{width:auto;height:min(34dvh,300px);border-radius:16px;box-shadow:0 0 0 1px var(--soft);justify-self:center;display:block;-webkit-touch-callout:default}
-@media(min-width:900px){dialog{margin:auto;border-radius:24px}}
+.step{display:grid;gap:16px}.step label{font-weight:600}
+.err{font-weight:600;font-size:15px}.err:not(:empty){margin-top:12px}
+.text{min-height:44px;font-weight:600;justify-self:center;padding:0 16px}
+dialog .save+.text{margin-top:-8px}dialog .text+.text{margin-top:-14px}
+dialog img{width:auto;height:min(34dvh,300px);border-radius:18px;box-shadow:0 0 0 1px var(--rim),0 14px 30px -14px rgb(0 0 0/.5);justify-self:center;display:block;-webkit-touch-callout:default}
+@media(min-width:900px){dialog{margin:auto;border-radius:28px}}
 </style>
 <dialog id="setup" aria-labelledby="setuph"><div>
-  <h2 id="setuph">Link your Spotify, once</h2>
-  <p>Spotify asks everyone who runs their own app to register it. It takes about three minutes, and you need Spotify Premium.</p>
-  <ol>
-    <li>Open the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify dashboard</a>, log in and tap Create app. Any name and description will do.</li>
-    <li>Paste this as the Redirect URI, tick Web API if you see it, accept the terms, then save.
-      <div class="copy"><code id="ruri"></code><button id="copyr">Copy</button></div></li>
-    <li><label for="cid">Copy the Client ID from your new app and paste it here.</label>
-      <input class="field" id="cid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="32 letters and numbers" aria-describedby="ciderr">
-      <p class="err" id="ciderr" role="alert"></p></li>
-  </ol>
-  <button class="save" id="go">Connect Spotify</button>
-  <button class="text" data-close>Not now</button>
+  <h2 id="setuph"></h2>
+  <div class="step" id="st1">
+    <p>Spotify asks for a one-time setup before it shares your albums. It takes about five minutes, and you need Spotify Premium.</p>
+    <p>Setlist only reads your top tracks. It can't change anything in your account, and your sign-in stays on this device.</p>
+    <button class="save" data-step="2">Start setup</button>
+    <button class="text" data-step="3">I already have a Client ID</button>
+  </div>
+  <div class="step" id="st2">
+    <ol>
+      <li>Copy this address. You'll paste it on Spotify's page.
+        <div class="copy"><code id="ruri"></code><button id="copyr">Copy</button></div>
+        <p class="err" id="copymsg" role="status"></p></li>
+      <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify's setup page</a> and log in.</li>
+      <li>Tap Create app. Type any name and description.</li>
+      <li>Paste the address into the box called Redirect URIs.</li>
+      <li>Tick Web API if you see it, agree to the terms and tap Save.</li>
+    </ol>
+    <button class="save" data-step="3">I've saved it</button>
+    <button class="text" data-step="1">Back</button>
+  </div>
+  <div class="step" id="st3">
+    <p>On the page for the app you just made, copy the code called Client ID. Leave the Client Secret alone, because Setlist never needs it.</p>
+    <div><label for="cid">Client ID</label>
+      <input class="field" id="cid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Paste it here" aria-describedby="ciderr">
+      <p class="err" id="ciderr" role="alert"></p></div>
+    <button class="save" id="go">Connect Spotify</button>
+    <button class="text" data-step="2">Back to the setup steps</button>
+  </div>
 </div></dialog>
 
 <dialog id="preview" aria-labelledby="prevh"><div>
   <h2 id="prevh">You're in the preview</h2>
-  <p>Everything here works with sample albums, but Claude's preview can't sign in to Spotify. Put the app files on your own free web address and this button connects for real.</p>
-  <p>To see real album covers now, save a few to Photos and add them here.</p>
+  <p>This copy inside Claude can't sign in to Spotify. To see your real albums, open Setlist from your own web address or Home Screen.</p>
+  <p>You can also try real covers here by adding some from Photos.</p>
   <button class="save" id="pickb">Use covers from Photos</button>
   <button class="text" data-close>Keep the samples</button>
 </div></dialog>
 
 <dialog id="account" aria-labelledby="acch"><div>
   <h2 id="acch">Spotify is connected</h2>
-  <p>Setlist only reads your top tracks. Your sign-in stays on this device.</p>
+  <p>Setlist only reads your top tracks. Your sign-in stays on this device. If you disconnect, you can come back without repeating the setup.</p>
   <button class="save" data-close>Done</button>
   <button class="text" id="refresh">Refresh my albums</button>
   <button class="text" id="logout">Disconnect Spotify</button>
 </div></dialog>
+
+<dialog id="full" aria-label="Full screen preview"><button id="unfull" aria-label="Close full screen"></button></dialog>
 
 <dialog id="saved" aria-labelledby="savh"><div>
   <h2 id="savh" tabindex="-1" autofocus>Set it as your wallpaper</h2>
@@ -198,7 +316,8 @@ dialog img{width:auto;height:min(34dvh,300px);border-radius:16px;box-shadow:0 0 
   <ol>
     <li>Open the picture in Photos.</li>
     <li>Tap Share, then Use as Wallpaper.</li>
-    <li>If the covers look cropped, pinch two fingers together. Tap Add, then Set as Wallpaper Pair.</li>
+    <li>If the covers look cropped, pinch two fingers together. Tap Add.</li>
+    <li>Choose Set as Wallpaper Pair for both screens, or Customize Home Screen to give that one its own picture.</li>
   </ol>
   <button class="save" data-close>Done</button>
 </div></dialog>
@@ -1134,8 +1253,10 @@ const store = {
 };
 const inClaude = !!window.claude?.use;
 
-const S = Object.assign({layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[]}, store.get('settings'));
-const keep = () => store.set('settings', S);
+const S = Object.assign({layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:''}, store.get('settings'));
+let last = JSON.stringify(S); const past = [];     // earlier settings, for Undo
+const keep = () => { const now = JSON.stringify(S); if (now!==last) { past.push(last); if (past.length>60) past.shift(); last = now } $('undo').disabled = !past.length; store.set('settings', S) };
+const forget = () => { past.length = 0; last = JSON.stringify(S); $('undo').disabled = true };
 
 /* ---------- Spotify sign-in (authorization code with PKCE, no secret needed) ---------- */
 const REDIRECT = location.origin + location.pathname;
@@ -1173,7 +1294,11 @@ async function tokenCall(params){
 }
 async function finishSignIn(){
   const code = query.get('code'), err = query.get('error'), p = store.get('pkce');
-  if (!code && !err) return cleanUrl();
+  if (!code && !err) {
+    cleanUrl();
+    if (p && !p.told && !store.get('token')) { store.set('pkce',{...p,told:true}); throw new AppError('auth', "Spotify isn't connected yet. If its page showed an error, check the setup steps.") }
+    return;
+  }
   store.del('pkce'); cleanUrl();
   if (err) throw new AppError('auth', err === 'access_denied' ? "Spotify wasn't connected. You can try again whenever you like." : 'Spotify stopped the sign-in. Try connecting again.');
   if (!p || p.state !== query.get('state')) throw new AppError('auth', "That sign-in didn't finish. Tap Connect to try once more.");
@@ -1184,7 +1309,7 @@ const refreshToken = () => refreshing ??= tokenCall({grant_type:'refresh_token',
 async function api(url, retried){
   if (Date.now() > (store.get('token')?.until ?? 0)) await refreshToken();
   let r;
-  try { r = await fetch(url, {headers:{Authorization:'Bearer '+store.get('token')?.access}}) }
+  try { r = await fetch(url, {headers:{Authorization:'Bearer '+store.get('token')?.access}, signal:AbortSignal.timeout?.(12000)}) }
   catch { throw new AppError('network', "Can't reach Spotify. Check your connection and try again.") }
   if (r.status === 401) {
     if (!retried) { await refreshToken(); return api(url, true) }
@@ -1248,9 +1373,11 @@ async function addOwn(files){
   own.push(...added);
   try { await idb('readwrite',st=>{ added.forEach(a=>st.put(a)) }) } catch {}
   await load();
-  if (failed) say(failed===1 ? "One picture couldn't be opened." : `${failed} pictures couldn't be opened.`, 'OK', ()=>{});
+  const extra = files.length-added.length-failed;
+  if (extra > 0) say(`Setlist holds ${MAX} covers, so ${extra} ${extra===1?'was':'were'} left out.`, 'OK', ()=>{});
+  else if (failed) say(failed===1 ? "One picture couldn't be opened." : `${failed} pictures couldn't be opened.`, 'OK', ()=>{});
 }
-async function clearOwn(){ own.forEach(a=>art.delete(a.id)); own=[]; S.pins=[]; S.hidden=[]; keep(); try { await idb('readwrite',st=>st.clear()) } catch {} load() }
+async function clearOwn(){ own.forEach(a=>art.delete(a.id)); own=[]; setOrder([]); S.hidden=[]; keep(); forget(); try { await idb('readwrite',st=>st.clear()) } catch {} load() }
 
 /* ---------- Covers and their colours ---------- */
 const MAX = 45;             // per kind (albums, singles), enough to fill the densest layout
@@ -1270,7 +1397,9 @@ async function loadArt(al){
     const u = al.blob && URL.createObjectURL(al.blob);
     try { im = await loadImage(u || al.src) } catch { return } finally { if (u) URL.revokeObjectURL(u) }
   }
-  art.set(al.id, {im, ...colourOf(im)});
+  const mini = document.createElement('canvas'); mini.width = mini.height = 128;       // for the small previews
+  const x = mini.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im,0,0,128,128);
+  art.set(al.id, {im, mini, ...colourOf(im)});
 }
 function oklch(r,g,b){
   const f = v => (v/=255) <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4; r=f(r);g=f(g);b=f(b);
@@ -1281,54 +1410,122 @@ function oklch(r,g,b){
 function colourOf(im){
   const c = document.createElement('canvas'); c.width = c.height = 24;
   const x = c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0,24,24);
-  const d = x.getImageData(0,0,24,24).data, bins = Array.from({length:18},()=>[0,0,0]); let light = 0, chroma = 0;
-  for (let i=0;i<d.length;i+=4){ const [L,C,H] = oklch(d[i],d[i+1],d[i+2]); light+=L; chroma+=C;
-    const b = bins[H/20|0], w = C*C; b[0]+=w; b[1]+=w*Math.sin(H*Math.PI/180); b[2]+=w*Math.cos(H*Math.PI/180) }
+  const d = x.getImageData(0,0,24,24).data, bins = Array.from({length:18},()=>[0,0,0,0,0]); let light = 0, chroma = 0, A = 0, B = 0;
+  for (let i=0;i<d.length;i+=4){ const [L,C,H] = oklch(d[i],d[i+1],d[i+2]); light+=L; chroma+=C; const sin = Math.sin(H*Math.PI/180), cos = Math.cos(H*Math.PI/180); A+=C*cos; B+=C*sin;
+    const b = bins[Math.min(17,H/20|0)], w = C*C; b[0]+=w; b[1]+=w*sin; b[2]+=w*cos; b[3]+=w*L; b[4]+=w*C }
   const top = bins.reduce((a,b)=>b[0]>a[0]?b:a);
-  return {hue:(Math.atan2(top[1],top[2])*180/Math.PI+360)%360, light:light/576, chroma:chroma/576};
+  const hue = (Math.atan2(top[1],top[2])*180/Math.PI+360)%360, sum = top[0]||1, strong = Math.min(.2,chroma/576*1.5);
+  // accent: the strongest real colour. feel: how the whole cover reads from a distance, for sorting.
+  return {hue, light:light/576, chroma:chroma/576, accent:[top[0]>.02 ? top[3]/sum : light/576, top[0]>.02 ? Math.min(.19,top[4]/sum) : 0, hue],
+    feel:[light/576, A/576*.6+strong*.6*Math.cos(hue*Math.PI/180), B/576*.6+strong*.6*Math.sin(hue*Math.PI/180)]};
 }
 
-/* ---------- Layouts. Covers are never cropped: every tile is a whole square. ---------- */
+/* ---------- Layouts. Covers are never cropped and never overlap: every tile is a whole square. ----------
+   tiles() returns {x, y, s} per cover, first cover first. Extras: r = rounded corners, a = tilt in radians,
+   text = room for the album name beside it.
+   o.clock true is a lock screen (nothing above 27.5%). False is a home screen: calmer, with the covers
+   under the first rows of app icons. */
+const TILT = [-.10,.07,-.04,.11,-.08,.05,.09,-.06,.03,-.11,.08,-.03];
 function tiles(W,H,n,o){
   if (!n) return [];
-  const top = o.clock ? H*.275 : 0, out = [];
-  const place = (h, lowest) => o.clock && lowest ? H-h : top+(H-top-h)/2;
-  if (o.layout === 'ranked') {
+  const out = [], top = H*(o.clock ? .275 : .545), room = H-top;        // edge to edge, down to the bottom
+  const low = H*(o.clock ? .875 : .835), m = W*.075, w = W-2*m;         // framed: clear of the buttons or the dock
+  const size = sizeFor(o.layout, o.size), pick = (l,md,s,x) => ({l,m:md,s,x})[size];
+  const framed = h => top+(low-top-h)/2;
+
+  // Rows of equal squares. Starts from the wanted number of columns and uses fewer when there are few covers.
+  const rows = (want, most, gap, w, room) => {
     let best;
-    for (const start of [1,2]) {
-      const rows = []; let h = 0, used = 0;
-      for (let k=start; k<=6 && used+k<=n && h+W/k<=H-top+1; k++) { rows.push(k); h += W/k; used += k }
-      const score = h/W + Math.min(used,9)*.08;
-      if (rows.length && (!best || score > best.score)) best = {rows,h,score};
+    if (n<4) {                        // one, two or three covers: a stack or a row, whichever is bigger
+      for (const c of gap ? [1,n] : [n]) { const r = n/c, s = Math.min(w/(c+(c-1)*gap), room/(r+(r-1)*gap)); if (!best || s>best.s*1.02) best = {c,s,g:s*gap,r,h:s*(r+(r-1)*gap)} }
+      return best;
     }
-    if (!best) { const s = Math.min(W,H-top); return [{x:(W-s)/2, y:place(s,true), s}] }
-    let y = place(best.h,true);
-    for (const k of best.rows) { for (let i=0;i<k;i++) out.push({x:i*W/k, y, s:W/k}); y += W/k }
+    for (let c = Math.min(want,n); c >= 1; c--) {
+      const s = w/(c+(c-1)*gap), g = s*gap, fit = Math.min(most, Math.floor((room+g)/(s+g)+.001)), r = Math.min(fit, Math.floor(n/c)), h = r*(s+g)-g;
+      if (r && (!best || h > best.h*1.02)) best = {c,s,g,r,h};
+      if (r && (r === most || h >= room*.5)) break;
+    }
+    return best ?? {c:1, s:Math.min(w,room), g:0, r:1, h:Math.min(w,room)};
+  };
+  const lay = (b,x0,y0,extra) => { for (let r=0;r<b.r;r++) for (let i=0;i<b.c;i++) out.push({x:x0+i*(b.s+b.g), y:y0+r*(b.s+b.g), s:b.s, ...extra}) };
+
+  if (o.layout === 'wall' && n!==3) { const b = rows(pick(3,4,5), 9, 0, W, room); lay(b,(W-b.c*b.s)/2,H-b.h); return out }
+
+  if (o.layout === 'ranked' || o.layout === 'wall') {        // each row holds more, smaller covers than the one above
+    let best; const max = Math.min(room, W*1.56);
+    const add = (rs,h,used) => {
+      const score = h/W + Math.min(used,20)*(n<4 ? .6 : .14);
+      if (rs.length && (!best || score > best.score)) best = {rs,h,score};
+      for (let k=(rs.at(-1)||0)+1; k<=6; k++) if (used+k<=n && h+W/k<=max+1 && (rs.length || k<3 || n===3)) add([...rs,k],h+W/k,used+k);
+    };
+    add([],0,0);
+    if (!best) { const s = Math.min(W,room); return [{x:(W-s)/2, y:H-s, s}] }
+    let y = H-best.h;
+    for (const k of best.rs) { for (let i=0;i<k;i++) out.push({x:i*W/k, y, s:W/k}); y += W/k }
     return out;
   }
-  const flush = o.layout === 'wall', foot = flush ? 0 : o.clock ? H*.12 : 0;
-  const m = flush ? 0 : W*.075, g = flush ? 0 : W*.035, w = W-2*m, room = H-top-foot-(o.clock||flush?0:2*m);
-  if (o.layout === 'spotlight') {
-    const s4 = b => (b-3*g)/4;
-    let big = Math.min(w, n>4 ? (room-g+.75*g)/1.25 : room);
-    const small = s4(big), rows = n>4 ? Math.min(2, Math.floor((n-1)/4), Math.floor((room-big)/(small+g)+.001)) : 0;
-    const h = big+rows*(small+g), x0 = (W-big)/2, y0 = top+(H-top-foot-h)/2;
-    out.push({x:x0,y:y0,s:big,r:1});
-    for (let r=0;r<rows;r++) for (let i=0;i<4;i++) out.push({x:x0+i*(small+g), y:y0+big+g+r*(small+g), s:small, r:1});
+
+  if (o.layout === 'steps') {         // a staircase: every column is one cover taller than the last
+    if (n===2) { const s = Math.min(W/2,room/2); return [{x:W-s, y:H-2*s, s}, {x:W-2*s, y:H-s, s}] }
+    let c = Math.min(pick(3,4,6),n); while (c>1 && c*(c+1)/2 > n) c--;
+    let e = 0; while (c*(e+1)+c*(c+1)/2 <= n && (e+1+c)*W/c <= room+1) e++;
+    while (c*W/c > room+1 && c>1 && (c-1+e)*W/c > room) break;
+    const s = Math.min(W/c, room/(c+e)), all = c+e;
+    for (let r=0;r<all;r++) for (let i=c-1;i>=0;i--) if (r >= c-1-i) out.push({x:W-(c-i)*s, y:H-(all-r)*s, s});
     return out;
   }
-  let best;
-  for (let c = Math.min({l:3,m:4,s:5}[o.size], n); c>=1; c--) {
-    const s = (w-(c-1)*g)/c, fit = Math.floor((room+g)/(s+g)+.001), rows = Math.min(fit, Math.floor(n/c)), h = rows*(s+g)-g;
-    if (o.size==='s' && c===5 && h >= room*.55) { best = {c,s,rows,h}; break }
-    if (rows && (!best || h > best.h*1.02)) best = {c,s,rows,h};
-    if (rows && rows === fit) break;
+
+  if (o.layout === 'spiral') {        // squares with Fibonacci sides, each one smaller than the last
+    const fib = [1,1,2,3,5,8,13], k = Math.min(n,o.clock ? 6 : 5), g = W*.016, full = Math.min(w, (low-top)*fib[k-1]/fib[k]), u = full/fib[k-1];
+    let x = (W-full)/2, y = framed(u*fib[k]), a = full, b = u*fib[k];
+    for (let i=0;i<k;i++) {
+      const s = u*fib[k-1-i], d = i%4;
+      out.push({x:x+(d===3 ? a-s : 0)+g/2, y:y+(d===0 ? b-s : 0)+g/2, s:s-g, r:1});
+      if (d%2) { a -= s; if (d===1) x += s } else { b -= s; if (d===2) y += s }
+    }
+    return out;
   }
-  if (!best) { const s = Math.min(w,room); best = {c:1,s,rows:1,h:s} }
-  const x0 = (W-best.c*(best.s+g)+g)/2, y0 = flush ? place(best.h,true) : top+(H-top-foot-best.h)/2;
-  for (let r=0;r<best.rows;r++) for (let i=0;i<best.c;i++) out.push({x:x0+i*(best.s+g), y:y0+r*(best.s+g), s:best.s, r:flush?0:1});
+
+  if (o.layout === 'scatter') {       // tilted covers on a loose brick pattern; the spacing leaves room for the tilt
+    const c = o.clock ? Math.min(pick(2,3,4), Math.ceil(n/3)) : Math.min(pick(2,3,4),n), bottom = o.clock ? H*.985 : low+W*.03, off = c>1 ? .4 : 0;
+    const wide = W*.97/c, r = c===1 ? n : Math.max(1, Math.min(Math.floor((bottom-top)/wide-off+.001), Math.floor(n/c)));
+    const d = Math.min(wide,(bottom-top)/(r+off)), s = d*.82, y0 = top+(bottom-top-(r+off)*d)/2, x0 = (W-c*d)/2, zig = c===1 ? (W*.97-d)/2 : 0;
+    for (let j=0;j<r;j++) for (let i=0;i<c;i++) { const k = j*c+i, a = TILT[(k*5+j)%12], half = s*(Math.cos(a)+Math.abs(Math.sin(a)))/2, slack = d/2-half;
+      const cx = x0+(i+.5)*d+(j%2 ? zig : -zig)*(r>1)+slack*.9*TILT[(k*7+3)%12]/.11, cy = y0+(j+.5+(i%2 ? off : 0))*d+slack*.9*TILT[(k*3+5)%12]/.11;
+      out.push({x:cx-s/2, y:cy-s/2, s, a, r:1}) }
+    return out;
+  }
+
+  if (o.layout === 'poster') {        // covers down the side, names beside them
+    const k = Math.min(n, o.clock ? pick(4,6,8) : pick(2,3,4)), d = (low-top)/Math.max(k,o.clock?4:2), s = d*.84, y0 = framed(k*d-d*.16);
+    for (let i=0;i<k;i++) out.push({x:m, y:y0+i*d, s, r:1, text:{x:m+s+W*.04, w:w-s-W*.04}});
+    return out;
+  }
+
+  if (o.layout === 'solo') { const s = Math.min(W*pick(.85,.6,.36), low-top); return [{x:(W-s)/2, y:framed(s)-(o.clock?W*.02:0), s, r:1}] }
+
+  if (o.layout === 'shelf') {         // one row, low down, with the rest left empty
+    const c = Math.min(n,pick(3,4,5)), s = w/(pick(3,4,5)*1.06-.06), g = s*.06;
+    for (let i=0;i<c;i++) out.push({x:(W-c*(s+g)+g)/2+i*(s+g), y:low-s, s, r:1});
+    return out;
+  }
+
+  if (o.layout === 'spotlight') {     // one big cover with a row or two of runners-up
+    const g = W*.028, across = Math.max(1,Math.min(size==='x' ? 2 : 4, n-1)), lines = n>across ? Math.min(size==='m' && o.clock ? 2 : 1, Math.floor((n-1)/across)) : 0;
+    const big = Math.min(w, lines ? (low-top-lines*g+lines*(across-1)*g/across)/(1+lines/across) : low-top), small = (big-(across-1)*g)/across;
+    const h = big+lines*(small+g), x0 = (W-big)/2, y0 = framed(h);
+    out.push({x:x0, y:y0, s:big, r:1});
+    for (let r=0;r<lines;r++) for (let i=0;i<across;i++) out.push({x:x0+i*(small+g), y:y0+big+g+r*(small+g), s:small, r:1});
+    return out;
+  }
+
+  const b = size==='x' ? rows(3,3,.07,w,low-top) : rows(pick(3,4,5),9,.07,w,low-top);
+  lay(b,(W-b.c*(b.s+b.g)+b.g)/2,framed(b.h),{r:1});
   return out;
 }
+/* Sizes each layout offers, fewest covers first. Buttons are labelled with the number of covers that really show. */
+const SIZES = {ranked:'', wall:'lms', grid:'xlms', spotlight:'xlm', steps:'lms', spiral:'', scatter:'lms', poster:'lms', solo:'sml', shelf:'lms'};
+const sizeFor = (layout, size) => { const all = SIZES[layout] ?? 'xlms'; return all.includes(size) ? size : size==='x' ? all[0] : 'm' };
 
 /* ---------- Drawing ---------- */
 const cv = $('cv'), cx = cv.getContext('2d');
@@ -1337,72 +1534,241 @@ const dpr = Math.min(3, window.devicePixelRatio || 1);
 const W = portrait && screen.width*dpr >= 700 ? Math.round(screen.width*dpr) : 1290;
 const H = portrait && screen.width*dpr >= 700 ? Math.round(screen.height*dpr) : 2796;
 cv.width = W; cv.height = H; $('phone').style.setProperty('--ar', W/H);
+$('phone').classList.toggle('flat', H/W < 2);          // phones with a home button have no island
 
-let source = [], isSample = true, isOwn = false, got = S.range, blob = null, blobJob = 0;
-const ordered = () => { const pin = S.pins.map(id=>source.find(a=>a.id===id)).filter(Boolean);
-  return [...pin, ...source.filter(a=>!S.pins.includes(a.id))].filter(a=>S.singles || a.type!=='single') };
+let source = [], isSample = true, isOwn = false, got = S.range, blob = null, blobJob = 0, shown = {t:[],use:[]};
+
+/* Your own order is kept per listening period, as the ids that come first. Everything else follows by plays. */
+const orderKey = () => isSample ? 'sample' : isOwn ? 'own' : got;
+const myOrder = () => S.order[orderKey()] || [];
+const ordered = () => { const mine = myOrder(), first = mine.map(id=>source.find(a=>a.id===id)).filter(Boolean);
+  return [...first, ...source.filter(a=>!mine.includes(a.id))].filter(a=>S.singles || a.type!=='single') };
 const usable = () => ordered().filter(a=>!S.hidden.includes(a.id) && art.has(a.id));
-const byColour = (a,b) => { const p=art.get(a.id), q=art.get(b.id), gp=p.chroma<.035, gq=q.chroma<.035;
-  return gp-gq || (gp ? q.light-p.light : p.hue-q.hue) };
-const shades = c => ({deep:`oklch(.3 ${(.085*c.k).toFixed(3)} ${c.hue.toFixed(1)})`, light:`oklch(.88 ${(.075*c.k).toFixed(3)} ${c.hue.toFixed(1)})`, black:'#000', white:'#fff'});
+const edited = () => myOrder().length>0 || source.some(a=>S.hidden.includes(a.id));
+function setOrder(ids){ S.order = {...S.order, [orderKey()]:ids} }
+function makeFirst(id){ setOrder([id, ...myOrder().filter(x=>x!==id)]) }
+function swap(a, b, bake){
+  let ids = ordered().map(x=>x.id);
+  if (bake && S.arrange==='colour') { const seen = shown.use.map(x=>x.id); ids = [...seen, ...ids.filter(x=>!seen.includes(x))]; S.arrange='played' }
+  const i = ids.indexOf(a), j = ids.indexOf(b); if (i<0 || j<0) return;
+  [ids[i],ids[j]] = [ids[j],ids[i]]; setOrder(ids.slice(0, Math.max(i,j)+1));
+}
 
-function draw(){
-  const list = usable(), t = tiles(W,H,list.length,S);
-  let use = list.slice(0,t.length);
-  const lead = use[0] && art.get(use[0].id), tone = {hue:lead?.hue ?? 35, k:Math.min(1,(lead?.chroma ?? .1)/.05)};
-  if (S.arrange === 'colour') use = [...use].sort(byColour);
-  const sh = shades(tone);
-  cx.fillStyle = sh[S.bg]; cx.fillRect(0,0,W,H);
-  cx.imageSmoothingQuality = 'high';
-  t.forEach((p,i)=>{
-    const im = art.get(use[i].id).im;
-    if (p.r) { cx.save(); cx.beginPath(); cx.roundRect(p.x,p.y,p.s,p.s,W/390*4); cx.clip(); cx.drawImage(im,p.x,p.y,p.s,p.s); cx.restore() }
-    else { const x=Math.round(p.x), y=Math.round(p.y); cx.drawImage(im,x,y,Math.round(p.x+p.s)-x,Math.round(p.y+p.s)-y) }
+/* By color: start from hue order, then swap covers while that brings similar neighbors closer, in every direction. */
+function byColour(list, t, hero){
+  const info = a => art.get(a.id), use = [...list];
+  const chosen = (hero ? use.slice(1) : use).sort((a,b)=>{ const p=info(a), q=info(b), gp=p.chroma<.035, gq=q.chroma<.035; return gp-gq || (gp ? q.light-p.light : (p.hue+340)%360-(q.hue+340)%360) });
+  const seq = hero ? [use[0],...chosen] : chosen, from = hero ? 1 : 0;
+  const mid = t.map(p=>[p.x+p.s/2, p.y+p.s/2, p.s]);
+  const near = mid.map((p,i)=>mid.flatMap((q,j)=>{ const d=Math.hypot(p[0]-q[0],p[1]-q[1])/((p[2]+q[2])/2); return i!==j && d<1.6 ? [[j,1/(d*d)]] : [] }));
+  const f = seq.map(a=>info(a).feel), gap = (a,b) => (a[0]-b[0])**2*.6+(a[1]-b[1])**2+(a[2]-b[2])**2;
+  const cost = (i,v,skip,other) => near[i].reduce((s,[j,k])=>s+k*gap(v, j===skip ? other : f[j]),0);
+  for (let pass=0, moved=true; moved && pass<10; pass++) { moved = false;
+    for (let i=from;i<seq.length;i++) for (let j=i+1;j<seq.length;j++) {
+      const now = cost(i,f[i])+cost(j,f[j]), then = cost(i,f[j],j,f[i])+cost(j,f[i],i,f[j]);
+      if (then < now-1e-6) { [seq[i],seq[j]]=[seq[j],seq[i]]; [f[i],f[j]]=[f[j],f[i]]; moved = true }
+    } }
+  return seq;
+}
+const HERO = ['ranked','spotlight','spiral','steps','solo'];     // the first cover keeps its place in these
+function compose(W, H, o){
+  const list = usable(), t = tiles(W,H,list.length,o), use = list.slice(0,t.length);
+  return {t, lead:use[0], use: o.arrange==='colour' && use.length>2 ? byColour(use,t,HERO.includes(o.layout)) : use};
+}
+
+/* Backgrounds are [lightness, chroma, hue]. Deep and Light follow the first album. */
+const css = ([l,c,h]) => `oklch(${l.toFixed(3)} ${c.toFixed(3)} ${h.toFixed(1)})`;
+const hexLab = s => oklch(...[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)));
+const isHex = s => /^#[0-9a-f]{6}$/i.test(s||'');
+const toneOf = a => { const i = a && art.get(a.id); return {hue:i?.hue ?? 35, k:Math.min(1,(i?.chroma ?? .1)/.05)} };
+const grounds = c => ({deep:[.3,.085*c.k,c.hue], light:[.88,.075*c.k,c.hue], black:[0,0,0], white:[1,0,0]});
+const ground = (o, tone) => o.bg==='own' && isHex(o.tint) ? hexLab(o.tint) : grounds(tone)[o.bg] ?? grounds(tone).deep;
+/* The gradient runs from the background to a neighboring colour found on the covers, up behind the clock.
+   It is worked out from colour values, never from the pictures, and mixed in OKLCH so it stays clean. */
+function paintGround(c, W, H, base, o, use){
+  c.fillStyle = css(base); c.fillRect(0,0,W,H);
+  if (!o.fade) return;
+  const [L,C,h] = base, plain = C<.02, turn = x => (x-h+540)%360-180;
+  const other = accents(use).map(p=>p.lab).find(p=>plain || (g=>g>18 && g<120)(Math.abs(turn(p[2]))));
+  const hue = plain ? (other?.[2] ?? h) : h; let bend = plain ? 0 : other ? Math.sign(turn(other[2]))*Math.min(55,Math.abs(turn(other[2]))) : 28;
+  const brown = x => { x = (x+360)%360; return x>48 && x<135 };              // dark yellows turn to mud, so go the other way round
+  if (L<.62 && brown(hue+bend)) bend = brown(hue) ? (hue>105 ? 35 : -35) : hue>=135 ? 35 : -35;
+  const lift = L<.12 ? .24 : L<.62 ? .13 : L>.8 ? -.04 : .1, tint = plain ? (L<.5 ? .07 : .05) : L<.62 ? Math.max(C*1.15,.05) : C*1.1;
+  const g = c.createLinearGradient(W*.85,0,W*.25,H*.8);
+  for (let i=0;i<=16;i++) { const u = i/16, k = (1-u)**1.5; g.addColorStop(u, css([L+lift*k, C+(tint-C)*k, (hue+bend*k+360)%360])) }
+  c.fillStyle = g; c.fillRect(0,0,W,H);
+  if (c===cx) { c.globalAlpha=.03; c.fillStyle=c.createPattern(grain(),'repeat'); c.fillRect(0,0,W,H); c.globalAlpha=1 }   // stops banding
+}
+function grain(){ if (grain.c) return grain.c; const c = grain.c = document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'), d=x.createImageData(128,128);
+  for (let i=0;i<d.data.length;i+=4) { d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255; d.data[i+3]=255 } x.putImageData(d,0,0); return c }
+const hueGap = (a,b) => Math.abs((a-b+540)%360-180);
+/* Real colours from the first albums, skipping any too close to one already picked */
+function accents(list){
+  const out = [];
+  for (const a of list.slice(0,14)) { const lab = art.get(a.id)?.accent; if (lab && lab[1]>.045 && !out.some(p=>hueGap(p.lab[2],lab[2])<22 && Math.abs(p.lab[0]-lab[0])<.25)) out.push({lab, name:a.name}) }
+  return out.slice(0,5);
+}
+const FACE = '"Dela Gothic One","Instrument Sans",system-ui,sans-serif', BODY = '"Instrument Sans",system-ui,sans-serif';
+function lines(c, text, width, most){          // word wrap, then shorten the last line if needed
+  const out = ['']; for (const word of text.split(/\s+/)) { const next = (out.at(-1)+' '+word).trim(); if (!out.at(-1) || c.measureText(next).width<=width) out[out.length-1]=next; else out.push(word) }
+  const kept = out.slice(0,most); if (out.length>most) kept[most-1]+='…';
+  return kept.map(l=>{ if (c.measureText(l).width<=width) return l; while (l.length>1 && c.measureText(l+'…').width>width) l=l.slice(0,-1).trimEnd(); return l.replace(/…$/,'')+'…' });
+}
+function paint(c, W, H, look, o, small){
+  const base = ground(o, toneOf(look.lead)), dark = base[0]<.62; paintGround(c,W,H,base,o,usable());
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  look.t.forEach((p,i)=>{
+    const a = look.use[i], {im,mini} = art.get(a.id), pic = small ? mini : im;
+    if (p.a) { c.save(); c.translate(p.x+p.s/2,p.y+p.s/2); c.rotate(p.a); c.drawImage(pic,-p.s/2,-p.s/2,p.s,p.s); c.restore() }
+    else if (p.r) { c.save(); c.beginPath(); c.roundRect(p.x,p.y,p.s,p.s,Math.min(W/390*4,p.s*.04)); c.clip(); c.drawImage(pic,p.x,p.y,p.s,p.s); c.restore() }
+    else { const snap = v => Math.round(v), x=snap(p.x), y=snap(p.y); c.drawImage(pic,x,y,snap(p.x+p.s)-x,snap(p.y+p.s)-y); }
+    if (p.text) {
+      let f = Math.min(p.s*.25,W*.062); const by = Math.min(p.s*.17,W*.036);
+      c.textBaseline='alphabetic'; c.fillStyle = css(dark ? [.97,Math.min(base[1],.02),base[2]] : [.2,Math.min(base[1],.05),base[2]]);
+      let name; for (const least=f*.74;;f*=.93) { c.font = `400 ${f}px ${FACE}`; name = lines(c,a.name,p.text.w,2); if (f<least || !name.at(-1).endsWith('…')) break }
+      const h = name.length*f*1.14+by*1.35;
+      let y = p.y+(p.s-h)/2+f*.9; for (const l of name) { c.fillText(l,p.text.x,y); y += f*1.14 }
+      if (a.artist) { c.font = `500 ${by}px ${BODY}`; c.globalAlpha=.8; c.fillText(lines(c,a.artist,p.text.w,1)[0],p.text.x,y+by*.35); c.globalAlpha=1 }
+    }
   });
-  const root = document.documentElement.style;
-  root.setProperty('--h', tone.hue.toFixed(1)); root.setProperty('--c', tone.k.toFixed(2));
+  return base;
+}
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+function crossfade(){          // fades the last whole picture away over the new one; no cover ever moves
+  const g = $('ghost'); if (still.matches || !shown.use.length || document.hidden) return;
+  g.width = W/2|0; g.height = H/2|0; g.getContext('2d').drawImage(cv,0,0,g.width,g.height);
+  g.getAnimations?.().forEach(a=>a.cancel()); g.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out'});
+}
+function skeleton(){           // quiet placeholders while the first albums load
+  const pale = S.bg==='light' || S.bg==='white', back = pale ? [.88,.03,35] : [.27,.02,35], tile = pale ? [.81,.03,35] : [.36,.025,35];
+  const sketch = (c,W,H,o) => { c.fillStyle = css(back); c.fillRect(0,0,W,H); c.fillStyle = css(tile);
+    for (const p of tiles(W,H,20,o)) { const s = p.s*.97; c.save(); c.translate(p.x+p.s/2,p.y+p.s/2); c.rotate(p.a||0); c.fillRect(-s/2,-s/2,s,s); c.restore() } };
+  sketch(cx,W,H,S); $('phone').style.setProperty('--clock', pale ? '#111' : '#fff'); $('phone').classList.toggle('ishome',!S.clock);
+  document.querySelectorAll('#lay canvas').forEach(c=>sketch(c.getContext('2d'),c.width,c.height,{...S,layout:c.dataset.v}));
+}
+
+function draw(fade){
+  const look = compose(W,H,S), {t,use,lead} = look, tone = toneOf(lead), all = grounds(tone);
+  if (fade===true) crossfade();
+  const base = paint(cx,W,H,look,S); shown = look;
+  const root = document.documentElement.style, own = S.bg==='own' && isHex(S.tint);
+  root.setProperty('--h', (own && base[1]>.02 ? base[2] : tone.hue).toFixed(1)); root.setProperty('--c', (own ? Math.min(1,base[1]/.05) : tone.k).toFixed(2));
   // Clock colour: follow whatever really sits behind it.
   const px = cx.getImageData(W*.2|0,H*.1|0,W*.6|0,H*.12|0).data; let L=0,n=0;
   for (let i=0;i<px.length;i+=4*997){ L+=oklch(px[i],px[i+1],px[i+2])[0]; n++ }
   $('phone').style.setProperty('--clock', L/n > .72 ? '#111' : '#fff');
-  document.querySelectorAll('#bg i').forEach(i=>i.style.background = sh[i.dataset.v]);
+  $('phone').classList.toggle('ishome', !S.clock);
+  drawSwatches(all);
   blob = null; const job = ++blobJob;
   clearTimeout(draw.t); draw.t = setTimeout(()=>cv.toBlob(b=>{ if (job===blobJob) blob=b }, 'image/png'), 250);
-  $('save').disabled = !use.length && !!store.get('token');
+  const busy = $('phone').classList.contains('busy');
+  $('save').disabled = (busy || !use.length) && !!store.get('token');
   const when = {short_term:'the last 4 weeks',medium_term:'the last 6 months',long_term:'the last year'}[got];
-  $('cap').textContent = isSample ? 'Your top albums as a wallpaper. Samples shown.' : isOwn ? `${use.length} of your covers` : use.length ? `Your top ${use.length === 1 ? 'album' : use.length+' albums'} from ${when}` : '';
-  cv.setAttribute('aria-label', `Wallpaper preview with ${use.length} album covers`);
+  if (!busy) $('cap').textContent = isSample ? 'Your top albums as a wallpaper. Samples shown.' : isOwn ? use.length < usable().length ? `${use.length} of your ${usable().length} covers fit this layout` : use.length===1 ? 'Your cover' : `Your ${use.length} covers` : !use.length ? '' : edited() ? `Your picks from ${when}` : `Your top ${use.length === 1 ? 'album' : use.length+' albums'} from ${when}`;
+  const about = `${LAYOUTS.find(l=>l[0]===S.layout)[1]} layout for the ${S.clock?'lock':'home'} screen, ${S.bg==='own'?'custom':S.bg} background, ${use.length} album${use.length===1?'':'s'}: ${use.slice(0,6).map(a=>a.name+' by '+a.artist).join(', ')}${use.length>6?` and ${use.length-6} more`:''}.`;
+  cv.setAttribute('aria-label', 'Wallpaper preview. '+about); $('savimg').alt = 'Your finished wallpaper. '+about;
   if (source.length && !use.length && !$('phone').classList.contains('busy')) !source.some(a=>art.has(a.id)) ? say("The album covers didn't load.", 'Try again', load) : say(source.some(a=>S.hidden.includes(a.id)) ? 'Every album here is hidden.' : 'Only singles in this period.',
     source.some(a=>S.hidden.includes(a.id)) ? 'Show them all' : 'Include singles', ()=>{ if (source.some(a=>S.hidden.includes(a.id))) S.hidden=[]; else { S.singles=true; $('singles').checked=true } change() });
+  drawSizes(); drawThumbs(); drawEdit();
   drawList(new Set(use.map(a=>a.id)));
 }
+/* The layout buttons are small versions of the real wallpaper, drawn from your own covers */
+function drawThumbs(){
+  cancelAnimationFrame(drawThumbs.f);
+  if ($('p-layout').hidden) return;
+  drawThumbs.f = requestAnimationFrame(()=>{ const h = 300, w = Math.round(h*W/H);
+    document.querySelectorAll('#lay canvas').forEach(c=>{ if (c.width!==w) { c.width=w; c.height=h }
+      const x = c.getContext('2d'), o = {...S, layout:c.dataset.v};
+      if (usable().length) paint(x,w,h,compose(w,h,o),o,true); else { x.fillStyle=css([.3,.02,35]); x.fillRect(0,0,w,h) } }) });
+}
+function drawSizes(){
+  const n = usable().length, all = [...(SIZES[S.layout] || '')], now = sizeFor(S.layout,S.size), solo = S.layout==='solo';
+  const count = v => tiles(W,H,n,{...S,size:v}).length, name = {s:'Small',m:'Medium',l:'Large'};
+  const opts = solo ? all.map(v=>[v,name[v]]) : [...new Map(all.map(v=>[count(v),v]).concat(all.length?[[count(now),now]]:[]))].sort((a,b)=>a[0]-b[0]).map(([c,v])=>[v,c]);
+  const show = opts.length>1 && n>0; $('sizerow').hidden = !show; $('hint').hidden = show; $('sizel').textContent = solo ? 'Size' : 'Covers';
+  $('hint').textContent = !n ? '' : S.layout==='ranked' ? (S.arrange==='colour' || edited() ? 'Your first album leads. The rest get smaller.' : 'The more you play it, the bigger it gets.') : S.layout==='spiral' ? 'Your first covers, each smaller than the last.' : 'Add more albums to choose how many show.';
+  const html = opts.map(([v,l])=>`<label>${l}<input type="radio" name="size" id="size-${v}" value="${v}" aria-label="${solo?l:l+' covers'}"></label>`).join('');
+  if (drawSizes.was !== html) { $('size').innerHTML = html; drawSizes.was = html }
+  const on = $('size-'+now); if (on) on.checked = true;
+}
+function drawSwatches(all){
+  const picks = accents(usable()).map(p=>({hex:toHex(p.lab),name:p.name})), mine = S.bg==='own' && isHex(S.tint) ? S.tint.toLowerCase() : '';
+  const swatch = (id,v,colour,label) => `<label><i data-v="${v}" style="background:${colour}"></i><input type="radio" name="bg" id="bg-${id}" value="${v}" aria-label="${label}"></label>`;
+  const safe = s => s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`), custom = mine && !picks.some(p=>p.hex===mine);
+  const html = swatch('deep','deep',css(all.deep),'Deep')+swatch('light','light',css(all.light),'Light')+swatch('black','black','#000','Black')+swatch('white','white','#fff','White')
+    +`<label class="any${custom?' on':''}"><i${custom?` style="background:${mine}"`:''}></i><input type="color" id="tint" value="${mine||toHex(all.deep)}" aria-label="Choose your own color"></label>`
+    +picks.map((p,i)=>swatch('c'+i,p.hex,p.hex,'Color from '+safe(p.name))).join('');
+  if (drawSwatches.was !== html && !drawSwatches.hold) { const f = document.activeElement?.closest?.('#bg') && document.activeElement.id; $('bg').innerHTML = html; drawSwatches.was = html; if (f) $(f)?.focus({preventScroll:true}) }
+  for (const r of $('bg').querySelectorAll('[type=radio]')) r.checked = mine ? r.value===mine : r.value===S.bg;
+}
+const toHex = lab => { const c = toHex.c ??= document.createElement('canvas').getContext('2d',{willReadFrequently:true}); c.fillStyle = css(lab); c.fillRect(0,0,1,1); return '#'+[...c.getImageData(0,0,1,1).data].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('') };
+
+const svg = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const make = (tag, text, props) => { const e = Object.assign(document.createElement(tag), props); if (text!=null) e.textContent = text; return e };
+const picture = (a, px) => { const c = make('canvas'); c.width=c.height=px; const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(art.get(a.id).im,0,0,px,px); return c };
+
+/* ---------- Changing one cover: tap it in the preview, or its picture in the list ---------- */
+let sel = null;          // {id, mode: '' | 'move' | 'replace'}
+function choose(id, mode=''){ if (id && !sel) settle($('edit')); sel = id ? {id,mode} : null; drawEdit(true) }
+function drawEdit(focus){
+  const box = $('edit'), a = sel && ordered().find(x=>x.id===sel.id && art.has(x.id));
+  if (!a) { sel = null; box.hidden = $('ring').hidden = true; return }
+  const i = shown.use.findIndex(x=>x.id===a.id), p = shown.t[i], ring = $('ring'); ring.hidden = !p;
+  if (p) Object.assign(ring.style,{left:p.x/W*100+'%',top:p.y/H*100+'%',width:p.s/W*100+'%',height:p.s/H*100+'%',rotate:(p.a||0)+'rad'});
+  const done = (fn, said) => () => { fn(); sel = null; sync(); change(); toTab(); tell(said) };
+  const strip = (list, label, fn) => { const s = make('div',null,{className:'spare scroll'}); s.append(...list.map(b=>{ const k = make('button',null,{onclick:done(()=>fn(b),label+' '+b.name)}); k.setAttribute('aria-label',label+' '+b.name); k.append(picture(b,234)); return k })); return s };
+  const who = make('div',null,{className:'who'}), text = make('div'), x = make('button',null,{className:'round',innerHTML:svg('close'),onclick:()=>{ choose(); toTab() }});
+  x.setAttribute('aria-label','Done'); text.append(make('strong',a.name),make('small',{move:'Tap the cover to swap it with',replace:'Pick a cover to go here'}[sel.mode] || a.artist)); who.append(picture(a,156),text,x);
+  let body;
+  if (sel.mode==='move') body = strip(shown.use.filter(b=>b!==a),'Swap with',b=>swap(a.id,b.id,true));
+  else if (sel.mode==='replace') body = strip(spares(),'Use',b=>swap(a.id,b.id));
+  else { body = make('div',null,{className:'acts'});
+    const act = (icon,label,fn,off) => { const b = make('button',null,{innerHTML:svg(icon),onclick:fn,disabled:!!off}); b.append(label); body.append(b) };
+    act('move','Move',()=>choose(a.id,'move'),shown.use.length<2 && p); act('swap','Replace',()=>choose(a.id,'replace'),!p||!spares().length);
+    act('first','Make first',done(()=>makeFirst(a.id),`${a.name} is now first`),ordered()[0]===a); act('hide','Hide',done(()=>S.hidden=[...S.hidden,a.id],`${a.name} hidden`)) }
+  box.replaceChildren(who,body); box.hidden = false; if (focus) (sel.mode==='' ? body.querySelector('button:enabled') : x)?.focus({preventScroll:true});
+}
+const spares = () => usable().filter(a=>!shown.use.includes(a));
+function coverAt(e){
+  const b = cv.getBoundingClientRect(), x = (e.clientX-b.left)/b.width*W, y = (e.clientY-b.top)/b.height*H;
+  const i = shown.t.findIndex(p=>{ const dx=x-p.x-p.s/2, dy=y-p.y-p.s/2, c=Math.cos(p.a||0), s=Math.sin(p.a||0); return Math.abs(dx*c+dy*s)<=p.s/2 && Math.abs(dy*c-dx*s)<=p.s/2 });
+  return shown.use[i];
+}
+cv.onclick = e => {
+  if ($('full').open || coverAt.swiped || e.timeStamp-(cv.tapped||-999) < 350) return;
+  cv.tapped = e.timeStamp;
+  const a = coverAt(e);
+  if (sel?.mode==='move' && a) { const from = sel.id; sel = null; if (a.id!==from) { swap(from,a.id,true); sync(); change(); tell('Swapped') } else drawEdit(); return }
+  choose(a && a.id!==sel?.id ? a.id : null);
+};
+
 function drawList(used){
   if ($('p-albums').hidden) return;
   const ul = $('list'), y = ul.scrollTop, focus = document.activeElement?.dataset?.k;
   ul.replaceChildren(...ordered().filter(a=>art.has(a.id)).map((a,i)=>{
-    const li = document.createElement('li'), off = S.hidden.includes(a.id), spare = !off && !used.has(a.id); li.className = off?'off':'';
-    const c = document.createElement('canvas'); c.width=c.height=144; c.getContext('2d').drawImage(art.get(a.id).im,0,0,144,144);
-    const d = document.createElement('div'), n = document.createElement('strong'), s = document.createElement('small');
-    if (/^https:\/\/open\.spotify\.com\//.test(a.url||'')) { const l = document.createElement('a'); l.href=a.url; l.target='_blank'; l.rel='noopener'; l.textContent=a.name; n.append(l) } else n.textContent = a.name;
+    const li = make('li'), off = S.hidden.includes(a.id), spare = !off && !used.has(a.id); li.className = off?'off':'';
+    const c = make('button',null,{className:'cover',disabled:off,onclick:()=>choose(a.id)}); c.append(art.get(a.id).thumb ??= picture(a,144)); c.setAttribute('aria-label',`Change ${a.name}`);
+    const d = make('div'), n = make('strong'), s = make('small');
+    if (/^https:\/\/open\.spotify\.com\//.test(a.url||'')) n.append(make('a',a.name,{href:a.url,target:'_blank',rel:'noopener'})); else n.textContent = a.name;
     s.textContent = (off ? 'Hidden · ' : spare ? 'Didn\'t fit · ' : '') + a.artist; d.append(n,s);
-    const first = document.createElement('button'); first.textContent = 'Put first'; first.dataset.k='f'+a.id; first.setAttribute('aria-label',`Put ${a.name} first`);
+    const first = make('button','Make first'); first.dataset.k='f'+a.id; first.setAttribute('aria-label',`Make ${a.name} first`);
     if (!i || off) first.style.visibility='hidden';
-    first.onclick = ()=>{ S.pins=[a.id,...S.pins.filter(x=>x!==a.id)]; S.arrange='played'; sync(); change(); ul.scrollTop=0 };
-    const h = document.createElement('button'); h.textContent = off?'Show':'Hide'; h.dataset.k='h'+a.id; h.setAttribute('aria-label',`${off?'Show':'Hide'} ${a.name}`);
-    h.onclick = ()=>{ S.hidden = off ? S.hidden.filter(x=>x!==a.id) : [...S.hidden,a.id]; change() };
+    first.onclick = ()=>{ makeFirst(a.id); sync(); change(); ul.scrollTop=0; tell(`${a.name} is now first`); ul.querySelector(`[data-k="${CSS.escape('h'+a.id)}"]`)?.focus({preventScroll:true}) };
+    const h = make('button',off?'Show':'Hide'); h.dataset.k='h'+a.id; h.setAttribute('aria-label',`${off?'Show':'Hide'} ${a.name}`);
+    h.onclick = ()=>{ S.hidden = off ? S.hidden.filter(x=>x!==a.id) : [...S.hidden,a.id]; change(); tell(`${a.name} ${off?'shown':'hidden'}`) };
     li.append(c,d,first,h); return li;
   }));
-  const note = document.createElement('li'); note.className='note';
-  note.textContent = isSample ? 'These albums and artists are made up.' : isOwn ? 'Covers appear in the order you picked them. They stay on this device.' : "Album art and data from Spotify. It doesn't share album play counts, so the order is worked out from your top tracks.";
-  ul.append(note);
-  const row = (label, act, top) => { const li=document.createElement('li'), b=document.createElement('button'); li.className='add'; b.textContent=label; b.onclick=act; li.append(b); top ? ul.prepend(li) : ul.append(li) };
+  ul.append(make('li',(isSample ? 'These albums and artists are made up.' : isOwn ? 'Covers appear in the order you picked them. They stay on this device.' : "Album art and data from Spotify. It doesn't share album play counts, so the order is worked out from your top tracks.")+' To move or replace a cover, tap its picture here or in the preview.',{className:'note'}));
+  const row = (label, act, top) => { const li = make('li',null,{className:'add'}); li.append(make('button',label,{onclick:act})); top ? ul.prepend(li) : ul.append(li) };
   if (isOwn) row('Remove my covers', clearOwn);
   if (isSample || isOwn) row(isOwn ? 'Add more covers from Photos' : 'Use real covers from Photos', ()=>$('pick').click(), true);
-  if (S.pins.length || S.hidden.length) { const li=document.createElement('li'), b=document.createElement('button'); b.textContent='Undo my changes'; b.onclick=()=>{S.pins=[];S.hidden=[];change()}; li.style.display='block'; li.append(b); ul.append(li) }
+  if (edited()) row(isSample || isOwn ? 'Undo my changes' : 'Back to most played', ()=>{ setOrder([]); S.hidden=[]; sync(); change(); tell('Changes undone'); toTab() }, !isSample && !isOwn);
   ul.scrollTop = y; if (focus) ul.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
 }
-function say(text, label, act){ $('msgt').textContent=text; $('msgb').textContent=label; $('msgb').onclick=()=>{ $('msg').hidden=true; act() }; $('msg').hidden=false }
-function change(){ keep(); $('msg').hidden=true; draw() }
+const tell = t => { $('live').textContent=''; setTimeout(()=>$('live').textContent=t,100) };      // read out by screen readers
+const toTab = () => document.querySelector('[role=tab][aria-selected=true]').focus({preventScroll:true});
+function say(text, label, act){ $('msgt').textContent=text; $('msgb').textContent=label; $('msgb').onclick=()=>{ $('msg').hidden=true; toTab(); act() }; $('msg').hidden=false }
+function change(){ keep(); $('msg').hidden=true; draw(true) }
 
 /* ---------- Loading ---------- */
 let run = 0;
@@ -1410,74 +1776,144 @@ async function load(){
   const me = ++run, phone = $('phone'); $('msg').hidden = true; phone.classList.add('busy');
   try {
     const linked = !!store.get('token');
-    if (linked) $('cap').textContent = 'Getting your albums from Spotify…';
+    if (linked) { $('cap').textContent = 'Getting your albums from Spotify…'; $('save').disabled = true; if (!source.length) { skeleton(); phone.classList.add('wait') } }
     const albums = linked ? await topAlbums(S.range) : own.length ? own : window.SAMPLE_ALBUMS || [];
     const seen = [0,0], pool = albums.filter(a => ++seen[+(a.type==='single')] <= MAX);
     await Promise.all(pool.map(loadArt));
     if (me !== run) return;
-    source = pool; got = S.range; isOwn = !linked && !!own.length; isSample = !linked && !isOwn; phone.classList.remove('busy'); draw();
+    source = pool; got = S.range; isOwn = !linked && !!own.length; isSample = !linked && !isOwn; phone.classList.remove('busy','wait'); sel = null;
+    if (S.pins.length) { if (!myOrder().length) setOrder(S.pins); S.pins = []; last = JSON.stringify(S); store.set('settings',S) }   // saved by an older version
+    sync(); draw(true);
     if (linked && !pool.length) say("Spotify doesn't have enough listening for this period yet.", S.range==='long_term'?'Try again':'Try the last year', ()=>{ S.range='long_term'; sync(); keep(); load() });
     else if (pool.length && !pool.some(a=>art.has(a.id))) say("The album covers didn't load.", 'Try again', load);
-  } catch (e) { if (me === run) { phone.classList.remove('busy'); if (source.length) draw(); fail(e) } }
+  } catch (e) { if (me === run) { phone.classList.remove('busy','wait'); const want = S.range;
+    if (source.length) { if (!isSample && !isOwn) { S.range = got; last = JSON.stringify(S); if (past.at(-1)===last) past.pop(); store.set('settings',S); sync() } draw() }     // show the period that is really on screen
+    fail(e, want) } }
   finally { if (me === run) header() }
 }
-function fail(e){
+function fail(e, want = S.range){
   if (!source.length) { // keep something on screen behind the message
     source = window.SAMPLE_ALBUMS || []; isSample = true; isOwn = false; Promise.all(source.map(loadArt)).then(draw);
   }
   const text = e instanceof AppError ? e.message : 'Something went wrong. Try again.';
   if (e.kind === 'auth') say(text, 'Connect again', connect);
   else if (e.kind === 'client') say(text, 'Check Client ID', openSetup);
-  else say(text, 'Try again', load);
+  else say(text, 'Try again', ()=>{ S.range = want; keep(); sync(); load() });
 }
 
 /* ---------- Controls ---------- */
+const LAYOUTS = [['ranked','Ranked'],['spotlight','Spotlight'],['grid','Grid'],['wall','Wall'],['steps','Steps'],['scatter','Scatter'],['poster','Poster'],['spiral','Spiral'],['shelf','Shelf'],['solo','Solo']];
+if (!LAYOUTS.some(l=>l[0]===S.layout)) S.layout = 'ranked';
 const radios = (box, name, opts, inner) => { $(box).innerHTML = opts.map(([v,l])=>`<label>${inner?inner(v):''}<input type="radio" name="${name}" id="${name}-${v}" value="${v}">${l}</label>`).join('');
-  $(box).onchange = e => { S[name]=e.target.value; keep(); name==='range' && store.get('token') ? load() : change(); sync() } };
-const icon = v => `<svg viewBox="0 0 60 130" aria-hidden="true">${tiles(60,130,60,{layout:v,size:'l',clock:true}).map(t=>`<rect x="${t.x+1.2}" y="${t.y+1.2}" width="${t.s-2.4}" height="${t.s-2.4}" rx=".8"/>`).join('')}</svg>`;
-radios('lay','layout',[['ranked','Ranked'],['wall','Wall'],['grid','Grid'],['spotlight','Spotlight']],icon);
-radios('size','size',[['l','Large'],['m','Medium'],['s','Small']]);
+  $(box).onchange = e => { S[name]=e.target.value; keep(); name==='range' && store.get('token') ? load() : change(); sync(); if (name==='range' && isSample) $('cap').textContent = 'Samples shown. Connect Spotify to use your own listening.' } };
+radios('lay','layout',LAYOUTS,v=>`<canvas data-v="${v}" width="138" height="300" aria-hidden="true"></canvas>`);
 radios('range','range',[['short_term','4 weeks'],['medium_term','6 months'],['long_term','1 year']]);
-radios('bg','bg',[['deep','Deep'],['light','Light'],['black','Black'],['white','White']],v=>`<i data-v="${v}"></i>`);
 radios('arrange','arrange',[['played','Most played'],['colour','By color']]);
-for (const k of ['singles','clock']) $(k).onchange = e => { S[k]=e.target.checked; change() };
+$('size').onchange = e => { S.size=e.target.value; change() };
+$('bg').onchange = e => { drawSwatches.hold = false; const v=e.target.value; if (isHex(v)) { S.bg='own'; S.tint=v } else S.bg=v; e.target.id==='tint' && e.target.blur(); change() };
+$('bg').oninput = e => { if (e.target.id==='tint') { drawSwatches.hold = true; S.bg='own'; S.tint=e.target.value; e.target.previousElementSibling.style.background=S.tint; draw() } };
+for (const k of ['singles','fade']) $(k).onchange = e => { S[k]=e.target.checked; change() };
+function screenFor(lock){ if (S.clock!==lock) { S.clock=lock; sync(); change() } }
+$('clock').onchange = $('homescreen').onchange = () => screenFor($('clock').checked);
 function sync(){
-  for (const n of ['layout','size','range','bg','arrange']) { const r=$(n+'-'+S[n]); if (r) r.checked = true }
-  $('singles').checked=S.singles; $('clock').checked=S.clock;
-  const sized = ['wall','grid'].includes(S.layout); $('size').hidden = !sized; $('hint').hidden = sized;
-  $('hint').textContent = S.layout==='ranked' ? 'The more you play it, the bigger it gets.' : 'Your number one album, with the runners-up below.';
+  for (const n of ['layout','range','arrange']) { const r=$(n+'-'+S[n]); if (r) r.checked = true }
+  $('singles').checked=S.singles; $('fade').checked=S.fade; $('clock').checked=!!S.clock; $('homescreen').checked=!S.clock;
+  $('arrange-played').nextSibling.textContent = source.length && myOrder().length ? 'My order' : 'Most played';
+  $('undo').disabled = !past.length;
 }
-const tabs = ['layout','time','colour','albums'];
-function tab(name, focus){ tabs.forEach(t=>{ const on=t===name; $('p-'+t).hidden=!on; $('t-'+t).setAttribute('aria-selected',on); $('t-'+t).tabIndex=on?0:-1; if (on&&focus) $('t-'+t).focus() }); if (name==='albums') draw() }
+// The second tap of a double tap must not land on what just opened
+const settle = e => { e.style.pointerEvents = 'none'; clearTimeout(e.wait); e.wait = setTimeout(()=>e.style.pointerEvents = '',500) };
+function reveal(id){ const e=$(id)?.parentElement, box=e?.closest('.scroll'); if (e && box?.clientWidth) box.scrollLeft = e.offsetLeft-(box.clientWidth-e.offsetWidth)/2 }
+const tabs = ['layout','colour','time','albums'];
+function tab(name, focus){ tabs.forEach(t=>{ const on=t===name; $('p-'+t).hidden=!on; $('t-'+t).setAttribute('aria-selected',on); $('t-'+t).tabIndex=on?0:-1; if (on&&focus) $('t-'+t).focus() });
+  store.set('tab',name);
+  if (name==='albums' && source.length) { settle($('list')); drawList(new Set(shown.use.map(a=>a.id))) } if (name==='layout') drawThumbs() }
 tabs.forEach((t,i)=>{ $('t-'+t).onclick=()=>tab(t); $('t-'+t).onkeydown=e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if (d) tab(tabs[(i+d+4)%4],true) } });
 
-const header = () => { const on=!!store.get('token'); $('connect').textContent = on?'Connected':inClaude?'Connect Spotify':isOwn?'Save':'Save sample'; $('save').textContent = on||inClaude?'Save wallpaper':'Connect Spotify' };
-function openSetup(){ $('ruri').textContent=REDIRECT; $('cid').value=store.get('client')||''; $('ciderr').textContent=''; $('setup').showModal() }
+/* Undo, one step at a time */
+$('undo').onclick = () => { const was = past.pop(); if (!was) return; const range = S.range; Object.assign(S, JSON.parse(was)); last = was; store.set('settings',S); sel = null; sync(); reveal('layout-'+S.layout);
+  S.range!==range && store.get('token') ? load() : draw(true); tell('Undone'); if ($('undo').disabled) toTab() };
+
+/* Surprise me: pairs of layout and background that are known to work, never the look you have now */
+$('shuffle').onclick = () => {
+  const n = usable().length, any = a => a[Math.random()*a.length|0], picks = accents(usable()).map(p=>toHex(p.lab));
+  const full = ['wall','steps'], layout = any(LAYOUTS.map(l=>l[0]).filter(l=>l!==S.layout && (n>=8 || !full.includes(l))));
+  const bg = any(full.includes(layout)||layout==='ranked' ? ['deep','deep','black',...picks.slice(0,3)] : ['deep','light','black',...picks]);
+  Object.assign(S,{layout, size:any([...(SIZES[layout]||'m')]), fade:!isHex(bg) && bg!=='black' && Math.random()<.5, arrange:['wall','grid','scatter'].includes(layout) && Math.random()<.5 ? 'colour' : 'played'}, isHex(bg) ? {bg:'own',tint:bg} : {bg});
+  sel = null; sync(); change(); reveal('layout-'+layout); tell(LAYOUTS.find(l=>l[0]===layout)[1]+' layout');
+};
+
+/* Full screen: the phone itself moves into a dialog and back, so it is always the same picture */
+$('expand').onclick = () => { choose(); $('full').prepend($('phone')); $('full').showModal() };
+$('full').onclose = () => $('phonebox').append($('phone'));
+$('unfull').onclick = () => $('full').close();
+/* Swipe the phone to go between the lock screen and the home screen */
+for (const el of [$('phonebox'),$('full')]) { let x0, y0;
+  el.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; y0=e.touches[0].clientY; coverAt.swiped=false },{passive:true});
+  el.addEventListener('touchend',e=>{ const t=e.changedTouches[0], dx=t.clientX-x0; if (Math.abs(dx)>45 && Math.abs(dx)>2*Math.abs(t.clientY-y0)) { coverAt.swiped=true; e.preventDefault(); screenFor(!S.clock) } }) }
+// Generic app icons for the home screen view: four rows, then the dock
+$('home').innerHTML = '<i class="tray"></i>'+[...Array(20)].map((_,i)=>{ const r=i/4|0, tone=['#f4f4f6','#2b2b30','#c9ccd3','#8d93a0','#e4e2dc','#5a6070'][(i*5+r*2)%6];
+  return `<i style="left:${7.2+(i%4)*23.2}%;${r<4?`top:${8.6+r*11.4}%`:'bottom:4.5%'};background:${tone}"></i>` }).join('');
+
+const header = () => { const on=!!store.get('token'); $('connect').textContent = on?'Spotify settings':inClaude?'Connect Spotify':isOwn?'Save':'Save sample'; $('save').textContent = on||inClaude?'Save wallpaper':'Connect Spotify' };
+function openSetup(){ $('ruri').replaceChildren(...REDIRECT.match(/[^/]*\/+|[^/]+$/g).flatMap(part=>[part,make('wbr')])); $('cid').value=draft||store.get('client')||''; $('ciderr').textContent=''; $('copymsg').textContent='';
+  sheet('setup'); setupStep(store.get('client') || draft ? 3 : store.get('step') || 1) }
+let draft = '';       // what was typed, kept if the sheet is closed
+function setupStep(n){
+  for (const i of [1,2,3]) $('st'+i).hidden = i!==n;
+  $('setuph').textContent = ['','Connect your Spotify','Step 1 of 2: tell Spotify about Setlist','Step 2 of 2: paste your Client ID'][n];
+  store.set('step',n); $('setup').scrollTop = 0; $('setuph').focus();
+}
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{ if (Date.now()-opened > 500) { opened = Date.now()-250; setupStep(+b.dataset.step) } });
 function connect(){
-  if (inClaude) return $('preview').showModal();
+  if (inClaude) return sheet('preview');
   if (!window.isSecureContext || !crypto.subtle) return say('Spotify only connects to a secure web address, one that starts with https.','OK',()=>{});
   // An unfinished earlier try usually means a wrong ID or Redirect URI, so show the setup again.
   CLIENT_ID || (store.get('client') && !store.get('pkce')) ? signIn() : openSetup();
 }
-$('connect').onclick = () => store.get('token') ? $('account').showModal() : inClaude ? connect() : saveImage();
-$('go').onclick = () => { const id=$('cid').value.trim();
-  if (!validId(id)) { $('ciderr').textContent = 'A Client ID is 32 letters and numbers. Copy it again from your Spotify app page.'; return $('cid').focus() }
-  store.set('client',id); cleanUrl(); signIn() };
+$('connect').onclick = () => store.get('token') ? sheet('account') : inClaude ? connect() : saveImage();
+const badId = (raw,id) => !id ? 'Paste your Client ID here first.'
+  : raw.includes('@') ? "That's an email address. Look for the code called Client ID on your Spotify app's page."
+  : /^https?:|\.com|\//i.test(id) ? "That's a web address. Look for the code called Client ID on your Spotify app's page."
+  : `A Client ID has 32 letters and numbers. This has ${id.length}, so copy it again.`;
+$('go').onclick = () => { const raw=$('cid').value, id=raw.replace(/[\s\u200b-\u200d\ufeff]/g,'');
+  if (!validId(id)) { $('ciderr').textContent = id.length===32 ? 'That code has characters a Client ID never has. Copy it again.' : badId(raw,id); $('cid').setAttribute('aria-invalid','true'); return $('cid').focus() }
+  draft=''; store.set('client',id); cleanUrl(); signIn() };
+$('cid').oninput = () => { draft=$('cid').value; $('ciderr').textContent=''; $('cid').removeAttribute('aria-invalid') };
 $('cid').onkeydown = e => { if (e.key==='Enter') $('go').click() };
-$('copyr').onclick = async () => { try { await navigator.clipboard.writeText(REDIRECT); $('copyr').textContent='Copied' } catch { getSelection().selectAllChildren($('ruri')); $('copyr').textContent='Selected' } setTimeout(()=>$('copyr').textContent='Copy',2000) };
+$('copyr').onclick = async () => {
+  let ok = true;
+  try { await navigator.clipboard.writeText(REDIRECT) } catch { getSelection().selectAllChildren($('ruri')); try { ok = document.execCommand('copy') } catch { ok = false } }
+  $('copyr').textContent = ok ? 'Copied' : 'Copy'; $('copymsg').textContent = ok ? '' : 'Touch and hold the address, then tap Copy.';
+  setTimeout(()=>$('copyr').textContent='Copy',2500);
+};
 $('pickb').onclick = () => { $('preview').close(); $('pick').click() };
 $('pick').onchange = e => { const f=[...e.target.files]; e.target.value=''; if (f.length) addOwn(f) };
-$('refresh').onclick = () => { for (const k in cache) delete cache[k]; $('account').close(); load() };
-$('logout').onclick = () => { store.del('token'); for (const k in cache) delete cache[k]; S.pins=[]; S.hidden=[]; keep(); $('account').close(); header(); load() };
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{ if (e.target===d || e.target.closest('[data-close]')) d.close() }));
+$('refresh').onclick = () => { for (const k in cache) delete cache[k]; $('account').close(); load().then(()=>{ if ($('msg').hidden && store.get('token')) { const c=$('cap').textContent; $('cap').textContent='Albums updated'; setTimeout(()=>{ if ($('cap').textContent==='Albums updated') $('cap').textContent=c },2500) } }) };
+$('logout').onclick = () => { store.del('token'); for (const k in cache) delete cache[k]; S.order={}; S.pins=[]; S.hidden=[]; keep(); forget(); $('account').close(); header(); load() };
+document.querySelectorAll('dialog:not(#full)').forEach(d=>{       // grabber, drag to close, and a close button that stays in view
+  const g = make('div',null,{className:'grab',innerHTML:`<button class="round" data-close aria-label="Close">${svg('close')}</button>`}); let y0; d.prepend(g);
+  const top = d.querySelector('h2'); top.tabIndex = -1; top.autofocus = true;       // a sheet opens on its heading
+  g.addEventListener('touchstart',e=>{ y0 = e.touches[0].clientY },{passive:true});
+  g.addEventListener('touchmove',e=>{ e.preventDefault(); d.style.transform = `translateY(${Math.max(0,e.touches[0].clientY-y0)}px)` },{passive:false});
+  g.addEventListener('touchend',e=>{ const far = e.changedTouches[0].clientY-y0 > 90; d.style.transform=''; if (far) d.close() });
+});
+document.querySelectorAll('dialog:not(#full)').forEach(d=>d.addEventListener('click',e=>{ if (Date.now()-opened < 500) return e.preventDefault(); if (e.target===d || e.target.closest('[data-close]')) d.close() }));
 
 /* ---------- Saving ---------- */
 let downloads = null;
 if (inClaude) window.claude.use('downloads').then(d=>downloads=d).catch(()=>{});
-let shown;
-function showSaved(hint){ URL.revokeObjectURL(shown); shown = URL.createObjectURL(blob); $('savimg').src=shown; $('savhint').textContent=hint; $('saved').showModal() }
+let savedUrl, opened = 0;
+const sheet = id => { document.querySelectorAll('dialog[open]').forEach(d=>d.close()); opened = Date.now(); $(id).showModal() };     // one sheet at a time
+function showSaved(hint){ URL.revokeObjectURL(savedUrl); savedUrl = URL.createObjectURL(blob); $('savimg').src=savedUrl; $('savhint').textContent=hint; sheet('saved') }
 $('save').onclick = () => store.get('token') || inClaude ? saveImage() : connect();
+let saving = false;
 async function saveImage(){
+  if (saving) return; saving = true;
+  if (!blob) $(store.get('token') || inClaude ? 'save' : 'connect').textContent = 'Saving…';
+  try { await saveNow() } finally { saving = false; header() }
+}
+async function saveNow(){
   blob ??= await new Promise(r=>cv.toBlob(r,'image/png'));
   if (!blob) return say('The picture could not be made. Try again.','Try again',draw);
   const file = new File([blob],'setlist-wallpaper.png',{type:'image/png'});
@@ -1492,14 +1928,17 @@ async function saveImage(){
     return;
   }
   const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  showSaved('It is in your downloads.');
+  showSaved('The picture is in your downloads. If you are on a computer, send it to your iPhone first.');
 }
 
 /* ---------- Start ---------- */
 function tick(){ const d=new Date(); $('cdate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}); $('ctime').textContent=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]\.?M\.?/i,'') }
 tick(); setInterval(tick,10000);
+addEventListener('pageshow',e=>{ const p=store.get('pkce'); if (e.persisted && p && !store.get('token')) { store.set('pkce',{...p,told:true}); say("Spotify isn't connected yet. If its page showed an error, check the setup steps.",'Connect again',connect) } });
+addEventListener('online',()=>{ if (!$('msg').hidden && $('msgb').textContent === 'Try again') $('msgb').click() });
 document.addEventListener('visibilitychange',()=>{ if (!document.hidden && source.length) { tick(); draw() } });
-sync(); tab('layout'); header();
+sync(); tab(tabs.includes(store.get('tab')) ? store.get('tab') : 'layout'); header(); reveal('layout-'+S.layout);
+document.fonts?.ready.then(()=>Promise.all([`400 20px ${FACE}`,`500 20px ${BODY}`].map(f=>document.fonts.load(f)))).then(()=>{ if (source.length) draw() }).catch(()=>{});
 loadOwn().then(finishSignIn).then(load, async e=>{ header(); await load(); fail(e) });
 }
 </script>
