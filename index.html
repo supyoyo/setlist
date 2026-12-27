@@ -242,6 +242,7 @@ label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
   <div class="pane" id="p-colour" role="tabpanel" aria-labelledby="t-colour" hidden>
     <div class="sw scroll" id="bg" role="radiogroup" aria-label="Background"></div>
     <label class="switch" for="fade">Soft gradient<input type="checkbox" role="switch" id="fade"></label>
+    <label class="switch" for="follow" id="followrow" hidden>Change with each album<input type="checkbox" role="switch" id="follow"></label>
     <div class="row"><span id="arrl">Order</span><div class="seg" id="arrange" role="radiogroup" aria-labelledby="arrl"></div></div>
   </div>
   <div class="pane" id="p-time" role="tabpanel" aria-labelledby="t-time" hidden>
@@ -1377,7 +1378,7 @@ const store = {
 };
 const inClaude = !!window.claude?.use;
 
-const S = {layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:'',shelves:false,mix:true};
+const S = {layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:'',shelves:false,mix:true,follow:true};
 { // Saved settings are used only where they are the right kind of value and a choice this version knows
   const was = Object(store.get('settings')), kind = v => Array.isArray(v) ? 'list' : v===null ? 'none' : typeof v, ids = v => Array.isArray(v) ? v.filter(x=>typeof x==='string') : [];
   for (const k in was) if (!(k in S) || kind(was[k])===kind(S[k])) S[k] = was[k];
@@ -2011,7 +2012,8 @@ function drawRecord(c, x, y, r, labelColor){
 /* ========== Crate: an experiment, kept in one place so it can be taken out. ==========
    Lock Screen: one picture per album, made for iPhone's Photo Shuffle, which can change the picture when you tap.
    Home Screen: a collage of the same albums or, if chosen, three shelves for 4 weeks, 6 months and 1 year with no album twice.
-   Crate keeps everything still except the album, so the phone's own fade looks like flipping through one crate.
+   Crate keeps the crate still while the album changes, so the phone's own fade looks like flipping through one crate.
+   The background follows the album behind a wooden crate, or stays the same behind a crate in its own color.
    Color vinyl shows one album at a time with a larger record, and the background follows it.
    Every record is colored from its cover. The covers themselves stay as they are. */
 const isCrate = l => l==='crate' || l==='vinyl';
@@ -2031,7 +2033,7 @@ function inCrate(o){            // mostly your top albums, with a few forgotten 
 }
 function crateLook(W,H,o){
   const all = o.all || inCrate(o); if (!all.length) return {t:[],use:[],all};
-  if (o.clock) { const a = all[(o.at ?? crate.at)%all.length], dig = o.layout==='crate'; return {t:tiles(W,H,1,o), use:[a], lead:dig ? all[0] : a, all, dig} }
+  if (o.clock) { const a = all[(o.at ?? crate.at)%all.length], dig = o.layout==='crate'; return {t:tiles(W,H,1,o), use:[a], lead:dig && !o.follow ? all[0] : a, all, dig} }
   if (!o.shelves) { const t = tiles(W,H,all.length,o); return {t, lead:all[0], all, use:o.arrange==='colour' && all.length>2 ? byColour(all,t,true) : all} }
   const shelves = shelfLists(), use = shelves.flat(); return {t:[], use, lead:use[0], all:use, shelves};
 }
@@ -2115,7 +2117,14 @@ function paintShelves(c, W, H, look, o, small){
   }
   return base;
 }
-function drawCrate(c, W, H, look, base, small){
+/* When the background follows the album, the crate is plain wood: it suits every color and never changes, so only the record seems to move. */
+const WOOD = [.45,.062,62];
+const planks = (() => { let kept; return (w,h) => {        // grain, drawn once
+  const key = w+'x'+h; if (kept?.key===key) return kept.c; const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); let r = 41; const rnd = () => ((r = Math.imul(r^r>>>15,2246822519)^Math.imul(r^r>>>13,3266489917)||1)>>>0)/4294967296;
+  const cut = Math.round(h*.5); for (const [y,t] of [[0,0],[cut,-.022]]) { x.fillStyle = css([WOOD[0]+t,WOOD[1],WOOD[2]]); x.fillRect(0,y,w,h-y);
+    for (let k=0;k<46;k++) { const y0 = y+rnd()*(y ? h-cut : cut), a = (rnd()-.5)*h*.05, dark = rnd()<.62; x.strokeStyle = dark ? `rgb(30 12 0/${(.04+rnd()*.13).toFixed(3)})` : `rgb(255 225 180/${(.02+rnd()*.06).toFixed(3)})`; x.lineWidth = h*(.003+rnd()*.012); x.beginPath(); x.moveTo(0,y0); x.bezierCurveTo(w*.3,y0+a,w*.65,y0-a,w,y0+a*.4); x.stroke() } }
+  x.fillStyle = 'rgb(20 8 0/.55)'; x.fillRect(0,cut-h*.008,w,h*.016); x.fillStyle = 'rgb(255 225 180/.16)'; x.fillRect(0,cut+h*.008,w,h*.007); kept = {key,c}; return c } })();
+function drawCrate(c, W, H, look, base, small, wood){
   const u = W/393, p = look.t[0], [L,C,h] = base, dark = L<PALE, tone = (d,k=1) => css([Math.max(0,Math.min(1,L<.05 ? .13+d*.9 : dark ? L+d : L-d)),C*k,h]), y0 = p.y+p.s+32*u, y1 = H-142*u, zone = y1-y0, n = look.all.length, step = (zone-20*u)/n;
   const deep = css(dark ? [L*.45,C*.7,h] : [Math.max(.16,L-.62),C*.8,h]), shape = pts => { c.beginPath(); pts.forEach(([x,y],i)=>c[i ? 'lineTo' : 'moveTo'](x,y)); c.closePath(); c.fill() };
   c.fillStyle = deep; shape([[62*u,y0+6*u],[331*u,y0+6*u],[377*u,y1+4*u],[16*u,y1+4*u]]);
@@ -2126,6 +2135,7 @@ function drawCrate(c, W, H, look, base, small){
     c.fillStyle = labCss(pal[0]); c.fillRect(x,y,half*2,high); c.fillStyle = 'rgb(255 255 255/.32)'; c.fillRect(x,y,half*2,Math.max(1,1.2*u)); if (step>8*u) { c.fillStyle = labCss(pal[1]); c.fillRect(x,y+4*u,half*2,2*u) } });
   const g = c.createLinearGradient(0,y1,0,H); g.addColorStop(0,tone(.16)); g.addColorStop(.05,tone(.11)); g.addColorStop(1,tone(.02));
   c.save(); c.shadowColor = 'rgb(0 0 0/.45)'; c.shadowBlur = 14*u; c.shadowOffsetY = -3*u; c.fillStyle = g; c.beginPath(); c.roundRect(8*u,y1,377*u,H-y1+20*u,6*u); c.fill(); c.restore();
+  if (wood && !small) { c.save(); c.beginPath(); c.roundRect(8*u,y1,377*u,H-y1+20*u,6*u); c.clip(); c.drawImage(planks(Math.round(377*u),Math.round(H-y1)),8*u,y1); const e = c.createLinearGradient(0,y1,0,H); e.addColorStop(0,'rgb(255 230 190/.3)'); e.addColorStop(.025,'rgb(255 230 190/.06)'); e.addColorStop(.5,'rgb(0 0 0/0)'); e.addColorStop(1,'rgb(0 0 0/.34)'); c.fillStyle = e; c.fillRect(0,y1,W,H-y1); c.restore() }
   c.fillStyle = deep; c.beginPath(); c.roundRect(144*u,H-86*u,105*u,28*u,14*u); c.fill();
 }
 function flip(){ const all = inCrate(S); if (all.length<2) return; crate.at = (crate.at+1)%all.length; draw(true) }
@@ -2163,7 +2173,7 @@ function drawLedge(c, W, p, [L,C,h]){
 }
 function paint(c, W, H, look, o, small){
   if (look.shelves) return paintShelves(c,W,H,look,o,small);
-  const base = ground(o, toneOf(look.lead)), pt = W/390, shelf = look.t.some(p=>p.ledge); paintGround(c,W,H,base,o,look); if (look.dig) drawCrate(c,W,H,look,base,small);
+  const base = ground(o, toneOf(look.lead)), pt = W/390, shelf = look.t.some(p=>p.ledge); paintGround(c,W,H,base,o,look); if (look.dig) drawCrate(c,W,H,look,o.follow ? WOOD : base,small,o.follow);
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';           // plenty for a blurred shadow
   const corner = p => Math.min(pt*3.5,p.s*.035), at = (p,f) => { c.save(); c.translate(p.x+p.s/2,p.y+p.s/2); if (p.a) c.rotate(p.a); f(); c.restore() };
   const box = (s,r) => { c.beginPath(); c.roundRect(-s/2,-s/2,s,s,r) }, framed = look.t.filter(p=>p.r || shelf);
@@ -2386,13 +2396,13 @@ radios('arrange','arrange',[['played','Most played'],['colour','By color']]);
 $('size').onchange = e => { const v = e.target.value; if (v==='shelf') S.shelves = true; else { S.size = v; if (!S.clock) S.shelves = false } change() };
 $('bg').onchange = e => { drawSwatches.hold = false; const v=e.target.value; if (isHex(v)) { S.bg='own'; S.tint=v } else S.bg=v; e.target.id==='tint' && e.target.blur(); change() };
 $('bg').oninput = e => { if (e.target.id==='tint') { drawSwatches.hold = true; S.bg='own'; S.tint=e.target.value; e.target.parentElement.querySelector('i').style.background=S.tint; draw() } };
-for (const k of ['singles','fade','mix']) $(k).onchange = e => { S[k]=e.target.checked; change() };
+for (const k of ['singles','fade','mix','follow']) $(k).onchange = e => { S[k]=e.target.checked; change() };
 function screenFor(lock){ if (S.clock===lock) return; S.clock=lock; sync(); change();
   const c = $('cap'), was = c.textContent, tip = 'Touch and hold the preview to hide the icons'; if (!lock && was && !store.get('peeked')) { c.textContent = tip; setTimeout(()=>{ if (c.textContent===tip) c.textContent = was },3500) } }
 $('clock').onchange = $('homescreen').onchange = () => screenFor($('clock').checked);
 function sync(){
   for (const n of ['layout','range','arrange']) { const r=$(n+'-'+S[n]); if (r) r.checked = true }
-  $('singles').checked=S.singles; $('fade').checked=S.fade; $('mix').checked=S.mix; $('mixrow').hidden = !isCrate(S.layout) || !store.get('token'); $('clock').checked=!!S.clock; $('homescreen').checked=!S.clock;
+  $('singles').checked=S.singles; $('fade').checked=S.fade; $('mix').checked=S.mix; $('follow').checked=S.follow; $('followrow').hidden = S.layout!=='crate'; $('mixrow').hidden = !isCrate(S.layout) || !store.get('token'); $('clock').checked=!!S.clock; $('homescreen').checked=!S.clock;
   $('arrange-played').nextSibling.textContent = source.length && myOrder().length ? 'My order' : isOwn ? 'As added' : 'Most played';
   $('undo').disabled = !past.length;
 }
