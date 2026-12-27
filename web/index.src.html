@@ -1224,7 +1224,12 @@ async function load(){
     const albums = linked ? await topAlbums(S.range) : own.length ? own : window.SAMPLE_ALBUMS || [];
     const seen = [0,0], pool = albums.filter(a => ++seen[+(a.type==='single')] <= MAX);
     const queue = [...pool];           // eight at a time, best first; a line that stops after two misses is not waited on
-    await Promise.all(Array.from({length:8}, async()=>{ for (let a, miss=0; miss<2 && me===run && (a=queue.shift());) { await loadArt(a); if (!art.has(a.id)) miss++ } }));
+    let heard = Date.now(), waiting = true;
+    const rest = Promise.all(Array.from({length:8}, async()=>{ for (let a, miss=0; miss<2 && me===run && (a=queue.shift());) { await loadArt(a); if (art.has(a.id)) heard = Date.now(); else miss++ } })).then(()=>waiting = false);
+    // A slow line is waited for as long as covers keep arriving. One stuck cover is not: it joins later.
+    const stuck = new Promise(ok=>{ const t = setInterval(()=>{ if (!waiting || me!==run || Date.now()-heard>2500 && pool.filter(a=>art.has(a.id)).length>2) { clearInterval(t); ok() } },250) });
+    await Promise.race([rest, stuck]);
+    if (waiting) { const had = art.size; rest.then(()=>{ if (me===run && art.size>had && !sel) draw() }) }
     if (me !== run) return;
     source = pool; got = S.range; isOwn = !linked && !!own.length; isSample = !linked && !isOwn; phone.classList.remove('busy','wait'); sel = null;
     if (S.pins.length) { if (!myOrder().length) setOrder(S.pins); S.pins = []; last = JSON.stringify(S); store.set('settings',S) }   // saved by an older version
@@ -1329,7 +1334,7 @@ $('home').innerHTML = homePage();
 
 const header = () => { const on=!!store.get('token'); $('connect').textContent = on?'Spotify settings':inClaude?'Connect Spotify':isOwn?'Save':'Save sample'; $('save').textContent = on||inClaude?'Save wallpaper':'Connect Spotify' };
 function openSetup(){ $('ruri').replaceChildren(...REDIRECT.match(/[^/]*\/+|[^/]+$/g).flatMap(part=>[part,make('wbr')])); $('cid').value=draft||store.get('client')||''; $('ciderr').textContent=''; $('copymsg').textContent='';
-  sheet('setup'); setupStep(store.get('client') || draft ? 3 : store.get('step') || 1) }
+  sheet('setup'); setupStep(store.get('client') || draft ? 3 : store.get('step') === 2 ? 2 : store.get('step') === 3 ? 3 : 1) }
 let draft = '';       // what was typed, kept if the sheet is closed
 function setupStep(n){
   for (const i of [1,2,3]) $('st'+i).hidden = i!==n;
