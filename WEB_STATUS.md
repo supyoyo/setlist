@@ -34,7 +34,8 @@ To go back: commit b6124e1 on `main`.
 - Forgotten favorites: albums in the top 25 of the year that are missing from the last 4 weeks. 1 of 6, 3 of 12 or 5 of 24. The caption says so. A switch under Time range turns them off.
 - Tests: `web/tests/crate.py` 0 problems, including that the crate and background match exactly between albums; the rest as before.
 
-## Waiting for the owner's OK (branch `next`): Crate's background follows the album
+## Live since December 27, 2026: Crate's background follows the album
+To go back: commit dbde580 on `main`.
 On by default. The crate becomes plain wood and stays exactly the same in every picture, so the flipping illusion holds. A switch under Color, Change with each album, turns it off and brings back the crate in the background's own color. Tests: `web/tests/crate.py` checks both. The rest as before.
 
 ## Tried and dropped
