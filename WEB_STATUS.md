@@ -38,6 +38,9 @@ To go back: commit b6124e1 on `main`.
 To go back: commit dbde580 on `main`.
 On by default. The crate becomes plain wood and stays exactly the same in every picture, so the flipping illusion holds. A switch under Color, Change with each album, turns it off and brings back the crate in the background's own color. Tests: `web/tests/crate.py` checks both. The rest as before.
 
+## Waiting for the owner's OK (branch `next`): Skip these steps next time
+Under Save crate, folded steps for the Save to Setlist shortcut, which replaces the pictures in a Photos album. The owner tested the shortcut on a real iPhone. `IPHONE_WEEKLY_CRATE.md` is the plan to run it weekly from the iPhone app.
+
 ## Tried and dropped
 - Choosing the clock color without reading the picture back: same result in 1,148 cases, but no faster in the test browser. Look at speed again only with timings from a real iPhone.
 - Big record, a wallpaper with only a blank record: dropped by the owner, because wallpapers keep album covers.

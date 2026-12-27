@@ -274,6 +274,7 @@ dialog::backdrop{background:rgb(0 0 0/.5);animation:fade .25s}
 dialog>.grab+div{padding:28px 20px calc(16px + env(safe-area-inset-bottom));display:grid;gap:16px}
 dialog h2:focus{outline:0}dialog h2{font:400 22px/1.2 "Dela Gothic One","Instrument Sans",sans-serif;text-wrap:balance;padding-right:50px}
 dialog ol{padding-left:1.4em;display:grid;gap:18px}dialog li::marker{font-weight:700}
+dialog details.more{border-top:1px solid var(--rim);padding-top:4px}details.more summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;cursor:pointer;list-style:none}details.more summary::-webkit-details-marker{display:none}details.more summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;translate:-4px -3px;transition:rotate .2s}details.more[open] summary::after{rotate:225deg;translate:-4px 2px}details.more ol{margin:16px 0}details.more p{margin:4px 0 12px}
 dialog a{font-weight:600;text-underline-offset:3px}
 .copy{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:var(--well);border-radius:14px;padding:3px 3px 3px 14px;margin-top:10px}
 .copy code{font:500 14px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;padding:8px 0;user-select:all;-webkit-user-select:all}
@@ -444,6 +445,18 @@ dialog img{width:auto;height:min(34dvh,300px);border-radius:18px;box-shadow:0 0 
     <li>Set the shuffle frequency to On Tap, then tap Add.</li>
     <li>For your Home Screen, tap Home in Setlist and save that picture too. Use it under Customize Home Screen.</li>
   </ol>
+  <details class="more"><summary>Skip these steps next time</summary>
+    <p>A shortcut can put each new crate in its own album, and Photo Shuffle can use that album. You set it up once.</p>
+    <p><strong>This shortcut deletes your old crate, so check step 3 before you run it.</strong> Without Album is Setlist, it would try to delete all your photos. iPhone asks first and shows how many. If that is more than your last crate, tap Don’t Allow.</p>
+    <ol>
+      <li>In Photos, make an empty album called Setlist. Keep only crate pictures in it.</li>
+      <li>In Shortcuts, make a shortcut called Save to Setlist. In its details, turn on Show in Share Sheet. Under “If there’s no input”, choose Stop and Respond.</li>
+      <li>Add Find Photos. If it says Filter Shortcut Input, clear that so it says Find Photos. Then add the filter Album is Setlist.</li>
+      <li>Add Delete Photos, using the photos it found.</li>
+      <li>Add Save to Photo Album. Set it to save Shortcut Input to Setlist.</li>
+      <li>Save a crate here and pick Save to Setlist in the share menu. In Photo Shuffle, choose the Setlist album.</li>
+    </ol>
+  </details>
   <button class="text" data-close>Done</button>
 </div></dialog>
 
@@ -1229,7 +1242,7 @@ function flip(){ const all = inCrate(S); if (all.length<2) return; crate.at = (c
 /* Saving takes two taps: making many pictures is too slow for the share sheet to still accept the first one. */
 async function openCrate(){
   const me = crate.job = {}, all = inCrate(S), o = {...S,clock:true}, go = $('crategive'), c = document.createElement('canvas'); c.width = W; c.height = H; crate.files = []; const x = c.getContext('2d');
-  go.disabled = true; $('cratenote').textContent = `Making 1 of ${all.length}`; go.textContent = 'Making your crate'; sheet('crate');
+  go.disabled = true; $('cratenote').textContent = `Making 1 of ${all.length}`; go.textContent = 'Making your crate'; $('crate').querySelector('details').open = false; sheet('crate');
   for (let i=0;i<all.length;i++) {
     await new Promise(r=>setTimeout(r)); if (crate.job!==me || !$('crate').open) { c.width = c.height = 0; crate.files = []; return }
     $('cratenote').textContent = `Making ${i+1} of ${all.length}`; paint(x,W,H,crateLook(W,H,{...o,all,at:i}),o);
