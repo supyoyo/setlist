@@ -36,7 +36,7 @@ js='''
   const place = () => { const tray = [...$('home').querySelectorAll('i')].slice(-4)[0]; if (tray) for (const k of ['left','top','bottom','width']) app.style[k] = tray.style[k] };
   const tip = () => { const l = LAYOUTS.find(l=>l[0]===S.layout)[1];
     $('dtip').textContent = S.clock ? isCrate(S.layout) ? 'Tap to switch albums. Swipe up to unlock.' : 'Swipe up to unlock.' : 'Tap the record in the dock to open Setlist.';
-    $('dname').textContent = l; $('dlay').value = S.layout; $('dlook').hidden = S.clock || !isCrate(S.layout); $('dlook').textContent = 'Shelves'; $('dlook').setAttribute('aria-pressed',!!S.shelves); $('dnote').hidden = !S.clock; $('dnote').setAttribute('aria-pressed',lock.classList.contains('alerts')); $('dlock').textContent = S.clock ? 'Unlock' : 'Lock' };
+    $('dname').textContent = l; $('dlay').value = S.layout; $('dlook').hidden = S.clock ? S.layout!=='crate' : !isCrate(S.layout); $('dlook').textContent = S.clock ? 'Color' : 'Shelves'; $('dlook').setAttribute('aria-pressed',!!(S.clock ? S.follow : S.shelves)); $('dlook').setAttribute('aria-label',S.clock ? 'Background color changes with each album' : 'Shelves'); $('dnote').hidden = !S.clock; $('dnote').setAttribute('aria-pressed',lock.classList.contains('alerts')); $('dlock').textContent = S.clock ? 'Unlock' : 'Lock' };
   const show = isLock => { S.clock = isLock; sel = null; sync(); keep(); draw(); place(); tip() };
   const unlock = () => { if (moving || !S.clock) return; moving = true;
     const c = make('div',null,{id:'curtain'}), k = make('canvas'), l = lock.cloneNode(true); k.width = cv.width>>1; k.height = cv.height>>1; k.getContext('2d').drawImage(cv,0,0,k.width,k.height); l.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); l.style.transition = 'none'; l.style.color = getComputedStyle(lock).color; c.append(k,l); phone.insertBefore(c,dark);
@@ -51,7 +51,7 @@ js='''
   addEventListener('pointerup',e=>{ if (!t0 || $('demo').hidden) return; t0 = 0; const dx = e.clientX-x0, dy = e.clientY-y0; if (dy<-45 && Math.abs(dy)>Math.abs(dx)) { box.swiped = Date.now(); unlock() } else if (dy>70 && dy>Math.abs(dx) && !S.clock) { box.swiped = Date.now(); relock() } else if (Math.hypot(dx,dy)>14) box.swiped = Date.now() });
   box.addEventListener('click',e=>{ e.stopPropagation(); if (moving || Date.now()-(box.swiped||0)<300) return; if (e.target.closest('#dapp')) return open(true); if (S.clock && isCrate(S.layout) && phone.contains(e.target)) flip() },true);
   $('dlay').innerHTML = LAYOUTS.map(([v,l])=>`<option value="${v}">${l}</option>`).join(''); $('dlay').onchange = e => { S.layout = e.target.value; show(S.clock) };
-  $('dlook').onclick = () => { S.shelves = !S.shelves; show(false) }; $('dnote').onclick = () => { lock.classList.toggle('alerts'); tip() }; $('dlock').onclick = () => S.clock ? unlock() : relock(); $('dhome').onclick = () => { document.querySelectorAll('dialog[open]').forEach(d=>d.close()); open(false) };
+  $('dlook').onclick = () => { if (S.clock) S.follow = !S.follow; else S.shelves = !S.shelves; show(S.clock) }; $('dnote').onclick = () => { lock.classList.toggle('alerts'); tip() }; $('dlock').onclick = () => S.clock ? unlock() : relock(); $('dhome').onclick = () => { document.querySelectorAll('dialog[open]').forEach(d=>d.close()); open(false) };
   if (!store.get('begun')) { store.set('begun',1); S.layout = 'crate'; S.clock = true }
   $('dbox').append(phone); sync(); tip(); const ready = setInterval(()=>{ if (source.length) { clearInterval(ready); show(S.clock) } },80);
 }
