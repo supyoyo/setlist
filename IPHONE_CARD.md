@@ -1,5 +1,5 @@
 # The Lock Screen card (for the iPhone app)
-Decided by the owner on December 27, 2026. The wallpaper holds a big record. A Live Activity card on the Lock Screen is its sleeve. Do this after the Home Screen widget no longer crashes.
+Decided by the owner on December 27, 2026. The wallpaper is the Top five layout and is complete without the card. A Live Activity card on the Lock Screen flips through the same five albums. Do this after the Home Screen widget no longer crashes.
 
 ## The card
 - A Live Activity, Lock Screen presentation, at most 160 pt tall. Corner margins 14 pt.
@@ -18,8 +18,11 @@ Decided by the owner on December 27, 2026. The wallpaper holds a big record. A L
 - No spinning is promised on the card. It may be tried only after everything above works. Always On allows no animation.
 
 ## The wallpaper it sits on
-Layout `vinyl` ("Big record") in `web/index.src.html`, branch `next`: `lockTiles` and `homeTiles`. On the Lock Screen the record's center is at 51.2% of the height with a radius of 43.8% of the width, so its lower edge goes behind the card. The label is blank on purpose, so it fits any album.
+Layout `five` ("Top five") in `web/index.src.html`, branch `next`: `lockTiles` and `homeTiles`. The covers end above the card on tall iPhones; the card covers only the lower part of the record.
+
+## The spinning record: test this first
+The Lock Screen wallpaper can be a Live Photo, which plays when the screen wakes. Save the Top five lock picture as a Live Photo in which only the record turns: about three seconds, whole turns, a gentle start and stop, first and last frame the same as the still picture. The covers never move. Some Live Photos made by apps are refused as wallpaper with "Motion not available", so prove it on a real iPhone before building on it. If it fails three times, keep the still picture and say why.
 
 ## Check on a real iPhone
-The card covers the record's lower edge; one and two notifications; small and large text; light and dark; all five taps; what is left after the card ends.
+The card stays clear of the covers with no notifications; one and two notifications; small and large text; light and dark; all five taps; what is left after the card ends.
 No Spotify logo. Nothing goes to TestFlight unless the owner asks.

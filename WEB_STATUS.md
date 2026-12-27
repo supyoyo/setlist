@@ -17,7 +17,8 @@ Quality: beats speed. Run all tests after the last change and never loosen one. 
 ## Waiting for the owner's OK (branch `next`)
 1. **Save both**: one tap saves the lock and home screen pictures as a matching pair, with steps for setting each. Tests: `web/tests/both.py` (11 layouts from both screens), Spotify test 73 of 75. Not tested on a real iPhone: whether the share sheet saves both pictures at once, and the exact wording of Apple's wallpaper buttons.
 
-2. **Big record** (layout `vinyl`, the twelfth): one large record with a blank label, behind the app icons on the Home Screen. It is made for the iPhone app's Lock Screen card, which acts as the sleeve (`IPHONE_CARD.md`). It shows no album cover by itself, which departs from "wallpapers keep album covers", so Surprise me never picks it. Tests: `web/tests/bigrecord.py`, `both.py` with 12 layouts, `verify_lock.py`, Spotify test 73 of 75. The other 11 layouts are laid out exactly as before in 3,168 cases.
+2. **Top five** (layout `five`, the twelfth): the first album large, the next four beside it, and the first one's record below. On the Home Screen the covers run edge to edge. With fewer than five albums it shows the first cover and its record. It works alone and also under the iPhone app's Lock Screen card (`IPHONE_CARD.md`). Tests: `web/tests/topfive.py`, `both.py` with 12 layouts, `verify_lock.py`, Spotify test 73 of 75. The other 11 layouts are laid out exactly as before in 3,168 cases.
 
 ## Tried and dropped
 - Choosing the clock color without reading the picture back: same result in 1,148 cases, but no faster in the test browser. Look at speed again only with timings from a real iPhone.
+- Big record, a wallpaper with only a blank record: dropped by the owner, because wallpapers keep album covers.

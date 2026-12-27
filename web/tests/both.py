@@ -13,7 +13,7 @@ def ok(n,c,x=''):
     global bad; bad+=not c; print('ok  ' if c else 'FAIL',n,x if not c else '')
 with phone(linked=True,app=A,init=I) as g:
     last=lambda:g.evaluate('S.at(-1)'); tap=lambda s:(g.evaluate("s=>document.querySelector(s).click()",s),g.wait_for_timeout(700))
-    for l in 'ranked spotlight grid wall steps scatter poster spiral shelf record vinyl solo'.split():
+    for l in 'ranked spotlight grid wall steps scatter poster spiral shelf record five solo'.split():
         tap('#layout-'+l); one={}
         for n,s in(('lock','#clock'),('home','#homescreen')):
             tap(s); tap('#save'); g.wait_for_timeout(600); one[n]=pic(last()[0]); tap('#saved .save')
