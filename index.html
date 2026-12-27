@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Setlist</title>
-<meta name="claude:search" content="Setlist is a phone app that turns a person's most played albums into a lock screen wallpaper. They connect a music account, pick one of thirteen layouts, a time range and a background, reorder or hide albums, preview lock and home screens, save the image, or show albums on a spinning record player. An editor-style screen with a phone preview, colored by the top album cover. Also known as an album cover wallpaper maker or album collage generator.">
+<meta name="claude:search" content="Setlist is a phone app that turns a person's most played albums into a lock screen wallpaper. They connect a music account, pick one of fourteen layouts, a time range and a background, reorder or hide albums, preview lock and home screens, save the image, or show albums on a spinning record player. An editor-style screen with a phone preview, colored by the top album cover. Also known as an album cover wallpaper maker or album collage generator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -247,6 +247,7 @@ label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
   <div class="pane" id="p-time" role="tabpanel" aria-labelledby="t-time" hidden>
     <div class="seg" id="range" role="radiogroup" aria-label="Listening period"></div>
     <label class="switch" for="singles">Include singles<input type="checkbox" role="switch" id="singles"></label>
+    <label class="switch" for="mix" id="mixrow" hidden>Forgotten favorites in the crate<input type="checkbox" role="switch" id="mix"></label>
   </div>
   <div class="pane tall" id="p-albums" role="tabpanel" aria-labelledby="t-albums" hidden>
     <ul class="list" id="list"></ul>
@@ -1376,7 +1377,7 @@ const store = {
 };
 const inClaude = !!window.claude?.use;
 
-const S = {layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:'',shelves:false};
+const S = {layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:'',shelves:false,mix:true};
 { // Saved settings are used only where they are the right kind of value and a choice this version knows
   const was = Object(store.get('settings')), kind = v => Array.isArray(v) ? 'list' : v===null ? 'none' : typeof v, ids = v => Array.isArray(v) ? v.filter(x=>typeof x==='string') : [];
   for (const k in was) if (!(k in S) || kind(was[k])===kind(S[k])) S[k] = was[k];
@@ -1586,7 +1587,12 @@ function lockTiles(W,H,n,o){
     return [square((W-s)/2,y,s,{r:1, disc:{x:W/2, y:y-out+r, r}})];
   }
 
-  if (layout === 'crate') {           // one album, its colored record sliding out below
+  if (layout === 'crate') {           // the album just lifted out, above an open crate that drawCrate() paints
+    const u = W/393, open = H-142*u-top, s = Math.min(290*u,(open-32*u)*.655), v = s/290, zone = Math.min(152*u,open-s-32*u), x = (W-345*v)/2, y = top+Math.max(0,(open-s-32*u-zone)/2);
+    return [square(x,y,s,{r:1, disc:{x:x+207*v, y:y+s/2, r:138*v, press:true}})];
+  }
+
+  if (layout === 'vinyl') {           // one album, its colored record sliding out below
     const k = Math.min(W,safe/1.295), s = .8092*k, y = Math.max(top,Math.min(H*.277,low-1.295*k)), x = (W-s)/2;
     return [square(x,y,s,{r:1, disc:{x:W/2, y:y+.9008*k, r:.3944*k, press:true}})];
   }
@@ -1788,7 +1794,7 @@ function homeTiles(W,H,n,o){
     return done([{x:(1-s)/2, y, s, r:1, disc:{x:W/2, y:(y-r*.26)*W, r:r*W}}]);
   }
 
-  if (o.layout === 'crate') {         // every album in the crate, edge to edge, in rows of growing number: the rows that fit the screen best
+  if (isCrate(o.layout)) {            // every album in the crate, edge to edge, in rows of growing number: the rows that fit the screen best
     if (n<5) return homeTiles(W,H,n,{...o,layout:'ranked'});
     let win, top = -9; const add = (ks,left) => { if (!left) { const v = cover(ks)-(ks[1]===1 ? .15 : 0)-(ks[0]>1 ? .1 : 0); if (v>top) { top = v; win = ks } return }
       for (let k=ks.at(-1)||1; k<=Math.min(6,left); k++) if (left===k || left>=2*k) add([...ks,k],left-k) }; add([],n); return done(stack(win));
@@ -1819,7 +1825,7 @@ function homeTiles(W,H,n,o){
   return done(list);
 }
 /* Sizes each layout offers, fewest covers first. Buttons are labelled with the number of covers that really show. */
-const SIZES = {ranked:'', wall:'lms', grid:'xlms', spotlight:'xlm', steps:'lms', spiral:'', scatter:'lms', poster:'lms', solo:'sml', shelf:'lms', record:'', five:'', crate:'sml'};
+const SIZES = {ranked:'', wall:'lms', grid:'xlms', spotlight:'xlm', steps:'lms', spiral:'', scatter:'lms', poster:'lms', solo:'sml', shelf:'lms', record:'', five:'', crate:'sml', vinyl:'sml'};
 const sizeFor = (layout, size) => { const all = SIZES[layout] ?? 'xlms'; return all.includes(size) ? size : size==='x' ? all[0] : 'm' };
 
 /* ---------- Drawing ---------- */
@@ -1875,7 +1881,7 @@ function byColour(list, t, hero){
 }
 const HERO = ['ranked','spotlight','spiral','steps','solo','record','five'];     // the first cover keeps its place in these
 function compose(W, H, o){
-  if (o.layout==='crate') return crateLook(W,H,o);
+  if (isCrate(o.layout)) return crateLook(W,H,o);
   const list = usable(), t = tiles(W,H,list.length,o), use = list.slice(0,t.length);
   return {t, lead:use[0], use: o.arrange==='colour' && use.length>2 ? byColour(use,t,HERO.includes(o.layout)) : use};
 }
@@ -2005,29 +2011,45 @@ function drawRecord(c, x, y, r, labelColor){
 /* ========== Crate: an experiment, kept in one place so it can be taken out. ==========
    Lock Screen: one picture per album, made for iPhone's Photo Shuffle, which can change the picture when you tap.
    Home Screen: a collage of the same albums or, if chosen, three shelves for 4 weeks, 6 months and 1 year with no album twice.
+   Crate keeps everything still except the album, so the phone's own fade looks like flipping through one crate.
+   Color vinyl shows one album at a time with a larger record, and the background follows it.
    Every record is colored from its cover. The covers themselves stay as they are. */
+const isCrate = l => l==='crate' || l==='vinyl';
 const crate = {at:0, lists:{}, asked:''};
 const crateSize = o => ({s:6,m:12,l:24})[sizeFor('crate',o.size)];
-const inCrate = o => usable().slice(0,crateSize(o));
+const fitsCrate = a => !S.hidden.includes(a.id) && art.has(a.id) && (S.singles || a.type!=='single');
+/* Among your 25 most played of the year, but not in your last 4 weeks at all */
+function forgotten(){
+  const list = r => r===got ? source : crate.lists[r], year = list('long_term'), now = list('short_term'); if (!S.mix || isSample || isOwn || !year || !now) return [];
+  const recent = new Set(now.map(a=>a.id)); return year.slice(0,25).filter(a=>fitsCrate(a) && !recent.has(a.id));
+}
+function inCrate(o){            // mostly your top albums, with a few forgotten ones spread between them
+  const top = usable(), size = crateSize(o), room = Math.min(size,top.length), few = Math.min(({6:1,12:3,24:5})[size],room>>2); let old = [];
+  for (let k=few; k>0; k--) { const first = new Set(top.slice(0,room-k).map(a=>a.id)); old = forgotten().filter(a=>!first.has(a.id)).slice(0,k); if (old.length>=k) break; old = [] }
+  const all = top.slice(0,room-old.length); old.forEach((a,i)=>all.splice(Math.round((i+1)*room/(old.length+1)),0,a));
+  crate.old = new Set(old.map(a=>a.id)); return all;
+}
 function crateLook(W,H,o){
-  const all = inCrate(o); if (!all.length) return {t:[],use:[],all};
-  if (o.clock) { const a = all[(o.at ?? crate.at)%all.length]; return {t:tiles(W,H,1,o), use:[a], lead:a, all} }
+  const all = o.all || inCrate(o); if (!all.length) return {t:[],use:[],all};
+  if (o.clock) { const a = all[(o.at ?? crate.at)%all.length], dig = o.layout==='crate'; return {t:tiles(W,H,1,o), use:[a], lead:dig ? all[0] : a, all, dig} }
   if (!o.shelves) { const t = tiles(W,H,all.length,o); return {t, lead:all[0], all, use:o.arrange==='colour' && all.length>2 ? byColour(all,t,true) : all} }
   const shelves = shelfLists(), use = shelves.flat(); return {t:[], use, lead:use[0], all:use, shelves};
 }
 function shelfLists(){
-  const mine = usable(), fits = a => !S.hidden.includes(a.id) && art.has(a.id) && (S.singles || a.type!=='single'), used = new Set(), whole = got => !isSample && !isOwn && ranges.every(r=>r===got || crate.lists[r]), ranges = ['short_term','medium_term','long_term'];
+  const mine = usable(), used = new Set(), whole = got => !isSample && !isOwn && ranges.every(r=>r===got || crate.lists[r]), ranges = ['short_term','medium_term','long_term'];
   const real = whole(got), each = real ? 9 : Math.min(9,Math.max(3,Math.ceil(mine.length/3)));           // a short list is spread over the shelves
-  const from = real ? ranges.map(r=>r===got ? mine : crate.lists[r].filter(fits)) : [mine,mine,mine];
+  const from = real ? ranges.map(r=>r===got ? mine : crate.lists[r].filter(fitsCrate)) : [mine,mine,mine];
   return from.map(list=>{ const row = list.filter(a=>!used.has(a.id)).slice(0,each); row.forEach(a=>used.add(a.id)); return row }).filter(row=>row.length);
 }
-/* The other two periods are only fetched when the shelves need them. If that fails, the shelves use the albums already here. */
+/* The other two periods are only fetched when a crate layout needs them. If that fails, it uses the albums already here. */
 async function fetchShelves(){
-  const key = got; if (S.layout!=='crate' || S.clock || !S.shelves || isSample || isOwn || !store.get('token') || crate.asked===key || $('phone').classList.contains('busy')) return;
+  const key = got; if (!isCrate(S.layout) || !S.mix && (S.clock || !S.shelves) || isSample || isOwn || !store.get('token') || crate.asked===key || $('phone').classList.contains('busy')) return;
   crate.asked = key; const me = run;
   try {
-    for (const r of ['short_term','medium_term','long_term']) if (r!==got && !crate.lists[r]) { const list = (await topAlbums(r)).slice(0,30); await Promise.all(list.map(a=>loadArt(a))); if (me!==run) return; crate.lists[r] = list }
-    if (S.layout==='crate' && !S.clock && S.shelves && got===key) draw(true);
+    for (const r of ['short_term','medium_term','long_term']) if (r!==got && !crate.lists[r]) { const list = (await topAlbums(r)).slice(0,30); await Promise.all(list.map(a=>loadArt(a))); if (me!==run) { crate.asked = ''; return } crate.lists[r] = list }
+    if (!isCrate(S.layout) || got!==key) return;
+    if (S.clock) { const a = shown.use[0], i = inCrate(S).findIndex(b=>b===a); if (i>=0) crate.at = i }        // the album on show stays on show
+    if (!sel) draw(true);
   } catch { /* the shelves already show something */ }
 }
 const oklab = ([r,g,b]) => { const [L,C,h] = oklch(r,g,b); return [L,C*Math.cos(h*Math.PI/180),C*Math.sin(h*Math.PI/180)] };
@@ -2093,6 +2115,19 @@ function paintShelves(c, W, H, look, o, small){
   }
   return base;
 }
+function drawCrate(c, W, H, look, base, small){
+  const u = W/393, p = look.t[0], [L,C,h] = base, dark = L<PALE, tone = (d,k=1) => css([Math.max(0,Math.min(1,L<.05 ? .13+d*.9 : dark ? L+d : L-d)),C*k,h]), y0 = p.y+p.s+32*u, y1 = H-142*u, zone = y1-y0, n = look.all.length, step = (zone-20*u)/n;
+  const deep = css(dark ? [L*.45,C*.7,h] : [Math.max(.16,L-.62),C*.8,h]), shape = pts => { c.beginPath(); pts.forEach(([x,y],i)=>c[i ? 'lineTo' : 'moveTo'](x,y)); c.closePath(); c.fill() };
+  c.fillStyle = deep; shape([[62*u,y0+6*u],[331*u,y0+6*u],[377*u,y1+4*u],[16*u,y1+4*u]]);
+  c.fillStyle = tone(.09); shape([[54*u,y0],[62*u,y0+6*u],[26*u,y1+4*u],[14*u,y1+4*u]]); shape([[339*u,y0],[331*u,y0+6*u],[367*u,y1+4*u],[379*u,y1+4*u]]); c.fillRect(54*u,y0-2*u,285*u,8*u);
+  look.all.forEach((a,i)=>{ const y = y0+17*u+i*step, half = (127+39*(n>1 ? i/(n-1) : .5))*u, x = W/2-half, high = step+4*u;
+    if (a===look.use[0]) return;                                        // its place in the crate is empty
+    const pal = paletteOf(a); if (!small) { c.fillStyle = 'rgb(0 0 0/.4)'; c.fillRect(x-u,y-2.5*u,half*2+2*u,2.5*u) }
+    c.fillStyle = labCss(pal[0]); c.fillRect(x,y,half*2,high); c.fillStyle = 'rgb(255 255 255/.32)'; c.fillRect(x,y,half*2,Math.max(1,1.2*u)); if (step>8*u) { c.fillStyle = labCss(pal[1]); c.fillRect(x,y+4*u,half*2,2*u) } });
+  const g = c.createLinearGradient(0,y1,0,H); g.addColorStop(0,tone(.16)); g.addColorStop(.05,tone(.11)); g.addColorStop(1,tone(.02));
+  c.save(); c.shadowColor = 'rgb(0 0 0/.45)'; c.shadowBlur = 14*u; c.shadowOffsetY = -3*u; c.fillStyle = g; c.beginPath(); c.roundRect(8*u,y1,377*u,H-y1+20*u,6*u); c.fill(); c.restore();
+  c.fillStyle = deep; c.beginPath(); c.roundRect(144*u,H-86*u,105*u,28*u,14*u); c.fill();
+}
 function flip(){ const all = inCrate(S); if (all.length<2) return; crate.at = (crate.at+1)%all.length; draw(true) }
 /* Saving takes two taps: making many pictures is too slow for the share sheet to still accept the first one. */
 async function openCrate(){
@@ -2100,7 +2135,7 @@ async function openCrate(){
   go.disabled = true; $('cratenote').textContent = `Making 1 of ${all.length}`; go.textContent = 'Making your crate'; sheet('crate');
   for (let i=0;i<all.length;i++) {
     await new Promise(r=>setTimeout(r)); if (crate.job!==me || !$('crate').open) { c.width = c.height = 0; crate.files = []; return }
-    $('cratenote').textContent = `Making ${i+1} of ${all.length}`; const look = {t:tiles(W,H,1,o), use:[all[i]], lead:all[i]}; paint(x,W,H,look,o);
+    $('cratenote').textContent = `Making ${i+1} of ${all.length}`; paint(x,W,H,crateLook(W,H,{...o,all,at:i}),o);
     const b = await new Promise(r=>c.toBlob(r,'image/jpeg',.93)); if (b) crate.files.push(new File([b],`setlist-crate-${String(i+1).padStart(2,'0')}.jpg`,{type:'image/jpeg'}));
   }
   c.width = c.height = 0; if (crate.job!==me) return;
@@ -2128,7 +2163,7 @@ function drawLedge(c, W, p, [L,C,h]){
 }
 function paint(c, W, H, look, o, small){
   if (look.shelves) return paintShelves(c,W,H,look,o,small);
-  const base = ground(o, toneOf(look.lead)), pt = W/390, shelf = look.t.some(p=>p.ledge); paintGround(c,W,H,base,o,look);
+  const base = ground(o, toneOf(look.lead)), pt = W/390, shelf = look.t.some(p=>p.ledge); paintGround(c,W,H,base,o,look); if (look.dig) drawCrate(c,W,H,look,base,small);
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';           // plenty for a blurred shadow
   const corner = p => Math.min(pt*3.5,p.s*.035), at = (p,f) => { c.save(); c.translate(p.x+p.s/2,p.y+p.s/2); if (p.a) c.rotate(p.a); f(); c.restore() };
   const box = (s,r) => { c.beginPath(); c.roundRect(-s/2,-s/2,s,s,r) }, framed = look.t.filter(p=>p.r || shelf);
@@ -2176,12 +2211,12 @@ function draw(fade){
   blob = null; const job = ++blobJob;
   clearTimeout(draw.t); draw.t = setTimeout(()=>cv.toBlob(b=>{ if (job===blobJob) blob=b }, 'image/png'), 250);
   const busy = $('phone').classList.contains('busy');
-  const crating = S.layout==='crate'; if (!saving) $('saveboth').textContent = crating ? 'Save crate' : 'Save both'; $('saveboth').setAttribute('aria-label',crating ? 'Save crate, one lock screen picture for each album' : 'Save both, one picture for the lock screen and one for the home screen'); if (crating) fetchShelves();
+  const crating = isCrate(S.layout); if (!saving) $('saveboth').textContent = crating ? 'Save crate' : 'Save both'; $('saveboth').setAttribute('aria-label',crating ? 'Save crate, one lock screen picture for each album' : 'Save both, one picture for the lock screen and one for the home screen'); if (crating) fetchShelves();
   $('save').disabled = (busy || !use.length) && !!store.get('token'); $('saveboth').disabled = busy || !use.length;
   const when = {short_term:'the last 4 weeks',medium_term:'the last 6 months',long_term:'the last year'}[got];
   if (!busy) $('cap').textContent = isSample ? 'Your top albums as a wallpaper. Samples shown.' : !use.length ? '' : isOwn ? use.length < usable().length ? `${use.length} of your ${usable().length} covers ${use.length===1?'fits':'fit'} this layout` : use.length===1 ? 'Your cover' : `Your ${use.length} covers` : !use.length ? '' : edited() ? `Your picks from ${when}` : `Your top ${use.length === 1 ? 'album' : use.length+(use.some(a=>a.type==='single') ? ' albums and singles' : ' albums')} from ${when}`;
   if (crating && use.length && !busy) {
-    if (S.clock) { $('cap').textContent = `${lead.name.length>22 ? lead.name.slice(0,21).trimEnd()+'…' : lead.name}, ${look.all.indexOf(lead)+1} of ${look.all.length}.`+(isSample ? ' Samples shown.' : ''); if (/^https:\/\/open\.spotify\.com\//.test(lead.url||'')) $('cap').append(' ',make('a','Open in Spotify',{href:lead.url,target:'_blank',rel:'noopener'})) }
+    if (S.clock) { const now = use[0], old = crate.old?.has(now.id), most = old ? 18 : 22; $('cap').textContent = `${now.name.length>most ? now.name.slice(0,most-1).trimEnd()+'…' : now.name}, ${old ? 'forgotten favorite' : `${look.all.indexOf(now)+1} of ${look.all.length}`}.`+(isSample ? ' Samples shown.' : ''); if (/^https:\/\/open\.spotify\.com\//.test(now.url||'')) $('cap').append(' ',make('a','Open in Spotify',{href:now.url,target:'_blank',rel:'noopener'})) }
     else if (S.shelves && !isSample) $('cap').textContent = isOwn ? 'Your covers on shelves' : 'Your 4 weeks, 6 months and year';
   }
   const about = `${LAYOUTS.find(l=>l[0]===S.layout)[1]} layout for the ${S.clock?'lock':'home'} screen, ${S.bg==='own'?'custom':S.bg} background, ${use.length} album${use.length===1?'':'s'}: ${use.slice(0,6).map(a=>a.name+' by '+a.artist).join(', ')}${use.length>6?` and ${use.length-6} more`:''}.`;
@@ -2211,8 +2246,8 @@ function drawThumbs(){
   drawThumbs.f = requestAnimationFrame(()=>drawThumbs.f = requestAnimationFrame(next));
 }
 function drawSizes(){
-  const n = usable().length, all = [...(SIZES[S.layout] || '')], crating = S.layout==='crate', solo = S.layout==='solo', now = crating && !S.clock && S.shelves ? 'shelf' : sizeFor(S.layout,S.size);
-  const count = v => S.layout==='crate' ? Math.min(n,crateSize({size:v})) : tiles(W,H,n,{...S,size:v}).length, name = {s:'Small',m:'Medium',l:'Large'};
+  const n = usable().length, all = [...(SIZES[S.layout] || '')], crating = isCrate(S.layout), solo = S.layout==='solo', now = crating && !S.clock && S.shelves ? 'shelf' : sizeFor(S.layout,S.size);
+  const count = v => isCrate(S.layout) ? Math.min(n,crateSize({size:v})) : tiles(W,H,n,{...S,size:v}).length, name = {s:'Small',m:'Medium',l:'Large'};
   const opts = solo ? all.map(v=>[v,name[v]]) : [...new Map(all.map(v=>[count(v),v]).concat(all.length && now!=='shelf' ? [[count(now),now]] : []))].sort((a,b)=>a[0]-b[0]).map(([c,v])=>[v,c]);
   if (crating && !S.clock) opts.push(['shelf','Shelves']);
   const show = opts.length>1 && n>0; $('sizerow').hidden = !show; $('hint').hidden = show; $('sizel').textContent = solo ? 'Size' : crating ? S.clock ? 'Albums in the crate' : 'Collage' : 'Covers';
@@ -2269,7 +2304,7 @@ function coverAt(e){
 cv.onclick = e => {
   if ($('full').open || coverAt.swiped || e.timeStamp-(cv.tapped||-999) < 350) return;
   cv.tapped = e.timeStamp;
-  if (S.layout==='crate') { if (S.clock && !sel) return flip(); if (S.clock || S.shelves) return choose(null) }
+  if (isCrate(S.layout)) { if (S.clock && !sel) return flip(); if (S.clock || S.shelves) return choose(null) }
   const a = coverAt(e);
   if (sel?.mode==='move' && a) { const from = sel.id; sel = null; if (a.id!==from) { swap(from,a.id,true); sync(); change(); tell('Swapped') } else drawEdit(); return }
   choose(a && a.id!==sel?.id ? a.id : null);
@@ -2341,7 +2376,7 @@ function fail(e, want = S.range){
 }
 
 /* ---------- Controls ---------- */
-const LAYOUTS = [['ranked','Ranked'],['spotlight','Spotlight'],['grid','Grid'],['wall','Wall'],['steps','Steps'],['scatter','Scatter'],['poster','Poster'],['spiral','Spiral'],['shelf','Shelf'],['record','Record'],['five','Top five'],['crate','Crate'],['solo','Solo']];
+const LAYOUTS = [['ranked','Ranked'],['spotlight','Spotlight'],['grid','Grid'],['wall','Wall'],['steps','Steps'],['scatter','Scatter'],['poster','Poster'],['spiral','Spiral'],['shelf','Shelf'],['record','Record'],['five','Top five'],['crate','Crate'],['vinyl','Color vinyl'],['solo','Solo']];
 if (!LAYOUTS.some(l=>l[0]===S.layout)) S.layout = 'ranked';
 const radios = (box, name, opts, inner) => { $(box).innerHTML = opts.map(([v,l])=>`<label>${inner?inner(v):''}<input type="radio" name="${name}" id="${name}-${v}" value="${v}">${l}</label>`).join('');
   $(box).onchange = e => { S[name]=e.target.value; keep(); name==='range' && store.get('token') ? load() : change(); sync(); if (name==='range' && (isSample || isOwn)) $('cap').textContent = (isOwn ? 'These are your own covers.' : 'Samples shown.')+' Connect Spotify to use your own listening.' } };
@@ -2351,13 +2386,13 @@ radios('arrange','arrange',[['played','Most played'],['colour','By color']]);
 $('size').onchange = e => { const v = e.target.value; if (v==='shelf') S.shelves = true; else { S.size = v; if (!S.clock) S.shelves = false } change() };
 $('bg').onchange = e => { drawSwatches.hold = false; const v=e.target.value; if (isHex(v)) { S.bg='own'; S.tint=v } else S.bg=v; e.target.id==='tint' && e.target.blur(); change() };
 $('bg').oninput = e => { if (e.target.id==='tint') { drawSwatches.hold = true; S.bg='own'; S.tint=e.target.value; e.target.parentElement.querySelector('i').style.background=S.tint; draw() } };
-for (const k of ['singles','fade']) $(k).onchange = e => { S[k]=e.target.checked; change() };
+for (const k of ['singles','fade','mix']) $(k).onchange = e => { S[k]=e.target.checked; change() };
 function screenFor(lock){ if (S.clock===lock) return; S.clock=lock; sync(); change();
   const c = $('cap'), was = c.textContent, tip = 'Touch and hold the preview to hide the icons'; if (!lock && was && !store.get('peeked')) { c.textContent = tip; setTimeout(()=>{ if (c.textContent===tip) c.textContent = was },3500) } }
 $('clock').onchange = $('homescreen').onchange = () => screenFor($('clock').checked);
 function sync(){
   for (const n of ['layout','range','arrange']) { const r=$(n+'-'+S[n]); if (r) r.checked = true }
-  $('singles').checked=S.singles; $('fade').checked=S.fade; $('clock').checked=!!S.clock; $('homescreen').checked=!S.clock;
+  $('singles').checked=S.singles; $('fade').checked=S.fade; $('mix').checked=S.mix; $('mixrow').hidden = !isCrate(S.layout) || !store.get('token'); $('clock').checked=!!S.clock; $('homescreen').checked=!S.clock;
   $('arrange-played').nextSibling.textContent = source.length && myOrder().length ? 'My order' : isOwn ? 'As added' : 'Most played';
   $('undo').disabled = !past.length;
 }
@@ -2377,7 +2412,7 @@ $('undo').onclick = () => { const was = past.pop(); if (!was) return; const rang
 /* Surprise me: pairs of layout and background that are known to work, never the look you have now */
 $('shuffle').onclick = () => {
   const n = usable().length, any = a => a[Math.random()*a.length|0], picks = accents(usable()).map(p=>toHex(p.lab));
-  const full = ['wall','steps'], layout = any(LAYOUTS.map(l=>l[0]).filter(l=>l!==S.layout && (l!=='five' || n>4) && l!=='crate' && (n>=8 || !full.includes(l))));
+  const full = ['wall','steps'], layout = any(LAYOUTS.map(l=>l[0]).filter(l=>l!==S.layout && (l!=='five' || n>4) && !isCrate(l) && (n>=8 || !full.includes(l))));
   const bg = any(full.includes(layout)||layout==='ranked' ? ['deep','rich','black',...picks.slice(0,3)] : ['deep','rich','light','paper','black',...picks]);
   Object.assign(S,{layout, size:any([...(SIZES[layout]||'m')]), fade:bg!=='black' && Math.random()<.8, arrange:['wall','grid','scatter'].includes(layout) && Math.random()<.5 ? 'colour' : 'played'}, isHex(bg) ? {bg:'own',tint:bg} : {bg});
   sel = null; sync(); change(); reveal('layout-'+layout); tell(LAYOUTS.find(l=>l[0]===layout)[1]+' layout');
@@ -2421,7 +2456,7 @@ function homePage(){
 }
 $('home').innerHTML = homePage();
 
-const header = () => { const on=!!store.get('token'); $('connect').textContent = on?'Spotify settings':inClaude?'Connect Spotify':isOwn?'Save':'Save sample'; $('save').textContent = on||inClaude?'Save wallpaper':'Connect Spotify'; $('saveboth').hidden = !(on||inClaude||isOwn); $('saveboth').textContent = S.layout==='crate' ? 'Save crate' : 'Save both' };
+const header = () => { const on=!!store.get('token'); $('connect').textContent = on?'Spotify settings':inClaude?'Connect Spotify':isOwn?'Save':'Save sample'; $('save').textContent = on||inClaude?'Save wallpaper':'Connect Spotify'; $('saveboth').hidden = !(on||inClaude||isOwn); $('saveboth').textContent = isCrate(S.layout) ? 'Save crate' : 'Save both' };
 function openSetup(){ $('ruri').replaceChildren(...REDIRECT.match(/[^/]*\/+|[^/]+$/g).flatMap(part=>[part,make('wbr')])); $('cid').value=draft||store.get('client')||''; $('ciderr').textContent=''; $('copymsg').textContent='';
   sheet('setup'); setupStep(store.get('client') || draft ? 3 : store.get('step') === 2 ? 2 : store.get('step') === 3 ? 3 : 1) }
 let draft = '';       // what was typed, kept if the sheet is closed
@@ -2575,7 +2610,7 @@ async function otherScreen(){
   const o = {...S,clock:!S.clock}, c = document.createElement('canvas'); c.width = W; c.height = H; paint(c.getContext('2d'),W,H,compose(W,H,o),o);
   const b = await new Promise(r=>c.toBlob(r,'image/png')); c.width = c.height = 0; return b;
 }
-$('saveboth').onclick = () => S.layout==='crate' ? openCrate() : saveImage(true);
+$('saveboth').onclick = () => isCrate(S.layout) ? openCrate() : saveImage(true);
 $('crategive').onclick = giveCrate; $('crate').addEventListener('close',()=>{ if (!$('crate').open) { crate.job = null; crate.files = [] } });
 async function saveImage(both){
   if (saving) return; saving = true; const button = both===true ? 'saveboth' : store.get('token') || inClaude ? 'save' : 'connect';
