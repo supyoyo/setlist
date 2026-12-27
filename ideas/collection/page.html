@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Setlist, the collection</title>
+<meta name="claude:search" content="A tappable concept for Setlist, an app that turns a person's most played albums into a record collection on their iPhone. Tap the Lock Screen to flip through records, see a record shelf as the Home Screen, get a forgotten album to play, and use a charging phone as a turntable. Every album gets a colored record made from its cover. Album art is made up.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6e9f0,#15171d);--ink:light-dark(#14171f,#f2f4f8);--well:light-dark(#d3d8e3,#262a34);--chip:light-dark(#fff,#474e60)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;align-content:start;font:500 15px/1.4 -apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));display:grid;justify-content:center;justify-items:center;grid-template-columns:minmax(0,420px);gap:14px;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.seg{display:flex;width:100%;background:var(--well);border-radius:13px;padding:3px}.seg button{flex:1;min-height:44px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.15}.seg [aria-pressed=true]{background:var(--chip);box-shadow:0 1px 3px rgb(0 0 0/.2)}
+h1{margin:0;font-size:19px;line-height:1.2}#say{width:100%;min-height:104px}#say p{margin:4px 0 0}
+.fit{width:393px;height:852px;zoom:var(--z,.7);display:grid;grid-template-columns:393px;justify-items:center;align-items:center}.fit:has(.wide){height:560px}
+.ph{position:relative;width:393px;height:852px;border-radius:54px;overflow:hidden;box-shadow:0 0 0 7px #111,0 20px 50px -20px rgb(0 0 0/.6);color:#fff;cursor:pointer;background:#111}
+.ph.wide{width:852px;height:393px;zoom:var(--w,.46);background:#000}
+.lay{position:absolute;inset:0;width:100%;height:100%}.lay.in{animation:f .38s}@keyframes f{from{opacity:0}}
+.t{position:absolute;top:84px;width:100%;text-align:center;font-weight:600;font-size:20px}.t b{display:block;font-size:92px;line-height:1.02;letter-spacing:-.03em}
+.qb{position:absolute;bottom:46px;width:50px;height:50px;border-radius:50%;background:rgb(0 0 0/.38);display:grid;place-items:center}.qb svg{width:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.bar{position:absolute;top:18px;left:46px;right:36px;display:flex;justify-content:space-between;font-weight:600;font-size:16px}
+.ic{position:absolute;width:62px;height:62px;border-radius:15px;display:grid;place-items:center}.ic svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ic i{position:absolute;top:69px;width:36px;height:5px;border-radius:3px;background:rgb(255 255 255/.85)}
+.dock{position:absolute;left:12px;right:12px;bottom:12px;height:94px;border-radius:38px;background:rgb(255 255 255/.2);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.wd{position:absolute;left:24px;right:24px;top:64px;height:166px;border-radius:26px;overflow:hidden;box-shadow:0 12px 30px -12px rgb(0 0 0/.7);cursor:default}
+.wd canvas{position:absolute}.wd .cv{left:16px;top:17px;width:132px;height:132px;border-radius:5px;box-shadow:0 4px 12px rgb(0 0 0/.4)}.wd .rc{left:52px;top:19px;width:128px;height:128px}
+.wd div{position:absolute;left:192px;right:14px;top:17px}.wd b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;line-height:1.2}.wd span{display:block;font-size:13px;line-height:1.3;margin-top:3px;opacity:.85}
+.wd nav{position:absolute;left:192px;right:14px;bottom:16px;display:flex;gap:8px}.wd nav button{height:40px;border-radius:20px;background:#fff;color:#14171f;font-weight:700;font-size:14px;flex:1}.wd nav button+button{flex:0 0 40px;background:rgb(255 255 255/.2);color:#fff}.wd nav svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.deck{position:absolute;left:52px;top:26px;width:340px;height:340px}.deck canvas{position:absolute;inset:0;width:100%;height:100%}.turn{position:absolute;inset:0;animation:r 6s linear infinite}@keyframes r{to{rotate:1turn}}
+.sl{position:absolute;right:52px;top:41px;width:310px;height:310px;border-radius:8px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="seg" id="idea" role="group" aria-label="Part of the collection"></div>
+<div class="fit"><div class="ph" id="ph"></div></div>
+<div id="say" aria-live="polite"><h1></h1><p></p></div>
+<script src="covers.js"></script><script src="press.js"></script>
+<script>{
+const $=i=>document.getElementById(i), Q=2.5, A=SAMPLE_ALBUMS.slice(0,24);
+const say={crate:['The crate','Tap the phone to flip to your next record. The whole wallpaper changes with it, colors and all.'],shelf:['The shelf','Your Home Screen. Three shelves: the last 4 weeks, 6 months and year. The top album in each faces out, and the rest show their spines.'],dust:['Dust off','A widget that picks an album you loved this year but haven’t played much lately. Play it, or tap the arrows for another.'],night:['The nightstand','Turn your iPhone sideways on a charger and it becomes a turntable. Tap to put on the next record.']};
+const S={idea:'crate',at:0,pick:9}, need=a=>(a.pal??=palette(a),a), style=a=>STYLES[A.indexOf(a)%5];
+const cover=(a,s)=>a['k'+s]??=(()=>{const c=mk('canvas');c.width=c.height=s;a.draw(c.getContext('2d'),s);return c})(), rec=(a,s)=>a['v'+s]??=pressing(need(a),s,style(a));
+const ground=(a,L=.27)=>{const p=need(a).pal,c=p.reduce((m,q)=>chroma(q)>chroma(m)*1.25?q:m,p[0]),k=chroma(c)||1,h=(Math.atan2(c[2],c[1])*180/Math.PI+360)%360,mud=h>55&&h<112?.42:h>=112&&h<140?.62:1,m=Math.min(k,.075*(L/.27)*mud)/k;let u=c[1]*m,v=c[2]*m;if(h>=112&&h<140){const z=Math.hypot(u,v),r=146*Math.PI/180;u=z*Math.cos(r);v=z*Math.sin(r)}return[L,u,v]};
+function wash(x,W,H,a){const g=x.createRadialGradient(W/2,H*.5,0,W/2,H*.5,H*.62);g.addColorStop(0,rgb(ground(a,.36)));g.addColorStop(1,rgb(ground(a,.24)));x.fillStyle=g;x.fillRect(0,0,W,H)}
+const shade=(x,q,f)=>{x.save();x.shadowColor='rgb(0 0 0/.5)';x.shadowBlur=18*q;x.shadowOffsetY=7*q;f();x.restore()};
+// One Lock Screen picture. q = pixels per point.
+window.lockPicture=(a,q=Q)=>{const c=mk('canvas');c.width=393*q;c.height=852*q;const x=c.getContext('2d');wash(x,c.width,c.height,a);const R=155,X=196.5,Y=590;
+ shade(x,q,()=>x.drawImage(rec(a,Math.round(310*q)),(X-R)*q,(Y-R)*q,310*q,310*q));sheen(x,X*q,Y*q,R*q);shade(x,q,()=>x.drawImage(cover(a,Math.round(318*q)),37.5*q,236*q,318*q,318*q));return c};
+window.shelfPicture=(q=Q)=>{const c=mk('canvas');c.width=393*q;c.height=852*q;const x=c.getContext('2d'),lead=A[0];x.scale(q,q);x.fillStyle=rgb(ground(lead,.2));x.fillRect(0,0,393,852);
+ const sets=[[0,3,10,6,8,14,16,2,19],[1,9,5,15,4,12,7,20,18],[2,11,13,0,17,6,21,8,22]],H=190;
+ sets.forEach((ids,j)=>{const base=[268,506,744][j],w=ids.slice(1).map((_,i)=>33-i*2.2),sum=w.reduce((a,b)=>a+b),room=393-H-6-w.length*1.5,left=[3,5,1][j];let X=2;
+  const g=x.createLinearGradient(0,base-H-34,0,base);g.addColorStop(0,'rgb(0 0 0/.42)');g.addColorStop(.3,'rgb(0 0 0/.12)');g.addColorStop(1,'rgb(0 0 0/.3)');x.fillStyle=g;x.fillRect(0,base-H-34,393,H+34);
+  const spine=(a,w)=>{const p=need(a).pal,b=p[0],d=b[0]>.6;x.fillStyle=rgb(b);x.fillRect(X,base-H,w,H);const e=x.createLinearGradient(X,0,X+w,0);e.addColorStop(0,'rgb(255 255 255/.22)');e.addColorStop(.18,'rgb(255 255 255/0)');e.addColorStop(.8,'rgb(0 0 0/0)');e.addColorStop(1,'rgb(0 0 0/.32)');x.fillStyle=e;x.fillRect(X,base-H,w,H);
+   x.save();x.translate(X+w/2,base-H+10);x.rotate(Math.PI/2);x.fillStyle=d?'#15161a':'#fff';x.textBaseline='middle';x.font=`700 ${Math.min(14,w*.5)}px "Instrument Sans",system-ui,sans-serif`;x.fillText(a.name,0,1,H-20);x.restore();X+=w+1.5};
+  const face=()=>{x.save();x.shadowColor='rgb(0 0 0/.6)';x.shadowBlur=14*q;x.drawImage(cover(A[ids[0]],Math.round(H*q)),X+1,base-H,H,H);x.restore();X+=H+3.5};
+  ids.slice(1).forEach((id,i)=>{if(i===left)face();spine(A[id],w[i]/sum*room)});
+  x.fillStyle=rgb(ground(lead,.42));x.fillRect(0,base,393,3);x.fillStyle=rgb(ground(lead,.3));x.fillRect(0,base+3,393,9);const s=x.createLinearGradient(0,base+12,0,base+34);s.addColorStop(0,'rgb(0 0 0/.45)');s.addColorStop(1,'rgb(0 0 0/0)');x.fillStyle=s;x.fillRect(0,base+12,393,22)});return c};
+const G=['M4 6h16v14H4zM4 10h16M9 3v4M15 3v4','M3 17l5-6 4 4 8-9','M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M2 12h2M20 12h2','M5 7h14M5 12h14M5 17h9','M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7','M12 4a8 8 0 100 16 8 8 0 000-16M12 8v4l3 2','M5 10v4M9 6v12M13 9v6M17 4v16','M3 19l6-11 4 6 2-3 6 8z','M4 5h16v11H9l-5 4z','M6 12h12M12 6v12','M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z','M4 11l8-7 8 7v9H4z'], K=['#f4f5f7#c8452f','#2f5169#fff','#e2ab3c#3a2a08','#22252e#fff','#5d8a63#fff','#f4f5f7#26324a','#b2453a#fff','#c4d3dd#26435a','#e9edf6#3767b0','#3f7a58#fff','#24495e#fff','#d96b4a#fff'];
+const icon=(g,l,t,lab)=>{const e=mk('div','ic'),c=K[g];e.style.cssText=`left:${l}px;top:${t}px;background:${c.slice(0,7)};color:${c.slice(7)}`;e.innerHTML=`<svg viewBox="0 0 24 24"><path d="${G[g]}"/></svg>${lab?'<i></i>':''}`;return e};
+const ph=$('ph'), add=(...e)=>ph.append(...e), html=s=>{const d=mk('div');d.innerHTML=s;return[...d.children]};
+const lay=(c,label,fresh)=>{c.className='lay'+(fresh?' in':'');c.setAttribute('role','img');c.setAttribute('aria-label',label);return c};
+let shelf;
+function icons(rows,top){for(let i=0;i<rows*4;i++)add(icon([0,1,2,3,4,5,6,7][i%8],28+(i%4)*91.7,top+(i>>2)*98,1));add(mk('div','dock'));[8,9,10,11].forEach((g,i)=>add(icon(g,28+i*91.7,760)))}
+function draw(flip){const a=A[S.at%A.length], old=flip&&ph.querySelector('.lay');ph.replaceChildren();ph.classList.toggle('wide',S.idea==='night');
+ if(S.idea==='crate'){if(old){old.className='lay';add(old)}add(lay(lockPicture(a),`${a.name} by ${a.artist}: the cover with its colored record sliding out below`,flip));
+  add(...html('<div class="t">Sunday, December 27<b>9:41</b></div><div class="qb" style="left:46px"><svg viewBox="0 0 24 24"><path d="M8 3h8v4l-2 3v11h-4V10L8 7z"/></svg></div><div class="qb" style="right:46px"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7"/></svg></div>'))}
+ else if(S.idea==='night'){const d=mk('div','deck'),t=mk('div','turn'),l=mk('canvas'),r=rec(a,850);l.width=l.height=850;sheen(l.getContext('2d'),425,425,425);t.append(r);d.append(t,l);const c=cover(a,775);c.className='sl';c.removeAttribute('style');c.setAttribute('role','img');c.setAttribute('aria-label','Cover of '+a.name);add(d,c)}
+ else{shelf??=shelfPicture();add(lay(shelf,'Three shelves of records, with one album facing out on each'),...html('<div class="bar"><span>9:41</span><span>5G</span></div>'));
+  if(S.idea==='dust'){const p=A[S.pick],w=mk('div','wd');w.style.background=rgb(ground(p,.3));const r=rec(p,384),l=mk('canvas','rc');l.width=l.height=384;const y=l.getContext('2d');y.drawImage(r,0,0);sheen(y,192,192,192);const c=mk('canvas','cv');c.width=c.height=396;c.getContext('2d').drawImage(cover(p,396),0,0);w.append(l,c);
+   const i=mk('div'),b=mk('b'),s=mk('span');b.textContent=p.name;s.textContent='Loved this year, not in your last 4 weeks';i.append(b,s);const n=mk('nav'),play=mk('button'),next=mk('button');play.textContent='Play';play.onclick=()=>{play.textContent='Opens Spotify';play.style.fontSize='12px'};next.setAttribute('aria-label','Another album');next.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 7H8a4 4 0 00-4 4M4 17h12a4 4 0 004-4M17 4l3 3-3 3M7 20l-3-3 3-3"/></svg>';next.onclick=()=>{S.pick=[9,11,10,7,16][([9,11,10,7,16].indexOf(S.pick)+1)%5];draw()};n.append(play,next);w.append(i,n);w.onclick=e=>e.stopPropagation();add(w);icons(1,262)}
+  else icons(2,72)}
+ ph.setAttribute('aria-label',S.idea==='crate'||S.idea==='night'?'Next record':'');$('say').firstElementChild.textContent=say[S.idea][0];$('say').lastElementChild.textContent=say[S.idea][1];for(const b of $('idea').children)b.setAttribute('aria-pressed',b.dataset.v===S.idea)}
+const next=()=>{if(S.idea==='crate'||S.idea==='night'){S.at=(S.at+1)%A.length;draw(1);setTimeout(()=>{const a=A[(S.at+1)%A.length];S.idea==='crate'?rec(a,775):rec(a,850)},420)}};
+ph.onclick=next;ph.tabIndex=0;ph.setAttribute('role','button');ph.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===ph){e.preventDefault();next()}};
+for(const[v,t]of[['crate','Crate'],['shelf','Shelf'],['dust','Dust off'],['night','Nightstand']]){const b=mk('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>{S.idea=v;draw()};$('idea').append(b)}
+const size=()=>{const r=document.documentElement.style;r.setProperty('--z',Math.max(.6,Math.min(1,(innerWidth-42)/393,(innerHeight-220)/852)).toFixed(3));const z=+r.getPropertyValue('--z');r.setProperty('--w',(Math.min(innerWidth-44,680)/852/z).toFixed(3))};size();addEventListener('resize',size);draw();
+}</script></body></html>
