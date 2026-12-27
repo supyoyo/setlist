@@ -1,0 +1,5 @@
+import sys; from common import *
+app=hooked(sys.argv[1],'s_x.html') if len(sys.argv)>1 else hooked(APP,'s.html')
+JS=r'''()=>{const m={};for(const [W,H] of [[1179,2556],[1320,2868],[1206,2622],[1290,2796],[1170,2532],[1260,2736],[1125,2436],[1242,2688],[828,1792],[1080,2340],[750,1334],[1125,2001],[1242,2208],[1536,2048]]) for(const l of ['ranked','wall','steps','solo']) for(const size of [...(T.SIZES[l]||'m')]) for(const clock of [true,false]) for(let n=1;n<=45;n++){const t=T.tiles(W,H,n,{layout:l,size,clock});if(t.some(p=>p.r))continue;const f=k=>+k.toFixed(1),v=[f(Math.min(...t.map(p=>p.x))),f(W-Math.max(...t.map(p=>p.x+p.s))),f(Math.min(...t.map(p=>p.y))),f(H-Math.max(...t.map(p=>p.y+p.s)))];if(clock)v[2]=0;if(v.some(x=>Math.round(x)>0&&x<W*.03)){const rows=[...new Set(t.map(p=>Math.round(p.s*1000/W)))].join(',');(m[[W,l,clock?'lock':'home','LRTB '+v,rows].join(' | ')]??=[]).push(size+n)}}return m}'''
+with dev(393,852,1,app=app) as g:
+    for k,v in g.evaluate(JS).items(): print(k,'|',v[0],'...',v[-1],len(v))

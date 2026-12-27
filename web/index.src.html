@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setlist</title>
+<meta name="claude:search" content="Setlist is a phone app that turns a person's most played albums into a lock screen wallpaper. They connect a music account, pick one of eleven layouts, a time range and a background, reorder or hide albums, preview lock and home screens, save the image, or show albums on a spinning record player. An editor-style screen with a phone preview, colored by the top album cover. Also known as an album cover wallpaper maker or album collage generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Setlist">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" id="fonts" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* The whole interface takes its hue (--h) and strength (--c) from the top album cover. */
+:root{color-scheme:light dark;--h:35;--c:1;
+ --bg:light-dark(oklch(.87 calc(.1*var(--c)) var(--h)),oklch(.21 calc(.05*var(--c)) var(--h)));
+ --panel:light-dark(oklch(.965 calc(.022*var(--c)) var(--h)),oklch(.265 calc(.05*var(--c)) var(--h)));
+ --ink:light-dark(oklch(.22 calc(.06*var(--c)) var(--h)),oklch(.96 calc(.02*var(--c)) var(--h)));
+ --soft:light-dark(oklch(.4 calc(.06*var(--c)) var(--h)),oklch(.8 calc(.04*var(--c)) var(--h)));
+ --well:light-dark(oklch(.9 calc(.05*var(--c)) var(--h)),oklch(.34 calc(.06*var(--c)) var(--h)));
+ --chip:light-dark(#fff,oklch(.45 calc(.08*var(--c)) var(--h)));
+ --glass:light-dark(oklch(.93 calc(.06*var(--c)) var(--h)/.62),oklch(.36 calc(.06*var(--c)) var(--h)/.62));
+ --rim:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.2))}
+@supports not (color:light-dark(#fff,#000)){:root{color-scheme:light;--bg:oklch(.87 calc(.1*var(--c)) var(--h));--panel:oklch(.965 calc(.022*var(--c)) var(--h));--ink:oklch(.22 calc(.06*var(--c)) var(--h));--soft:oklch(.4 calc(.06*var(--c)) var(--h));--well:oklch(.9 calc(.05*var(--c)) var(--h));--chip:#fff;--glass:oklch(.93 calc(.06*var(--c)) var(--h)/.62);--rim:rgb(0 0 0/.1)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Instrument Sans",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;transition:background .5s}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button,.lay label,.sw label,.seg label{transition:scale .12s,opacity .12s}button:active,.lay label:active,.sw label:active,.seg label:active{scale:.96;opacity:.8}
+a{color:inherit}h1,h2,p,ol{margin:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px 4px}
+h1{flex:none;font:400 24px/1 "Dela Gothic One","Instrument Sans",sans-serif}
+.ic{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pill{line-height:1.15;min-height:44px;padding:0 16px;border-radius:22px;background:var(--glass);font-size:15px;font-weight:600}
+.stage{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:10px;padding:8px 14px 12px}
+.phonebox{height:100%;width:100%;display:grid;place-items:center;container-type:size}
+/* The phone. Everything on top of the canvas is only for show and is never in the saved picture. */
+.phone{--w:min(100cqw,calc(100cqh*var(--ar,.4615)));position:relative;aspect-ratio:var(--ar,.4615);width:var(--w);border-radius:calc(var(--w)*.13);background:#111;box-shadow:0 0 0 1px #3b3b40,0 0 0 5px #111114,0 0 0 6px var(--rim),0 24px 48px -20px rgb(0 0 0/.55),0 6px 14px -6px rgb(0 0 0/.3);container-type:inline-size}
+.phone canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+#cv{touch-action:manipulation;cursor:pointer;transition:opacity .25s}
+#ghost{pointer-events:none;opacity:0}
+.busy #cv{opacity:.4}.busy.wait #cv{animation:wait 1.6s ease-in-out infinite alternate}
+@keyframes wait{from{opacity:.95}to{opacity:.55}}
+.home{border-radius:inherit;overflow:hidden}
+.lock,.home{position:absolute;inset:0;pointer-events:none;color:var(--clock,#fff);transition:opacity .25s}
+.phone:not(.ishome) .home,.ishome .clock,.ishome .torch{opacity:0}
+.clock{position:absolute;inset:9.2% 0 auto;text-align:center;line-height:1;font-family:-apple-system,system-ui,"Instrument Sans",sans-serif}
+.clock span{display:block;font-weight:600;font-size:5.6cqw}
+.clock b{display:block;font-weight:600;font-size:24.5cqw;letter-spacing:-.025em;margin-top:.03em;font-variant-numeric:tabular-nums}
+.island{position:absolute;top:1.35%;left:50%;width:31%;height:4.3%;translate:-50% 0;border-radius:9cqw;background:#000}
+.flat .island,.flat .bar{display:none}
+.torch{position:absolute;bottom:5.6%;width:12.8%;aspect-ratio:1;border-radius:50%;background:rgb(28 28 30/.62);color:#fff;display:grid;place-items:center;transition:opacity .25s}
+.torch svg{width:50%;height:50%}
+.torch:nth-of-type(1){left:11.5%}.torch:nth-of-type(2){right:11.5%}
+.bar{position:absolute;bottom:.95%;left:50%;width:35%;height:.6%;border-radius:9cqw;translate:-50% 0;background:currentColor}
+/* A full page of made-up apps. Positions come from the script, because they depend on the shape of the phone. */
+.home{color:var(--label,#fff)}
+.home i{position:absolute;aspect-ratio:1;border-radius:24%;display:grid;place-items:center;translate:-50% 0}
+.home i svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.home i::after{content:"";position:absolute;top:calc(100% + 1.5cqw);height:1.5cqw;width:var(--l,0);border-radius:1cqw;background:var(--label,#fff);box-shadow:0 0 1cqw rgb(0 0 0/var(--ls,.45))}
+.home .tray{position:absolute;background:rgb(128 128 134/.42);-webkit-backdrop-filter:blur(5cqw) saturate(1.5);backdrop-filter:blur(5cqw) saturate(1.5)}
+.home .find{position:absolute;left:50%;translate:-50% 0;width:20%;border-radius:9cqw;background:rgb(128 128 134/.42);-webkit-backdrop-filter:blur(4cqw);backdrop-filter:blur(4cqw);display:grid;place-items:center;color:#fff}
+.home .find::before{content:"";width:46%;height:18%;border-radius:9cqw;background:currentColor;opacity:.9}
+.home .top{position:absolute;inset:2.05% 8% auto 11%;display:flex;justify-content:space-between;align-items:center;height:2.8%;font:600 4.3cqw/1 -apple-system,system-ui,"Instrument Sans",sans-serif;text-shadow:0 0 1.4cqw rgb(0 0 0/var(--ls,.45))}
+.home .top svg{width:17cqw;height:3.4cqw;fill:currentColor;filter:drop-shadow(0 0 .6cqw rgb(0 0 0/var(--ls,.45)))}
+.flat .home .top{inset:.6% 3% auto;font-size:3.4cqw}
+.ishome .bar{opacity:0}
+/* Press and hold the phone to see the picture on its own */
+.phone,#unfull{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.peek .home,.peek .lock,.peek #ring{opacity:0!important}
+#ring{position:absolute;pointer-events:none;border-radius:2px;box-shadow:0 0 0 2px #fff,0 0 0 4px #111}
+/* Controls either side of the phone */
+.side{position:absolute;bottom:46px;display:grid;padding:4px;border-radius:20px;background:var(--glass)}
+.side.l{left:14px}.side.r{right:14px}
+.side button,.side label{position:relative;display:grid;place-items:center;align-content:center;gap:2px;min-width:56px;min-height:52px;border-radius:16px;font-size:12px;line-height:1.2;font-weight:600;cursor:pointer}
+.side label:has(:checked){background:var(--chip);box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.side button:disabled{opacity:.42;cursor:default}
+.side input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.msg{position:absolute;z-index:2;inset:auto 18px 10px;max-width:420px;margin:auto;box-shadow:0 16px 40px -12px rgb(0 0 0/.5);background:var(--panel);color:var(--ink);border-radius:22px;padding:18px 18px 16px;text-align:center;font-size:15px;text-wrap:balance}
+.msg button{margin-top:12px;min-height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--panel);font-weight:600}
+.cap{position:relative;z-index:1;pointer-events:none;font-size:14px;color:var(--ink);text-align:center;min-height:20px;line-height:20px;text-wrap:balance}
+@media(max-height:700px){.side button,.side label{min-height:46px}.stage{gap:8px;padding-bottom:8px}.side{bottom:36px}}
+#full{width:100vw;max-width:none;height:100dvh;max-height:none;background:#000;margin:0;border-radius:0;overflow:hidden;animation-name:fade}
+#full[open]{display:grid;place-items:center;container-type:size}
+#full .phone{border-radius:calc(var(--w)*.12);box-shadow:none}
+#full #ring{display:none}
+#unfull{position:absolute;inset:0;width:100%;height:100%;opacity:0;scale:1!important}
+</style>
+<svg hidden aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.2c1.6 0 2.7.7 3.6 2l4 6c.9 1.3 2 2 3.6 2H21M3 17h3.200c1.6 0 2.7-.7 3.6-2M13.8 9c.9-1.3 2-2 3.6-2H21M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
+  <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M6.7 12A5.3 5.3 0 0 1 12 6.7"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5V4.500A1.5 1.5 0 0 0 14 3H5a2 2 0 0 0-2 2v9a1.5 1.5 0 0 0 1.5 1.500H5"/></symbol>
+  <symbol id="i-first" viewBox="0 0 24 24"><path d="M5 4h14M12 20V9M7 13.5 12 8.500l5 5"/></symbol>
+  <symbol id="i-hide" viewBox="0 0 24 24"><path d="M10 5.300A9.8 9.8 0 0 1 12 5c5 0 8.3 4.2 9.5 7a14 14 0 0 1-2.7 3.800M6.2 6.700A14 14 0 0 0 2.5 12c1.2 2.8 4.5 7 9.5 7a9.4 9.4 0 0 0 5-1.400M9.9 9.900a3 3 0 0 0 4.2 4.200M3 3l18 18"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24"><path d="M8 3h8v3.500l-2 3V20a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9.500l-2-3zM8 6.200h8M12 12.500v2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M8.5 6 10 4h4l1.5 2H19a2 2 0 0 1 2 2v9.500a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="12.5" r="3.7"/></symbol>
+</svg>
+<div class="app">
+<header>
+  <h1>Setlist</h1>
+  <button id="connect" class="pill">Connect Spotify</button>
+</header>
+<main class="stage">
+  <div class="phonebox" id="phonebox"><div class="phone" id="phone">
+    <canvas id="cv" role="img" aria-label="Wallpaper preview"></canvas>
+    <canvas id="ghost" aria-hidden="true"></canvas>
+    <div class="home" id="home" aria-hidden="true"></div>
+    <div class="lock" aria-hidden="true">
+      <span class="island"></span>
+      <div class="torch"><svg class="ic"><use href="#i-torch"/></svg></div><div class="torch"><svg class="ic"><use href="#i-camera"/></svg></div>
+      <section class="clock"><span id="cdate"></span><b id="ctime"></b></section>
+      <span class="bar"></span>
+    </div>
+    <div id="ring" hidden></div>
+  </div></div>
+  <div class="side l" role="radiogroup" aria-label="Which screen this is for">
+    <label><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Lock<input type="radio" name="screen" id="clock" value="lock" aria-label="Lock screen"></label>
+    <label><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home<input type="radio" name="screen" id="homescreen" value="home" aria-label="Home screen"></label>
+  </div>
+  <div class="side l one"><button id="record" aria-label="Vinyl: show your albums on a record player"><svg class="ic" aria-hidden="true"><use href="#i-record"/></svg>Vinyl</button></div>
+  <div class="side r">
+    <button id="shuffle" aria-label="Surprise me with another look"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>Surprise</button>
+    <button id="undo" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
+    <button id="expand" aria-label="View full screen"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>View</button>
+  </div>
+  <div class="msg" id="msg" role="alert" hidden><p id="msgt"></p><button id="msgb"></button></div>
+  <p class="cap" id="cap" aria-live="polite"></p>
+  <p class="sr" id="live" role="status"></p>
+</main>
+
+<style>
+@property --ph{syntax:"<length>";inherits:true;initial-value:194px}
+.dock{--ph:194px;--th:88px}.dock:has(#p-albums:not([hidden])){--ph:min(44dvh,400px)}
+.dock{position:relative;background:var(--panel);border-radius:28px 28px 0 0;padding:6px 16px calc(12px + env(safe-area-inset-bottom));transition:background .5s,--ph .28s cubic-bezier(.2,.8,.2,1);width:100%;max-width:560px;margin:auto;box-shadow:0 -1px 0 var(--rim)}
+.tabs{display:flex;justify-content:space-between;border-bottom:1px solid var(--well)}
+.tabs button{white-space:nowrap;flex:1;min-width:min-content;min-height:46px;color:var(--soft);font-weight:600;font-size:15px;position:relative}
+.tabs [aria-selected=true]{color:var(--ink)}
+.tabs [aria-selected=true]::after{content:"";position:absolute;inset:auto 22% -1px;height:3px;border-radius:3px 3px 0 0;background:var(--ink)}
+.pane{min-height:var(--ph);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px 0 8px}
+.pane.tall{height:var(--ph);justify-content:flex-start}
+.seg{display:flex;background:var(--well);border-radius:14px;padding:3px;flex:none}
+.seg label{flex:1;min-width:min-content;padding:0 4px;position:relative;display:grid;place-items:center;min-height:44px;border-radius:11px;font-size:15px;font-weight:600;text-align:center;cursor:pointer;color:var(--soft)}
+.seg input,.lay input,.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg label:has(:checked){background:var(--chip);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.16),inset 0 0 0 1.5px var(--ink)}
+label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;font-size:15px;font-weight:600;flex:none}
+/* Rows that scroll sideways run to the edges of the panel */
+.scroll{display:flex;overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:0 12px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;flex:none}
+.scroll::-webkit-scrollbar{display:none}
+.lay label{position:relative;flex:none;display:grid;justify-items:center;gap:7px;min-width:66px;padding:4px 6px 0;font-size:13px;line-height:18px;font-weight:600;color:var(--soft);cursor:pointer}
+.lay canvas{height:var(--th);width:auto;display:block;border-radius:7px;box-shadow:0 0 0 1px var(--rim)}
+.lay label:has(:checked){color:var(--ink)}
+.lay label:has(:checked) canvas{box-shadow:0 0 0 2px var(--panel),0 0 0 4.5px var(--ink)}
+.lay label:has(:focus-visible),.sw label:has(:focus-visible){outline-offset:-3px;border-radius:12px}
+.hint{min-height:50px;display:grid;place-items:center;text-align:center;font-size:14px;color:var(--soft);flex:none}
+.sw label{position:relative;flex:none;min-width:50px;min-height:62px;padding:6px 3px 0;display:grid;justify-items:center;align-content:start;gap:7px;font-size:12px;line-height:14px;font-weight:600;color:var(--soft);cursor:pointer}
+.sw label:has(:checked),.sw .on{color:var(--ink)}
+.sw i{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--rim)}
+.any i{background:conic-gradient(from 90deg,#e5484d,#f5a524,#46a758,#0091ff,#8e4ec6,#e5484d)}
+.any.on i,.sw label:has(:checked) i{box-shadow:inset 0 0 0 1px var(--rim),0 0 0 3px var(--panel),0 0 0 5.5px var(--ink)}
+.switch{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;flex:none}
+.switch input{appearance:none;-webkit-appearance:none;width:52px;height:32px;margin:0;border-radius:16px;background:var(--soft);position:relative;cursor:pointer;flex:none;transition:background .2s;opacity:.75}
+.switch input::after{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;border-radius:50%;background:var(--panel);transition:translate .2s}
+.switch input:checked{background:var(--ink);opacity:1}.switch input:checked::after{translate:20px;background:var(--panel)}
+.list{overflow-y:auto;flex:1;margin:0 -4px;padding:0 4px;list-style:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.list li{display:grid;grid-template-columns:48px 1fr auto 44px;align-items:center;gap:12px;padding:5px 0}
+.list canvas,.cover canvas{width:48px;height:48px;border-radius:4px;display:block}
+.list strong,.list small,.who strong,.who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;line-height:1.3;font-weight:600}
+.list small,.who small{font-size:13px;font-weight:500;color:var(--soft)}
+.list strong{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.list strong a{text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--soft)}
+.list button{min-width:44px;min-height:44px;font-size:14px;font-weight:600;border-radius:12px;padding:0 6px}
+.list .cover{padding:0;border-radius:4px}
+.list [data-k^=h]{justify-self:end;padding:0}
+.list .off canvas{opacity:.4}.list .off strong{color:var(--soft)}
+.list .add{display:block}.list .add button{width:100%;background:var(--well);min-height:48px;border-radius:14px;font-size:15px}
+.list .note{display:block;font-size:13px;color:var(--soft);padding:10px 0}
+/* What you can do with one cover. Sits over the tabs, so the phone does not move. */
+.edit{position:absolute;z-index:1;inset:0 0 calc(72px + env(safe-area-inset-bottom));border-radius:inherit;background:var(--panel);padding:14px 16px 0;display:grid;align-content:center;gap:16px;animation:fade .2s}
+.dock:has(.edit:not([hidden])) :is(.tabs,.pane){visibility:hidden}
+.who{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:12px}
+.who canvas{width:52px;height:52px;border-radius:4px;display:block}
+.who strong{font-size:17px}.who small{font-size:14px;white-space:normal;max-height:2.6em}
+.round{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--well)}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.acts button{display:grid;justify-items:center;align-content:center;gap:7px;min-height:78px;border-radius:16px;background:var(--well);font-size:14px;font-weight:600}
+.acts button:disabled{opacity:.45;cursor:default}
+.spare{gap:8px;padding:2px 16px}
+.spare button{flex:none;border-radius:4px}.spare canvas{width:78px;height:78px;border-radius:4px;display:block}
+.save{width:100%;min-height:52px;border-radius:26px;background:var(--ink);color:var(--panel);font-weight:700;font-size:17px;margin-top:4px}
+.save:disabled{opacity:.5}
+@media(max-height:700px){.dock{--ph:172px;--th:70px}.pane{padding:6px 0 4px;gap:6px}.acts button{min-height:66px}.edit{gap:10px}}
+@media(max-width:340px){header{flex-wrap:wrap}.side.l{left:4px}.side.r{right:4px}.side{bottom:64px}.app:has(#p-albums:not([hidden])) #shuffle{display:none}.list li{row-gap:0}.list li{grid-template-columns:48px 1fr 44px}.list li>div{grid-column:2/-1}.list [data-k^=f]{grid-column:2;justify-self:end}}
+@media(max-height:520px) and (max-width:899px){body{overflow:auto}.app{height:auto;grid-template-rows:auto 280px auto}}
+@media(min-width:900px) and (min-height:560px){
+ .app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 440px;column-gap:24px;padding:12px 40px 28px;max-width:1160px;margin:auto}
+ header{grid-column:1/-1}.dock{border-radius:28px;align-self:center;padding:10px 22px 22px}.dock:has(#p-albums:not([hidden])){--ph:420px}
+ .scroll{margin:0 -22px;padding:0 18px;scrollbar-width:thin}.edit{inset-block-end:80px;padding-inline:22px}
+ .side{bottom:50%;translate:0 50%}.side.l{left:12%}.side.r{right:12%}}
+@media(orientation:landscape) and (min-width:560px) and (max-height:559px){
+ body{overflow:hidden}.app{height:100dvh;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.25fr)}
+ header{grid-area:1/1}.stage{grid-area:2/1;padding-bottom:8px}.side{bottom:36px}.side button,.side label{min-height:46px}
+ .dock,.dock:has(#p-albums:not([hidden])){grid-area:1/2/3/3;--ph:calc(100dvh - 124px - env(safe-area-inset-bottom));--th:70px;align-self:end;max-width:none;border-radius:28px 0 0 0}}
+@keyframes fade{from{opacity:0}}
+</style>
+<section class="dock" aria-label="Wallpaper options">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-layout" aria-controls="p-layout">Layout</button>
+    <button role="tab" id="t-colour" aria-controls="p-colour">Color</button>
+    <button role="tab" id="t-time" aria-controls="p-time">Time range</button>
+    <button role="tab" id="t-albums" aria-controls="p-albums">Albums</button>
+  </div>
+  <div class="pane" id="p-layout" role="tabpanel" aria-labelledby="t-layout">
+    <div class="lay scroll" id="lay" role="radiogroup" aria-label="Layout"></div>
+    <div class="row" id="sizerow" hidden><span id="sizel">Covers</span><div class="seg" id="size" role="radiogroup" aria-labelledby="sizel"></div></div>
+    <p class="hint" id="hint"></p>
+  </div>
+  <div class="pane" id="p-colour" role="tabpanel" aria-labelledby="t-colour" hidden>
+    <div class="sw scroll" id="bg" role="radiogroup" aria-label="Background"></div>
+    <label class="switch" for="fade">Soft gradient<input type="checkbox" role="switch" id="fade"></label>
+    <div class="row"><span id="arrl">Order</span><div class="seg" id="arrange" role="radiogroup" aria-labelledby="arrl"></div></div>
+  </div>
+  <div class="pane" id="p-time" role="tabpanel" aria-labelledby="t-time" hidden>
+    <div class="seg" id="range" role="radiogroup" aria-label="Listening period"></div>
+    <label class="switch" for="singles">Include singles<input type="checkbox" role="switch" id="singles"></label>
+  </div>
+  <div class="pane tall" id="p-albums" role="tabpanel" aria-labelledby="t-albums" hidden>
+    <ul class="list" id="list"></ul>
+  </div>
+  <div class="edit" id="edit" role="group" aria-label="Change this cover" hidden></div>
+  <button class="save" id="save">Save wallpaper</button>
+</section>
+</div>
+
+<style>
+dialog{border:0;padding:0;color:var(--ink);background:var(--panel);width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:28px 28px 0 0;overflow-y:auto;overscroll-behavior:contain;animation:sheet .34s cubic-bezier(.2,.85,.25,1)}
+dialog::backdrop{background:rgb(0 0 0/.5);animation:fade .25s}
+@keyframes sheet{from{transform:translateY(100%)}}
+#saved{animation-name:fade}
+/* The grabber and close button stay put while a sheet scrolls */
+.grab{position:sticky;z-index:1;top:0;height:0;touch-action:none}
+.grab::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--soft);opacity:.45}
+.grab::after{content:"";position:absolute;inset:0 64px auto;height:28px}
+.grab .round{position:absolute;top:14px;right:14px}
+dialog>.grab+div{padding:28px 20px calc(16px + env(safe-area-inset-bottom));display:grid;gap:16px}
+dialog h2:focus{outline:0}dialog h2{font:400 22px/1.2 "Dela Gothic One","Instrument Sans",sans-serif;text-wrap:balance;padding-right:50px}
+dialog ol{padding-left:1.4em;display:grid;gap:18px}dialog li::marker{font-weight:700}
+dialog a{font-weight:600;text-underline-offset:3px}
+.copy{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:var(--well);border-radius:14px;padding:3px 3px 3px 14px;margin-top:10px}
+.copy code{font:500 14px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;padding:8px 0;user-select:all;-webkit-user-select:all}
+.copy button{min-height:44px;padding:0 16px;border-radius:11px;background:var(--chip);font-size:15px;font-weight:600}
+.field{width:100%;min-height:50px;border-radius:14px;border:1.5px solid var(--soft);background:var(--panel);padding:0 14px;margin-top:10px;font-size:16px}
+.field:focus{outline:3px solid var(--ink);outline-offset:1px}
+.field::placeholder{color:var(--soft);opacity:1}
+.step{display:grid;gap:16px}.step label{font-weight:600}
+.err{font-weight:600;font-size:15px}.err:not(:empty){margin-top:12px}
+.text{min-height:44px;font-weight:600;justify-self:center;padding:0 16px}
+dialog .save+.text{margin-top:-8px}dialog .text+.text{margin-top:-14px}
+dialog img{width:auto;height:min(34dvh,300px);border-radius:18px;box-shadow:0 0 0 1px var(--rim),0 14px 30px -14px rgb(0 0 0/.5);justify-self:center;display:block;-webkit-touch-callout:default}
+@media(min-width:900px){dialog{margin:auto;border-radius:28px}}
+</style>
+<dialog id="setup" aria-labelledby="setuph"><div>
+  <h2 id="setuph"></h2>
+  <div class="step" id="st1">
+    <p>Spotify asks for a one-time setup before it shares your albums. It takes about five minutes, and you need Spotify Premium.</p>
+    <p>Setlist only reads your top tracks. It can't change anything in your account, and your sign-in stays on this device.</p>
+    <button class="save" data-step="2">Start setup</button>
+    <button class="text" data-step="3">I already have a Client ID</button>
+  </div>
+  <div class="step" id="st2">
+    <ol>
+      <li>Copy this address. You'll paste it on Spotify's page.
+        <div class="copy"><code id="ruri"></code><button id="copyr">Copy</button></div>
+        <p class="err" id="copymsg" role="status"></p></li>
+      <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify's setup page</a> and log in.</li>
+      <li>Tap Create app. Type any name and description.</li>
+      <li>Paste the address into the box called Redirect URIs.</li>
+      <li>Check the box for Web API if you see it, agree to the terms and tap Save.</li>
+    </ol>
+    <button class="save" data-step="3">I've saved it</button>
+    <button class="text" data-step="1">Back</button>
+  </div>
+  <div class="step" id="st3">
+    <p>On the page for the app you just made, copy the code called Client ID. Leave the Client Secret alone, because Setlist never needs it.</p>
+    <div><label for="cid">Client ID</label>
+      <input class="field" id="cid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Paste it here" aria-describedby="ciderr">
+      <p class="err" id="ciderr" role="alert"></p></div>
+    <button class="save" id="go">Connect Spotify</button>
+    <button class="text" data-step="2">Back to the setup steps</button>
+  </div>
+</div></dialog>
+
+<dialog id="preview" aria-labelledby="prevh"><div>
+  <h2 id="prevh">You're in the preview</h2>
+  <p>This copy inside Claude can't sign in to Spotify. To see your real albums, open Setlist from your own web address or Home Screen.</p>
+  <p>You can also try real covers here by adding some from Photos.</p>
+  <button class="save" id="pickb">Use covers from Photos</button>
+  <button class="text" data-close>Keep the samples</button>
+</div></dialog>
+
+<dialog id="account" aria-labelledby="acch"><div>
+  <h2 id="acch">Spotify is connected</h2>
+  <p>Setlist only reads your top tracks. Your sign-in stays on this device. If you disconnect, your own order and hidden albums are cleared, but you won't need to repeat the setup.</p>
+  <button class="save" data-close>Done</button>
+  <button class="text" id="refresh">Refresh my albums</button>
+  <button class="text" id="logout">Disconnect Spotify</button>
+</div></dialog>
+
+<style>
+/* Record view: the cover lies still on the deck with its record turning behind it. Only transforms move.
+   --s is the side of the cover; everything on the deck is measured from it. */
+.one{bottom:170px}
+@media(max-height:700px){.one{bottom:144px}}@media(max-width:340px){.one{bottom:172px}}
+@media(min-width:900px) and (min-height:560px){.one{bottom:50%;translate:0 calc(50% - 94px)}}
+@media(orientation:landscape) and (min-width:560px) and (max-height:559px){.one{bottom:144px}}
+#rec{--g:light-dark(oklch(.84 calc(.075*var(--k)) var(--a)),oklch(.27 calc(.06*var(--k)) var(--a)));--t:light-dark(oklch(.2 calc(.05*var(--k)) var(--a)),oklch(.96 calc(.02*var(--k)) var(--a)));
+ --s:min(74vw,calc((100dvh - 236px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/1.68),520px);
+ width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;overflow:clip;background:var(--g);color:var(--t);animation-name:fade;transition:background-color .6s;touch-action:none;user-select:none;-webkit-user-select:none;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@supports not (color:light-dark(#fff,#000)){#rec{--g:oklch(.84 calc(.075*var(--k)) var(--a));--t:oklch(.2 calc(.05*var(--k)) var(--a))}}
+#rec[open]{display:grid;grid-template:56px minmax(0,1fr) auto/minmax(0,1fr);justify-items:center;align-items:center}
+#rec::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 22% 0,rgb(255 255 255/.2),transparent 60%),linear-gradient(transparent 55%,rgb(0 0 0/.14));pointer-events:none}
+#rec>*{position:relative}
+#rtime{justify-self:start;padding-left:22px;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+#rclose{position:absolute;top:calc(6px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:44px;height:44px;display:grid;place-items:center}
+#rtip{position:absolute;top:env(safe-area-inset-top);right:calc(62px + env(safe-area-inset-right));height:56px;max-width:calc(100vw - 92px - 7.6em);display:grid;align-items:center;text-align:right;font-size:14px;line-height:1.25;font-weight:600;pointer-events:none;transition:opacity .5s}#rec.idle #rtip{opacity:0}
+.deck{position:relative;width:var(--s);height:calc(var(--s)*1.675);--dx:0;--dy:.675}
+.deck>*{position:absolute}
+.platter,#disc{left:50%;top:calc(var(--s)*.5);border-radius:50%;translate:-50% -50%}
+.platter{width:calc(var(--s)*1.015);height:calc(var(--s)*1.015);background:radial-gradient(circle,#2a2a2c 0 6%,#1d1d1f 6.500% 66.500%,rgb(0 0 0/.35) 67%,transparent 67.500%),conic-gradient(from 20deg,#8d8f94,#e9eaec 12%,#9a9ca1 24%,#74767b 42%,#c9cbce 60%,#85878c 74%,#dfe0e2 88%,#8d8f94);box-shadow:0 calc(var(--s)*.03) calc(var(--s)*.08) rgb(0 0 0/.35),0 1px 3px rgb(0 0 0/.4)}
+#disc{width:calc(var(--s)*.96);height:calc(var(--s)*.96);touch-action:none;scale:1!important;opacity:1!important;transition:transform .62s cubic-bezier(.2,.9,.25,1);will-change:transform}
+#disc canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+#vinyl{will-change:transform}
+.in #disc{transform:translate(calc(var(--s)*var(--dx)),calc(var(--s)*var(--dy)));transition:transform .4s cubic-bezier(.5,0,.75,.4) .14s}
+#sleeve{left:0;bottom:0;width:var(--s);height:var(--s);border-radius:4px;box-shadow:0 0 0 .5px rgb(0 0 0/.25),0 calc(var(--s)*.02) calc(var(--s)*.05) rgb(0 0 0/.4),0 calc(var(--s)*.06) calc(var(--s)*.14) rgb(0 0 0/.28)}
+/* The tonearm turns on its pivot, up and to the right of the record. At rest it hangs clear of the disc. */
+.base,#arm{left:calc(var(--s)*1.03);top:calc(var(--s)*.14);width:0;height:0;pointer-events:none}
+.base::before{content:"";position:absolute;width:calc(var(--s)*.13);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2f2f3,#a9abb0 60%,#7d7f84);box-shadow:0 calc(var(--s)*.012) calc(var(--s)*.03) rgb(0 0 0/.45)}
+#arm{transform:rotate(15deg);transition:transform .7s cubic-bezier(.4,0,.2,1) .5s}
+.in #arm{transform:rotate(-1deg);transition:transform .24s ease-out}
+#arm svg{position:absolute;width:calc(var(--s)*.2);height:calc(var(--s)*.62);left:calc(var(--s)*-.1);top:calc(var(--s)*-.1);overflow:visible;transform-origin:50% 16.129%;filter:drop-shadow(calc(var(--s)*.008) calc(var(--s)*.014) calc(var(--s)*.01) rgb(0 0 0/.4))}
+.about{width:100%;padding:14px 20px 14px;display:grid;gap:12px;text-align:center}
+.about strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:19px;line-height:1.25;font-weight:700;text-wrap:balance}
+.about small{display:block;font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.about nav{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:340px;margin:auto;transition:opacity .5s}
+.about nav button{width:52px;height:48px;display:grid;place-items:center;border-radius:24px}
+#ropen{display:grid;place-items:center;min-height:44px;padding:0 20px;border-radius:22px;box-shadow:inset 0 0 0 1.5px currentColor;text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.about nav span{font-size:15px;font-variant-numeric:tabular-nums}
+#rec.idle nav{opacity:0;pointer-events:none}#rec.idle nav:focus-within{opacity:1}
+#rec :focus-visible{outline-color:currentColor}
+@media(orientation:landscape) and (min-width:560px){
+ #rec{--s:min(calc((100dvh - 64px)/1.015),calc((100vw - 262px - env(safe-area-inset-left) - env(safe-area-inset-right))/1.87),460px)}
+ #rec[open]{grid-template:1fr auto auto 1fr/auto minmax(0,230px);justify-content:center;column-gap:calc(var(--s)*.19)}
+ .deck{grid-area:1/1/5/2;width:calc(var(--s)*1.675);height:var(--s);--dx:-.675;--dy:0}
+ .platter,#disc{left:calc(var(--s)*1.175)}.base,#arm{left:calc(var(--s)*1.705)}
+ #rtime{grid-area:2/2;padding:0;font-size:44px;line-height:1.1;letter-spacing:-.02em}
+ .about{grid-area:3/2;padding:10px 0 0;text-align:left}.about nav{margin:0;max-width:240px}.about nav button:first-child{margin-left:-14px}}
+</style>
+<dialog id="rec" aria-label="Vinyl view">
+  <time id="rtime"></time>
+  <p id="rtip" aria-hidden="true">Tap the record to stop it</p>
+  <div class="deck" id="deck">
+    <div class="platter"></div>
+    <button id="disc"><canvas id="vinyl"></canvas><canvas id="shine"></canvas></button>
+    <div class="base"></div>
+    <div id="arm" aria-hidden="true"><svg viewBox="0 0 100 310">
+      <defs><linearGradient id="tube"><stop stop-color="#8b8d92"/><stop offset=".35" stop-color="#fafafa"/><stop offset="1" stop-color="#7c7e83"/></linearGradient></defs>
+      <rect x="37" y="4" width="26" height="25" rx="4" fill="#2b2b2e"/><rect x="46" y="24" width="8" height="222" rx="3" fill="url(#tube)"/>
+      <circle cx="50" cy="50" r="15" fill="#2b2b2e"/><circle cx="50" cy="50" r="5" fill="#c9cbce"/>
+      <path d="M44 240h12l3 12v30a4 4 0 0 1-4 4H45a4 4 0 0 1-4-4v-30z" fill="#2b2b2e"/><path d="M59 262l9-5" stroke="#c9cbce" stroke-width="3" stroke-linecap="round"/>
+    </svg></div>
+    <canvas id="sleeve" role="img"></canvas>
+  </div>
+  <div class="about">
+    <p><strong id="rname"></strong><small id="rby"></small></p>
+    <nav aria-label="Albums"><button id="rprev" aria-label="Previous album"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button><a id="ropen" target="_blank" rel="noopener">Open in Spotify</a><span id="rcount"></span><button id="rnext" aria-label="Next album"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button></nav>
+  </div>
+  <p class="sr" id="rlive" role="status"></p>
+  <button id="rclose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+</dialog>
+
+<dialog id="full" aria-label="Full screen preview"><button id="unfull" aria-label="Close full screen"></button></dialog>
+
+<dialog id="saved" aria-labelledby="savh"><div>
+  <h2 id="savh" tabindex="-1" autofocus>Set it as your wallpaper</h2>
+  <img id="savimg" alt="Your finished wallpaper">
+  <p id="savhint"></p>
+  <ol>
+    <li>Open the picture in Photos.</li>
+    <li>Tap Share, then Use as Wallpaper.</li>
+    <li>If the covers look cropped, pinch two fingers together. Tap Add.</li>
+    <li>Choose Set as Wallpaper Pair for both screens, or Customize Home Screen to give that one its own picture.</li>
+  </ol>
+  <button class="save" data-close>Done</button>
+</div></dialog>
+
+<input type="file" id="pick" accept="image/*" multiple hidden>
+
+<script src="covers.js"></script>
+<script>
+{
+/* ---------- Settings you can edit ---------- */
+const CLIENT_ID = '';            // Optional: paste your Spotify Client ID here to skip the setup sheet.
+
+const $ = id => document.getElementById(id);
+const KEY = 'sleeves.';          // storage prefix from the app's first name; kept so saved settings still load
+const mem = {};
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(KEY+k)) ?? mem[k] ?? null } catch { return mem[k] ?? null } },
+  set(k,v){ mem[k]=v; try { localStorage.setItem(KEY+k, JSON.stringify(v)) } catch {} },
+  del(k){ delete mem[k]; try { localStorage.removeItem(KEY+k) } catch {} }
+};
+const inClaude = !!window.claude?.use;
+
+const S = {layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:''};
+{ // Saved settings are used only where they are the right kind of value and a choice this version knows
+  const was = Object(store.get('settings')), kind = v => Array.isArray(v) ? 'list' : v===null ? 'none' : typeof v, ids = v => Array.isArray(v) ? v.filter(x=>typeof x==='string') : [];
+  for (const k in was) if (!(k in S) || kind(was[k])===kind(S[k])) S[k] = was[k];
+  S.hidden = ids(S.hidden); S.pins = ids(S.pins); S.order = Object.fromEntries(Object.entries(S.order).map(([k,v])=>[k,ids(v)]));
+  const known = {range:['medium_term','short_term','long_term'],size:['m','s','l','x'],bg:['deep','rich','light','paper','black','white','own'],arrange:['played','colour']};
+  for (const k in known) if (!known[k].includes(S[k])) S[k] = known[k][0];
+}
+let last = JSON.stringify(S); const past = [];     // earlier settings, for Undo
+const keep = () => { const now = JSON.stringify(S); if (now!==last) { past.push(last); if (past.length>60) past.shift(); last = now } $('undo').disabled = !past.length; store.set('settings', S) };
+const forget = () => { past.length = 0; last = JSON.stringify(S); $('undo').disabled = true };
+
+/* ---------- Spotify sign-in (authorization code with PKCE, no secret needed) ---------- */
+const REDIRECT = location.origin + location.pathname;
+const query = new URLSearchParams(location.search);
+const validId = s => /^[0-9a-f]{32}$/i.test(s);
+if (validId(query.get('id')||'') && !store.get('client')) store.set('client', query.get('id'));
+const clientId = () => CLIENT_ID || store.get('client') || '';
+// The ID stays in the address so that "Add to Home Screen" carries it into the installed app.
+const cleanUrl = () => { try { history.replaceState(null,'', location.pathname + (clientId() && !CLIENT_ID ? '?id='+clientId() : '')) } catch {} };
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+class AppError extends Error { constructor(kind, text){ super(text); this.kind = kind } }
+
+async function signIn(){
+  const verifier = b64(crypto.getRandomValues(new Uint8Array(48)));
+  const state = b64(crypto.getRandomValues(new Uint8Array(16)));
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  store.set('pkce', {verifier, state});
+  location.assign('https://accounts.spotify.com/authorize?' + new URLSearchParams({
+    client_id: clientId(), response_type:'code', redirect_uri: REDIRECT, scope:'user-top-read',
+    state, code_challenge_method:'S256', code_challenge: b64(hash)}));
+}
+async function tokenCall(params){
+  let r;
+  try { r = await fetch('https://accounts.spotify.com/api/token', {method:'POST', body:new URLSearchParams({client_id:clientId(), ...params})}) }
+  catch { throw new AppError('network', "Can't reach Spotify. Check your connection and try again.") }
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) {
+    if (j.error === 'invalid_client') throw new AppError('client', "Spotify doesn't recognize this Client ID. Check it in your Spotify dashboard.");
+    if (j.error === 'invalid_grant') { store.del('token'); throw new AppError('auth', 'Your Spotify sign-in has expired. Connect again to carry on.') }
+    throw new AppError('network', 'Spotify is not responding properly. Try again in a minute.');
+  }
+  const old = store.get('token');
+  if (params.refresh_token && !old) throw new AppError('auth', 'Spotify is disconnected. Connect again to carry on.');
+  store.set('token', {access:j.access_token, refresh:j.refresh_token || old?.refresh, until:Date.now() + (j.expires_in-60)*1000});
+}
+async function finishSignIn(){
+  const code = query.get('code'), err = query.get('error'), p = store.get('pkce');
+  if (!code && !err) {
+    cleanUrl();
+    if (p && !p.told && !store.get('token')) { store.set('pkce',{...p,told:true}); throw new AppError('auth', "Spotify isn't connected yet. If its page showed an error, check the setup steps.") }
+    return;
+  }
+  store.del('pkce'); cleanUrl();
+  if (err) throw new AppError('auth', err === 'access_denied' ? "Spotify wasn't connected. You can try again whenever you like." : 'Spotify stopped the sign-in. Try connecting again.');
+  if (!p || p.state !== query.get('state')) throw new AppError('auth', "That sign-in didn't finish. Tap Connect to try once more.");
+  await tokenCall({grant_type:'authorization_code', code, redirect_uri:REDIRECT, code_verifier:p.verifier}).catch(e => { throw e.kind === 'network' ? new AppError('auth', e.message) : e });
+}
+let refreshing;
+const refreshToken = () => refreshing ??= tokenCall({grant_type:'refresh_token', refresh_token:store.get('token')?.refresh || ''}).finally(()=>refreshing=null);
+async function api(url, retried){
+  if (Date.now() > (store.get('token')?.until ?? 0)) await refreshToken();
+  let r;
+  try { r = await fetch(url, {headers:{Authorization:'Bearer '+store.get('token')?.access}, signal:AbortSignal.timeout?.(12000)}) }
+  catch { throw new AppError('network', "Can't reach Spotify. Check your connection and try again.") }
+  if (r.status === 401) {
+    if (!retried) { await refreshToken(); return api(url, true) }
+    store.del('token'); throw new AppError('auth', 'Your Spotify sign-in has expired. Connect again to carry on.');
+  }
+  if (r.status === 403 && /premium/i.test(await r.text().catch(()=>''))) throw new AppError('forbidden','Spotify needs the owner of this app to have Premium. If you just subscribed, try again in a few hours.');
+  if (r.status === 403) throw new AppError('forbidden', "This Spotify account isn't on your app's guest list. Add its email under User Management in your Spotify dashboard, then try again.");
+  if (r.status === 429) throw new AppError('network', 'Spotify is asking for a short break. Try again in a minute.');
+  if (!r.ok) throw new AppError('network', 'Spotify is not responding properly. Try again in a minute.');
+  return r.json();
+}
+
+/* Spotify has no "top albums" list, so albums are scored from the top tracks:
+   each track gives its album points, more for a higher place. */
+const plain = s => s.toLowerCase().replace(/\s*[\(\[][^)\]]*(deluxe|edition|remaster|expanded|anniversary|bonus)[^)\]]*[\)\]]/g,'').replace(/\s+-\s+.*(remaster|deluxe|edition).*$/,'').trim();
+function rankAlbums(tracks){
+  const by = new Map();
+  tracks.forEach((t,i) => {
+    const a = t?.album; if (!a?.images?.length || !a.name) return;
+    const k = plain(a.name)+'|'+(a.artists?.[0]?.id || a.artists?.[0]?.name || '');
+    const e = by.get(k) ?? by.set(k,{id:k, name:a.name, artist:(a.artists||[]).map(x=>x.name).join(', '), type:a.album_type,
+      src:a.images[0].url, url:a.external_urls?.spotify, score:0}).get(k);
+    if (e.type === 'single' && a.album_type !== 'single') Object.assign(e,{name:a.name, type:a.album_type, src:a.images[0].url, url:a.external_urls?.spotify});
+    e.score += 1/Math.sqrt(i+4);
+  });
+  return [...by.values()].sort((a,b)=>b.score-a.score);
+}
+const cache = {};
+async function topAlbums(range){
+  if (cache[range]) return cache[range];
+  let url = 'https://api.spotify.com/v1/me/top/tracks?limit=50&time_range='+range, tracks = [];
+  for (let page = 0; url && page < 4; page++) {
+    try { const j = await api(url); tracks.push(...j.items); url = /^https:\/\/api\.spotify\.com\//.test(j.next||'') ? j.next : '' }
+    catch (e) { if (!page || e.kind === 'auth') throw e; break }
+  }
+  const list = rankAlbums(tracks); if (list.length) cache[range] = list; return list;
+}
+
+/* ---------- Covers added from Photos: kept on this device only ---------- */
+let own = [];
+const idb = (mode, act) => new Promise((ok,no)=>{
+  setTimeout(no,4000);       // Safari sometimes never answers
+  const o = indexedDB.open('setlist',1);
+  o.onupgradeneeded = ()=>o.result.createObjectStore('own',{keyPath:'id'});
+  o.onerror = ()=>no(o.error);
+  o.onsuccess = ()=>{ const t=o.result.transaction('own',mode), q=act(t.objectStore('own')); t.oncomplete=()=>{ ok(q?.result); o.result.close() }; t.onerror=t.onabort=()=>{ no(t.error); o.result.close() } };
+});
+async function loadOwn(){ try { own = (await idb('readonly',st=>st.getAll())).sort((a,b)=>a.at-b.at) } catch {} }
+async function addOwn(files){
+  const added = []; let failed = 0;
+  $('msg').hidden = true; $('phone').classList.add('busy'); $('cap').textContent = 'Adding your covers…';
+  for (const f of [...files].slice(0, MAX-own.length)) {
+    const u = URL.createObjectURL(f);
+    try {
+      const im = await loadImage(u,0), w = im.naturalWidth, h = im.naturalHeight, side = Math.min(w,h), c = document.createElement('canvas');
+      c.width = c.height = 640; const x = c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(im,(w-side)/2,(h-side)/2,side,side,0,0,640,640);
+      const blob = await new Promise(r=>c.toBlob(r,'image/jpeg',.92)); if (!blob) throw 0;
+      const n = own.length+added.length+1;
+      added.push({id:'own'+Date.now()+'-'+n, at:Date.now()+n/1000, name:'Cover '+n, artist:'From your photos', type:'album', blob});
+    } catch { failed++ } finally { URL.revokeObjectURL(u) }
+  }
+  own.push(...added);
+  try { await idb('readwrite',st=>{ added.forEach(a=>st.put(a)) }) } catch {}
+  await load();
+  const extra = files.length-added.length-failed;
+  if (extra > 0) say(`Setlist holds ${MAX} covers, so ${extra} ${extra===1?'was':'were'} left out.`, 'OK', ()=>{});
+  else if (failed) say(failed===1 ? "One picture couldn't be opened." : `${failed} pictures couldn't be opened.`, 'OK', ()=>{});
+}
+async function clearOwn(){ own.forEach(a=>art.delete(a.id)); own=[]; setOrder([]); S.hidden=[]; keep(); forget(); try { await idb('readwrite',st=>st.clear()) } catch {} load() }
+
+/* ---------- Covers and their colours ---------- */
+const MAX = 45;             // per kind (albums, singles), enough to fill the densest layout
+const art = new Map();
+function loadImage(src, tries=1){
+  return new Promise((ok,no)=>{
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    const t = setTimeout(()=>{ no('slow'); im.src='' }, 15000);
+    im.onload = ()=>{ clearTimeout(t); ok(im) }; im.onerror = ()=>{ clearTimeout(t); no() }; im.src = src;
+  }).catch(e => tries && e!=='slow' ? loadImage(src, tries-1) : Promise.reject(e));
+}
+async function loadArt(al){
+  if (art.has(al.id)) return;
+  let im;
+  if (al.draw) { im = document.createElement('canvas'); im.width = im.height = 640; al.draw(im.getContext('2d'), 640) }
+  else {
+    const u = al.blob && URL.createObjectURL(al.blob);
+    try { im = await loadImage(u || al.src) } catch { return } finally { if (u) URL.revokeObjectURL(u) }
+  }
+  const mini = document.createElement('canvas'); mini.width = mini.height = 128;       // for the small previews
+  const x = mini.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im,0,0,128,128);
+  art.set(al.id, {im, mini, ...colourOf(im)});
+}
+function oklch(r,g,b){
+  const f = v => (v/=255) <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4; r=f(r);g=f(g);b=f(b);
+  const l=Math.cbrt(.4122*r+.5363*g+.0515*b), m=Math.cbrt(.2119*r+.6807*g+.1074*b), s=Math.cbrt(.0883*r+.2817*g+.63*b);
+  const L=.2105*l+.7936*m-.0041*s, A=1.978*l-2.4286*m+.4506*s, B=.0259*l+.7828*m-.8087*s;
+  return [L, Math.hypot(A,B), (Math.atan2(B,A)*180/Math.PI+360)%360];
+}
+function colourOf(im){
+  const c = document.createElement('canvas'); c.width = c.height = 24;
+  const x = c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0,24,24);
+  const d = x.getImageData(0,0,24,24).data, bins = Array.from({length:18},()=>[0,0,0,0,0]); let light = 0, chroma = 0, A = 0, B = 0;
+  for (let i=0;i<d.length;i+=4){ const [L,C,H] = oklch(d[i],d[i+1],d[i+2]); light+=L; chroma+=C; const sin = Math.sin(H*Math.PI/180), cos = Math.cos(H*Math.PI/180); A+=C*cos; B+=C*sin;
+    const b = bins[Math.min(17,H/20|0)], w = C*C; b[0]+=w; b[1]+=w*sin; b[2]+=w*cos; b[3]+=w*L; b[4]+=w*C }
+  // each hue is judged together with its two neighbors, so a color on the line between two bins is not split
+  const near = bins.map((b,i)=>b.map((v,k)=>v+.6*(bins[(i+17)%18][k]+bins[(i+1)%18][k]))), top = near.reduce((a,b)=>b[0]>a[0]?b:a);
+  const hue = (Math.atan2(top[1],top[2])*180/Math.PI+360)%360, sum = top[0]||1, strong = Math.min(.2,chroma/576*1.5), real = top[0]>.025;
+  // accent: the strongest real colour. feel: how the whole cover reads from a distance, for sorting.
+  return {hue, light:light/576, chroma:chroma/576, accent:[real ? top[3]/sum : light/576, real ? Math.min(.19,top[4]/sum) : 0, hue],
+    feel:[light/576, A/576*.6+strong*.6*Math.cos(hue*Math.PI/180), B/576*.6+strong*.6*Math.sin(hue*Math.PI/180)]};
+}
+/* ---------- Layouts. Covers are never cropped and never overlap: every tile is a whole square. ----------
+   tiles() returns {x, y, s} per cover, first cover first. Extras: r = rounded corners, a = tilt in radians,
+   text = room for the album name beside it.
+   o.clock true is a lock screen (nothing above 27.5%). False is a home screen: the covers fill the whole
+   picture, top to bottom, behind the app icons. */
+const TILT = [-.10,.07,-.04,.11,-.08,.05,.09,-.06,.03,-.11,.08,-.03];
+function tiles(W,H,n,o){
+  if (!n) return [];
+  if (o.clock) return lockTiles(W,H,n,o);
+  return homeTiles(W,H,n,o);
+}
+
+/* Lock screen. Two kinds of composition: bleed (edge to edge, standing on the bottom) and framed (inside the
+   margins, centered between the clock and the round buttons). Nothing goes above 27.5% of the height.
+   More extras: disc = a record behind the cover, ledge = a shelf under it, text.below = the name under the cover. */
+function lockTiles(W,H,n,o){
+  if (!n) return [];
+  const top = H*.275, low = H*.875, room = H-top, safe = low-top, m = W*.06, w = W-2*m, gap = W*.02;
+  const size = sizeFor(o.layout, o.size), pick = (l,md,s,x) => ({l,m:md,s,x})[size];
+  const middle = h => Math.max(top, Math.min(low-h, H*.567-h/2));          // a touch above center looks centered
+  const settle = h => h <= safe+1 ? middle(h) : H-h;                       // clear of the buttons, or down to the edge
+  const square = (x,y,s,extra) => ({x,y,s,...extra}), layout = o.layout;
+  const one = s => [square((W-s)/2, middle(s), s)];
+
+  if (layout === 'solo' || layout === 'poster' && n===1) {
+    if (layout === 'solo' && size==='l') return one(Math.min(W,safe));
+    const name = W*.3, s = Math.min(layout==='solo' && size==='s' ? W*.62 : w, safe-name), x = (W-s)/2, y = Math.min(middle(s+W*.2), low-s-name);
+    return [square(x,y,s,{r:1, text:{x, y:y+s, w:s, below:true}})];      // the name in large type below
+  }
+
+  if (layout === 'record') {          // the record slides up and out, so the pair fills the height
+    const s = Math.min(w,safe/1.45), out = s*.45, r = s*.47, y = middle(s+out)+out;
+    return [square((W-s)/2,y,s,{r:1, disc:{x:W/2, y:y-out+r, r}})];
+  }
+
+  if (layout === 'poster') {          // covers down the side, names beside them in large type
+    const k = Math.min(n, pick(3,5,7)), g = (k<4 ? .05 : k<6 ? .032 : .026)*W, s = Math.min((safe-(k-1)*g)/k, W*.39), y = middle(k*(s+g)-g), tx = m+s+W*.045;
+    return Array.from({length:k}, (_,i) => square(m, y+i*(s+g), s, {r:1, text:{x:tx, w:W-m-tx}}));
+  }
+
+  if (layout === 'shelf') {           // covers of mixed sizes standing on ledges; each shelf starts at another size
+    const row = n===1 ? [1] : n<6 ? [3,2] : pick([3,2],[4,3,2],[4,3,3,2]), many = row.length;
+    const lines = n<6 ? Math.min(2,n) : Math.min(row.length===2 ? 2 : many, Math.floor(n/many)), g = W*.03, lift = W*.075, out = [];
+    const sum = row.reduce((a,b)=>a+b), unit = Math.min((w-W*.06-(many-1)*g)/sum, (safe-lines*lift+lift*.6)/(lines*row[0]));
+    const tall = unit*row[0], y0 = middle(lines*(tall+lift)-lift*.6), wide = unit*sum+(many-1)*g;
+    for (let j=0;j<lines;j++) {
+      const at = (many-j%many)%many, y = y0+j*(tall+lift)+tall; let x = (W-wide)/2, line = [...row.slice(at), ...row.slice(0,at)];
+      if (n===2) line = [row[0]]; else if (n===3 && j) { x += line[0]*unit+g; line = [line[1]] }         // too few to fill both shelves
+      if (n===2 && j) x += wide-tall;
+      line.forEach((v,i) => { out.push(square(x,y-v*unit,v*unit, i ? null : {ledge:{x:m,y,w}})); x += v*unit+g });
+    }
+    return out;
+  }
+
+  if (layout === 'spiral') {          // squares with Fibonacci sides: the first is the largest, the rest wind inward
+    const fib = [1,1,2,3,5,8], k = Math.min(n,6), long = k>1 ? fib[k-1]+fib[k-2] : 1, g = W*.018;
+    const u = Math.min((w+g)/fib[k-1], (safe+g)/long), out = [];
+    let x = (W-u*fib[k-1]+g)/2, y = middle(u*long-g), a = u*fib[k-1], b = u*long;
+    for (let i=0;i<k;i++) {
+      const s = u*fib[k-1-i], d = i%4;
+      out.push(square(x+(d===1 ? a-s : 0), y+(d===2 ? b-s : 0), s-g, {r:1}));
+      if (d%2) { a -= s; if (d===3) x += s } else { b -= s; if (d===0) y += s }
+    }
+    return out;
+  }
+
+  if (layout === 'scatter') {         // pinned up by hand: neighbors lean opposite ways, every other column hangs lower
+    if (n===1) return [{...one(Math.min(W*.8,safe*.88))[0], r:1, a:-.07}];
+    const want = pick(2,3,4), wide = W*.98; let best;
+    for (let c=1;c<=want;c++) for (let r=Math.ceil(2/c);r*c<=n;r++) {
+      const off = c>1 ? Math.max(.25,Math.min(.5,room/(wide/c)-r)) : 0, d = Math.min(wide*(c>1 ? 1 : .74)/c, room*.985/(r+off)), score = d*d*r*c/(W*room)-(want-c)*(n<6 ? 0 : .1)+.5*Math.min(1,r*c/Math.min(n,6));
+      if (!best || score>best.score) best = {c,r,off,d,score};
+    }
+    const {c,r,off,d} = best, s = d*.88, high = (r+off)*d, x0 = (W-c*d)/2, y0 = high<=safe ? middle(high) : top+(room-high)/2, zig = c===1 ? (W-d)*.4 : 0;
+    return Array.from({length:r*c}, (_,k) => { const i = k%c, j = k/c|0, a = [.05,.1,.065,.085,.04][(i*2+j)%5]*((i+j)%2 ? 1 : -1);
+      return square(x0+i*d+(d-s)/2+(j%2 ? zig : -zig), y0+(j+(i%2 ? off : 0))*d+(d-s)/2, s, {r:1,a}) });
+  }
+
+  if (layout === 'spotlight') {       // one big cover with a row or two of runners-up
+    const across = Math.max(1,Math.min(size==='x' ? 2 : 4, n-1)), lines = n>across ? Math.min(size==='m' ? 2 : 1, Math.floor((n-1)/across)) : 0;
+    const big = Math.min(w, lines ? (safe-lines*gap+lines*(across-1)*gap/across)/(1+lines/across) : safe), s = (big-(across-1)*gap)/across;
+    const x = (W-big)/2, y = middle(big+lines*(s+gap)), out = [square(x,y,big,{r:1})];
+    for (let i=0;i<lines*across;i++) out.push(square(x+(i%across)*(s+gap), y+big+gap+(i/across|0)*(s+gap), s, {r:1}));
+    return out;
+  }
+
+  if (layout === 'steps' && n>1) {    // a staircase: every column is one cover taller than the last
+    if (n<4) { const s = room/n; return Array.from({length:n}, (_,i) => square((W-s)*(1-i/(n-1)), top+i*s, s)) }
+    const want = pick(2,4,6); let best;
+    for (let c=2;c<=6;c++) for (let e=0;c*(c+1)/2+c*e<=n;e++) { const s = Math.min(W/c, room/(c+e)), score = s*(c+e)/room+(s*c>W-1 ? 1 : s*c/W-.5)-Math.abs(want-c)*.09; if (!best || score>best.score) best = {c,e,s,score} }
+    const {c,e,s} = best, out = [];
+    for (let r=0;r<c+e;r++) for (let i=c-1;i>=0;i--) if (r >= c-1-i) out.push(square(W-(c-i)*s, H-(c+e-r)*s, s));
+    return out;
+  }
+
+  if (layout === 'wall' && n>3 && n!==5) {       // equal squares, edge to edge
+    const want = pick(2,4,5); let best;
+    for (let c=1;c<=5;c++) for (let r=1;r*c<=n && r*W/c<=room+1;r++) { const h = r*W/c, score = (h<=safe ? h/safe : h/room)-Math.abs(want-c)*.13; if (!best || score>best.score) best = {c,r,h,score} }
+    const s = W/best.c, y = settle(best.h);
+    return Array.from({length:best.c*best.r}, (_,i) => square((i%best.c)*s, y+(i/best.c|0)*s, s));
+  }
+
+  if (layout === 'ranked' || layout === 'wall' || layout === 'steps') {      // edge to edge, each row smaller than the one above
+    if (n===1) return one(Math.min(W,safe));
+    if (n===2) { const a = Math.min(W,room*.64), b = room-a; return [square(0,top,a), square(W-b,top+a,b)] }
+    // A block is one row of k covers, or an opening with one large cover and a column of 2 or 3 beside it.
+    let best; const blocks = [2,3].map(k=>({k:k+1, n:k+1, h:k/(k+1), side:k})).concat([1,2,3,4,5,6].map(k=>({k, n:k, h:1/k})));
+    const add = (list,h,used) => {
+      if (list.length) { const high = h*W, again = list.filter((b,i)=>i && b.k===list[i-1].k && !list[i-1].side).length;
+        const score = 3*(high<=safe+1 ? .95*high/safe : high/room)+1.2*used/Math.min(n,24)+(list[0].k===2 && !list[0].side ? 0 : .35)-again*.15;
+        if (!best || score>best.score) best = {list,h:high,score} }
+      for (const b of blocks) if (used+b.n<=Math.min(n,24) && (h+b.h)*W<=room+1 && (!list.length || !b.side && b.k>=list.at(-1).k)) add([...list,b],h+b.h,used+b.n);
+    };
+    add([],0,0);
+    if (!best) return one(Math.min(W,safe));
+    const out = []; let y = settle(best.h);
+    for (const {k,side,h} of best.list) { const s = W/k;
+      if (side) { out.push(square(0,y,side*s)); for (let i=0;i<side;i++) out.push(square(side*s,y+i*s,s)) } else for (let i=0;i<k;i++) out.push(square(i*s,y,s));
+      y += h*W }
+    return out;
+  }
+
+  // Grid: equal squares inside the margins, with even gaps
+  const want = pick(3,4,5,2); let best;
+  for (let c=1;c<=5;c++) for (let r=1;r*c<=n;r++) { const s = Math.min((w-(c-1)*gap)/c, (safe-(r-1)*gap)/r), score = s*s*r*c/(w*safe)-Math.abs(want-c)*(n<4 ? .01 : .2); if (s>0 && (!best || score>best.score)) best = {c,r,s,score} }
+  const {c,r,s} = best, x = (W-c*(s+gap)+gap)/2, y = middle(r*(s+gap)-gap);
+  return Array.from({length:c*r}, (_,i) => square(x+(i%c)*(s+gap), y+(i/c|0)*(s+gap), s, {r:1}));
+}
+
+/* Home screen. Everything here is measured in screen widths, so the screen is 1 wide and R high.
+   A row of k covers is 1/k high, so rows like 1,2,3,3 add up to 2.167: a tall iPhone, edge to edge, with nothing cropped. */
+function homeTiles(W,H,n,o){
+  const R = H/W, size = sizeFor(o.layout,o.size), pick = (l,m,s,x) => ({l,m,s,x})[size], sum = ks => ks.reduce((t,k)=>t+1/k,0);
+  const done = list => list.map(p=>({...p, x:p.x*W, y:p.y*W, s:p.s*W}));
+  const cover = ks => { const t = sum(ks); return Math.min(t/R,R/t) };                 // how much of the screen these rows fill
+  const times = (k,r) => Array(r).fill(k);
+
+  // Places rows of covers. With no margin they run edge to edge; with one, the frame is even on all sides when it can be.
+  const stack = (ks, g=0, m=0, extra) => {
+    const t = sum(ks), high = () => (1-2*m)*t+g*(t-1), spare = R-t; let y;
+    if (m) { if (high()+2*m > R) m = (t-R+g*(t-1))/(2*(t-1)); y = (R-high())/2 }
+    else if (spare < .004) { m = (1-R/t)/2; y = 0; if (m>.001 && m<.03) y = m = (t-R)/(2*(t-1)) }      // too tall: narrower, and framed on all sides if the strips would be thin
+    else { const even = spare/(t-1); g = t>1 && even<.05 && even>=.004 ? even : 0; y = g || spare<.004 ? 0 : spare<.2 ? spare : spare/2 }
+    const out = [];                                                                     // a small gap goes behind the status bar
+    for (const k of ks) { const s = (1-2*m-(k-1)*g)/k; for (let i=0;i<k;i++) out.push({x:m+i*(s+g), y, s, ...extra}); y += s+g }
+    return out;
+  };
+  // The rows that fill the screen best with up to `most` covers, biggest first
+  const best = (most, lead) => { let win = [1], top = 0;
+    const add = (ks,used) => { const v = cover(ks)+used*.25; if (ks.length && v>top) { top = v; win = ks }
+      for (let k=lead && ks.length===1 ? 2 : ks.at(-1)||1; k<=6 && used+k<=Math.min(n,most); k++) if (sum(ks)+1/k <= R*1.4) add([...ks,k],used+k) };
+    lead ? add([1],1) : add([],0); return win };              // lead: one clear first cover
+  const middle = ks => ks.length>2 && ks[0]<ks[1] ? [ks[1],ks[0],...ks.slice(2)] : ks;  // the big one moves off the top edge
+  const column = r => {                                                                 // up to four covers, each smaller than the last
+    const q = [0,1,.8,.74,.76][n], all = [...Array(n)].reduce((t,_,i)=>t+q**i,0), s = Math.min(1,(R*.94)/all), g = (R-s*all)/(n+1); let y = g;
+    return [...Array(n)].map((_,i)=>{ const p = {x:(1-s*q**i)/2, y, s:s*q**i, r}; y += p.s+g; return p }) };
+
+  if (o.layout === 'solo') { const s = Math.min(pick(1,.8,.5),R); return done([{x:(1-s)/2, y:(R-s)/2, s, ...(s<1 && {r:1})}]) }
+
+  if (o.layout === 'ranked') return done(n<5 ? column() : stack(best(9,true)));
+
+  if (o.layout === 'wall') {          // equal covers, edge to edge. A last thin row closes the gap at the bottom, under the dock.
+    for (let c=pick(2,3,4); c>1; c--) {
+      const r = Math.floor(R*c+.01), ks = times(c,r), ways = [ks,[...ks,c],...[4,5,6,7,8].filter(k=>k>c).map(k=>[...ks,k])];
+      const fits = ways.filter(w=>w.reduce((t,k)=>t+k)<=n && cover(w)>.85).sort((a,b)=>cover(b)-cover(a));
+      if (fits.length) return done(stack(fits[0]));
+    }
+    return done(stack(middle(best(7))));
+  }
+
+  if (o.layout === 'grid') {          // equal covers with air around them
+    for (let c=pick(2,3,4,1); c; c--) {
+      if (c===1 && n>2 && size!=='x') break;
+      const g = c<3 ? .05 : .035, up = Math.ceil(R*c), t = up/c;
+      const r = up>1 && c*up<=n && (t-R+g*(t-1))/(2*(t-1))<(c>1 ? .1 : .2) ? up : Math.max(1,Math.floor(R*c));
+      if (c*r<=n) return done(stack(times(c,r),g,.05,{r:1}));
+    }
+    return done(stack(middle(best(7)),.05,.05,{r:1}));
+  }
+
+  if (o.layout === 'spotlight') {     // the first cover big, runners-up above and below it
+    if (n<5) return done(column(1));
+    for (let k=pick(3,4,4,2); k; k--) {
+      let q = Math.floor((R-1)*k+.01); if (cover([1,...times(k,q+1)])>cover([1,...times(k,q)])) q++;
+      if (!q || q*k>n-1) continue;
+      const above = q>>1, list = stack([...times(k,above),1,...times(k,q-above)],.03,.05,{r:1});
+      return done([...list.splice(above*k,1),...list]);
+    }
+    return done(stack(best(5),.03,.05,{r:1}));
+  }
+
+  if (o.layout === 'steps') {         // columns that climb from the bottom left corner to the top right
+    for (let c=pick(2,3,4); c>1; c--) {
+      const s = 1/c, q = Math.min(Math.floor(n/c),Math.floor(R*c-(c-1)/2)), up = (R-q*s)/(c-1);
+      if (n<6 || up>q*s*.95) continue;
+      const list = []; for (let i=0;i<c;i++) for (let j=0;j<q;j++) list.push({x:1-(i+1)*s, y:i*up+j*s, s});
+      return done(list.sort((a,b)=>a.y-b.y || b.x-a.x));
+    }
+    const k = Math.min(n,5), s = Math.min(.86,R/k);
+    return done([...Array(k)].map((_,i)=>k===1 ? {x:(1-s)/2,y:(R-s)/2,s} : {x:(1-s)*(1-i/(k-1)), y:(R-s)*i/(k-1), s}));
+  }
+
+  if (o.layout === 'spiral') {        // squares with Fibonacci sides; on a tall screen two more covers fill the bottom
+    const fib = [1,1,2,3,5,8,13], g = .02, two = R>2.1 && n>5, k = Math.min(6,two ? n-2 : n), a0 = Math.min(1,R*fib[k-1]/fib[k]), u = a0/fib[k-1];
+    const all = u*fib[k]+(two ? .5 : 0), y0 = (R-all)/2, list = two ? [0,.5].map(x=>({x:x+g/2, y:y0+u*fib[k]+g/2, s:.5-g, r:1})) : [];
+    let x = (1-a0)/2, y = y0, a = a0, b = u*fib[k];
+    for (let i=0;i<k;i++) { const s = u*fib[k-1-i], d = i%4;
+      list.push({x:x+(d===1 ? a-s : 0)+g/2, y:y+(d===2 ? b-s : 0)+g/2, s:s-g, r:1});
+      if (d%2) { a -= s; if (d===3) x += s } else { b -= s; if (d===0) y += s } }
+    return done(list.sort((p,q)=>q.s-p.s));
+  }
+
+  if (o.layout === 'scatter') {       // tilted covers in loose columns; the spacing leaves room for the tilt
+    let win; for (let c=Math.min(pick(2,3,4),n); c; c--) { const off = c>1 ? .4 : 0, r = Math.min(Math.floor(n/c),Math.floor(c>1 ? R*c/.98-off : R/.42)) || 1, d = Math.min(.98/c,R*.99/(r+off)), area = c*r*d*d/R+1.5*Math.min(1,c*r/Math.min(n,6)); if (!win || area>win.area*1.1) win = {c,r,d,off,area} }
+    const {c,r,d,off} = win, dy = R*.99/(r+off), s = d*.83, zig = c===1 ? (.98-d)/2 : 0, list = [];
+    for (let j=0;j<r;j++) for (let i=0;i<c;i++) { const k = j*c+i, a = TILT[(k*5+j)%12], half = s*(Math.cos(a)+Math.abs(Math.sin(a)))/2, slack = (d/2-half)*.9/.11;
+      const cx = .5+(i+.5-c/2)*d+(j%2 ? zig : -zig)*(r>1)+slack*TILT[(k*7+3)%12], cy = R*.005+(j+.5+(i%2 ? off : 0))*dy+slack*TILT[(k*3+5)%12];
+      list.push({x:cx-s/2, y:cy-s/2, s, a, r:1}) }
+    return done(list);
+  }
+
+  if (o.layout === 'record') {        // the cover stands at the bottom and a large record rises behind it, up to the status bar
+    const s = Math.min(.88,R/2), y = R-(1-.88)/2-s, r = (y-.13)/1.26;
+    return done([{x:(1-s)/2, y, s, r:1, disc:{x:W/2, y:(y-r*.26)*W, r:r*W}}]);
+  }
+
+  if (o.layout === 'poster' && n===1) return done([{x:.1,y:(R-.8)/2,s:.8,r:1}]);
+  if (o.layout === 'poster') {        // a full column of covers. Names run down the middle, in the gap between the app icons.
+    const k = Math.ceil(R/.446), s = R/k, two = size!=='l' && n>=2*k, rows = Math.min(n,k), at = i => rows===1 ? (R-s)/2 : i*(R-s)/(rows-1), list = [];
+    for (let i=0;i<rows;i++) for (const right of two ? [0,1] : [0])
+      list.push({x:right ? 1-s : 0, y:at(i), s, text:{turn:right ? 1 : -1, x:(two ? right ? 1.5-s : s+.5 : 1)*W/2, one:two, w:s*W*.92}});
+    return done(list);
+  }
+
+  // shelf: covers of mixed sizes standing on ledges, spread evenly from top to bottom
+  const shelves = Math.max(2,Math.round(R/.54)); let c = pick(2,3,4); while (c>1 && Math.floor(n/c)<Math.min(3,shelves)) c--;
+  const row = [[3],[3,2],[4,3,2],[4,3,3,2]][c-1], r = Math.min(shelves,Math.floor(n/c)), pitch = R/r, g = .03, list = [];
+  const unit = Math.min((.82-(c-1)*g)/row.reduce((a,b)=>a+b), Math.min(c>1 ? .4 : .62,pitch-.13)/row[0]);
+  for (let j=0;j<r;j++) {
+    const at = (c-j%c)%c, line = c>1 ? [...row.slice(at),...row.slice(0,at)] : [r>1 && j%2 ? 2.4 : 3], y = (j+.5)*pitch+row[0]*unit/2;
+    const wide = line.reduce((a,b)=>a+b)*unit+(c-1)*g; let x = c>1 || r===1 ? (1-wide)/2 : j%2 ? .91-wide : .09;
+    line.forEach((v,i)=>{ list.push({x, y:y-v*unit, s:v*unit, ...(!i && {ledge:{x:.06*W,y:y*W,w:.88*W}})}); x += v*unit+g });
+  }
+  return done(list);
+}
+/* Sizes each layout offers, fewest covers first. Buttons are labelled with the number of covers that really show. */
+const SIZES = {ranked:'', wall:'lms', grid:'xlms', spotlight:'xlm', steps:'lms', spiral:'', scatter:'lms', poster:'lms', solo:'sml', shelf:'lms', record:''};
+const sizeFor = (layout, size) => { const all = SIZES[layout] ?? 'xlms'; return all.includes(size) ? size : size==='x' ? all[0] : 'm' };
+
+/* ---------- Drawing ---------- */
+const cv = $('cv'), cx = cv.getContext('2d');
+const portrait = screen.height > screen.width && screen.width < 1100;
+const dpr = Math.min(3, window.devicePixelRatio || 1);
+const W = portrait && screen.width*dpr >= 700 ? Math.round(screen.width*dpr) : 1290;
+const H = portrait && screen.width*dpr >= 700 ? Math.round(screen.height*dpr) : 2796;
+cv.width = W; cv.height = H; $('phone').style.setProperty('--ar', W/H);
+$('phone').classList.toggle('flat', H/W < 2);          // phones with a home button have no island
+
+let source = [], isSample = true, isOwn = false, got = S.range, blob = null, blobJob = 0, shown = {t:[],use:[]};
+
+/* Your own order is kept per listening period, as the ids that come first. Everything else follows by plays. */
+const orderKey = () => isSample ? 'sample' : isOwn ? 'own' : got;
+const myOrder = () => S.order[orderKey()] || [];
+const ordered = () => { const mine = myOrder(), first = mine.map(id=>source.find(a=>a.id===id)).filter(Boolean);
+  return [...first, ...source.filter(a=>!mine.includes(a.id))].filter(a=>S.singles || a.type!=='single') };
+const usable = () => ordered().filter(a=>!S.hidden.includes(a.id) && art.has(a.id));
+const edited = () => myOrder().length>0 || source.some(a=>S.hidden.includes(a.id));
+function setOrder(ids){ S.order = {...S.order, [orderKey()]:ids} }
+function makeFirst(id){ setOrder([id, ...myOrder().filter(x=>x!==id)]) }
+function swap(a, b, bake){
+  let ids = ordered().map(x=>x.id);
+  if (bake && S.arrange==='colour') { const seen = shown.use.map(x=>x.id); ids = [...seen, ...ids.filter(x=>!seen.includes(x))]; S.arrange='played' }
+  const i = ids.indexOf(a), j = ids.indexOf(b); if (i<0 || j<0) return;
+  [ids[i],ids[j]] = [ids[j],ids[i]]; setOrder(ids.slice(0, Math.max(i,j)+1));
+}
+
+/* By color: lay the covers out as one sweep of hue or lightness across the picture, trying a few directions, then
+   swap covers while that brings similar neighbors closer. The arrangement whose neighbors match best wins. */
+function byColour(list, t, hero){
+  const info = a => art.get(a.id), key = hero+t.map(p=>[p.x,p.y,p.s].map(Math.round)).join()+list.map(a=>a.id).join('\n'), saved = byColour.saved ??= new Map();
+  if (saved.has(key)) return saved.get(key).map(i=>list[i]);
+  const mid = t.map(p=>[p.x+p.s/2, p.y+p.s/2, p.s]), from = hero ? 1 : 0, rest = list.map((a,i)=>i).slice(from);
+  const near = mid.map((p,i)=>mid.flatMap((q,j)=>{ const d=Math.hypot(p[0]-q[0],p[1]-q[1])/((p[2]+q[2])/2); return i!==j && d<1.6 ? [[j,1/(d*d)]] : [] }));
+  const feel = list.map(a=>info(a).feel), gap = (a,b) => { const d = Math.hypot((feel[a][0]-feel[b][0])*.8,(feel[a][1]-feel[b][1])*1.25,(feel[a][2]-feel[b][2])*1.25); return d*d+.15*d };
+  const all = list.map((a,i)=>list.map((b,j)=>gap(i,j)));
+  const gray = i => info(list[i]).chroma<.035, light = (a,b) => feel[b][0]-feel[a][0], hue = i => (info(list[i]).hue+340)%360;      // reds start the wheel
+  const orders = [[...rest].sort((a,b)=>gray(a)-gray(b) || (gray(a) ? light(a,b) : hue(a)-hue(b))), [...rest].sort(light)];
+  let best;
+  for (const order of orders) for (const [dx,dy] of [[.15,1],[1,1],[-1,1]]) {
+    const seats = rest.map(i=>i).sort((a,b)=>mid[a][0]*dx+mid[a][1]*dy-mid[b][0]*dx-mid[b][1]*dy), at = hero ? [0] : []; seats.forEach((seat,k)=>at[seat]=order[k]);
+    const cost = (i,v,skip,other) => { let s=0; for (const [j,k] of near[i]) s += k*all[v][j===skip ? other : at[j]]; return s };
+    for (let pass=0, moved=true; moved && pass<8; pass++) { moved = false;
+      for (let i=from;i<at.length;i++) for (let j=i+1;j<at.length;j++) {
+        if (cost(i,at[j],j,at[i])+cost(j,at[i],i,at[j]) < cost(i,at[i])+cost(j,at[j])-1e-6) { [at[i],at[j]]=[at[j],at[i]]; moved = true }
+      } }
+    const total = at.reduce((s,v,i)=>s+cost(i,v),0); if (!best || total<best.total) best = {at,total};
+  }
+  if (saved.size>60) saved.clear(); saved.set(key,best.at);
+  return best.at.map(i=>list[i]);
+}
+const HERO = ['ranked','spotlight','spiral','steps','solo','record'];     // the first cover keeps its place in these
+function compose(W, H, o){
+  const list = usable(), t = tiles(W,H,list.length,o), use = list.slice(0,t.length);
+  return {t, lead:use[0], use: o.arrange==='colour' && use.length>2 ? byColour(use,t,HERO.includes(o.layout)) : use};
+}
+
+/* Backgrounds are [lightness, chroma, hue]. Deep, Rich and Light follow the first album. */
+const css = ([l,c,h]) => `oklch(${l.toFixed(4)} ${c.toFixed(4)} ${h.toFixed(2)})`;
+const hexLab = s => oklch(...[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)));
+const PALE = .56;          // from this lightness up, dark text reads better than white
+const isHex = s => /^#[0-9a-f]{6}$/i.test(s||'');
+const toneOf = a => { const i = a && art.get(a.id), c = i?.chroma ?? .1; return {hue:i?.hue ?? 35, k:Math.min(1,c/.05), c:Math.min(1,Math.max(0,c-.008)/.075)**.8, full:Math.min(1,(i?.accent[1] ?? .1)/.13)} };
+/* What each hue can carry, tuned by eye: dark yellow turns to mud, so it becomes a quiet warm brown, while blue and red
+   stay full. Each row: cover hue, hue used, then lightness and chroma for Deep, for Rich and for Light. */
+const INKS = [[0,358,.255,.075,.46,.125,.895,.038],[27,24,.255,.078,.46,.145,.89,.036],[55,46,.26,.055,.5,.115,.9,.042],[80,66,.265,.034,.52,.085,.915,.048],[105,92,.265,.026,.5,.07,.925,.052],
+  [130,134,.265,.036,.46,.075,.915,.044],[150,155,.26,.045,.44,.082,.905,.038],[195,200,.26,.043,.44,.072,.905,.032],[235,242,.255,.055,.45,.09,.9,.034],[264,264,.25,.078,.44,.135,.89,.036],[300,300,.25,.076,.43,.13,.89,.036],[360,358,.255,.075,.46,.125,.895,.038]];
+function inks(tone){
+  const h = (tone.hue+360)%360, i = Math.max(1,INKS.findIndex(r=>r[0]>=h)), a = INKS[i-1], b = INKS[i], u = (h-a[0])/(b[0]-a[0]), turn = i===1 ? 26 : b[1]-a[1];
+  return {hue:(a[1]+turn*u+360)%360, v:a.map((x,k)=>x+(b[k]-x)*u)};
+}
+const grounds = tone => { const {hue,v} = inks(tone), k = tone.c ?? tone.k, warm = (tone.hue+360)%360;
+  return {deep:[v[2]+.015,v[3]*k,hue], rich:[v[4]-.04*(1-k),v[5]*k*(tone.full ?? 1),hue], light:[v[6]+.02*(1-k),v[7]*k,warm], paper:[.955,.013,85], black:[0,0,0], white:[1,0,0]} };
+const ground = (o, tone) => o.bg==='own' && isHex(o.tint) ? hexLab(o.tint) : grounds(tone)[o.bg] ?? grounds(tone).deep;
+/* The gradient is one color under a soft light, never two colors: a pool of light behind framed covers, or a glow
+   rising from the top edge of covers that run edge to edge. The top stays calm for the clock. */
+function paintGround(c, W, H, base, o, look){
+  c.fillStyle = css(base); c.fillRect(0,0,W,H);
+  if (!o.fade) return;
+  const [L,C,h] = base, t = look?.t || [], framed = !t.length || t.some(p=>p.r || p.ledge), dark = L<PALE;
+  const top = Math.min(H*.6,...t.map(p=>p.y)), end = Math.max(H*.6,...t.map(p=>p.y+p.s));
+  const lit = L<.03 ? [.17,0,h] : dark ? [L>.42 ? Math.max(L,Math.min(L+.085,.53)) : L+.085,Math.min(C*1.25,Math.max(C,.17)),h] : [Math.min(1,L+.03),C>.07 ? C : C*.8,h], far = L<.03 ? base : dark ? [L*.88,C*.9,h] : [Math.max(Math.min(L,.6),L-.03),C>.07 ? C : C*1.12,h];
+  const mix = u => { u = u*u*(3-2*u); return css(far.map((v,i)=>i===2 ? h : v+(lit[i]-v)*u)) };
+  let g;
+  c.save();
+  if (framed) { const y = (top+end)/2-H*.03, r = H*.62; c.translate(W/2,y); c.scale(.82,1); g = c.createRadialGradient(0,0,0,0,0,r); for (let i=0;i<=24;i++) g.addColorStop(i/24,mix(1-i/24)); c.fillStyle = g; c.fillRect(-W/1.6,-y,W/.8,H) }
+  else { const a = Math.max(top/H,.15), b = Math.max(...t.map(p=>p.y+p.s))/H; g = c.createLinearGradient(0,0,0,H);
+    for (let i=0;i<=20;i++) g.addColorStop(a*i/20,mix(i/20)); if (b<.95) for (let i=20;i>=0;i--) g.addColorStop(1-(1-b)*i/20,mix(i/20)); c.fillStyle = g; c.fillRect(0,0,W,H) }
+  c.restore();
+  if (W>600) { c.globalAlpha=.028; c.fillStyle=c.createPattern(grain(),'repeat'); c.fillRect(0,0,W,H); c.globalAlpha=1 }   // stops banding
+}
+function grain(){ if (grain.c) return grain.c; const c = grain.c = document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'), d=x.createImageData(256,256);
+  for (let i=0;i<d.data.length;i+=4) { d.data[i]=d.data[i+1]=d.data[i+2]=(Math.random()+Math.random())*127.5; d.data[i+3]=255 } x.putImageData(d,0,0); return c }
+/* One soft shadow, drawn once and reused for every cover: a tight one where it touches the wall, a wide faint one below.
+   All shadows go down before any cover, so none ever falls on a picture. */
+function shadow(base){
+  const dark = base[0]<PALE, key = css(base), hit = shadow.is; if (hit?.key===key) return hit.c;
+  const c = hit?.c ?? document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 480;        // the cover is the middle 240
+  const [L,C,h] = base, cast = (blur,y,a) => { x.shadowColor = `oklch(${(L*.16).toFixed(3)} ${(C*.5).toFixed(3)} ${h.toFixed(1)} / ${a})`; x.shadowBlur = blur; x.shadowOffsetX = 1000; x.shadowOffsetY = y; x.fillStyle = '#000'; x.beginPath(); x.roundRect(122-1000,122,236,236,8); x.fill() };
+  cast(54,20,dark ? .5 : .24); cast(14,4,dark ? .4 : .2);
+  shadow.is = {key,c}; return c;
+}
+const hueGap = (a,b) => Math.abs((a-b+540)%360-180);
+/* Real colours from the first albums as printable background tones, skipping any too close to one already picked */
+function accents(list){
+  const out = [];
+  for (const a of list.slice(0,20)) { const lab = art.get(a.id)?.accent; if (!lab || lab[1]<.045) continue;
+    let [L,C,h] = lab; const mud = h>65 && h<125;           // dark yellows are lifted to ochre; nothing sits at the middle gray where no text reads
+    L = mud ? Math.max(.74,Math.min(.86,L)) : L>.6 ? Math.max(.7,Math.min(.88,L)) : Math.max(.32,Math.min(.52,L)); C = Math.min(C,L>.6 ? .11 : .14);
+    if (!out.some(p=>hueGap(p.lab[2],h)<24 && Math.abs(p.lab[0]-L)<.25)) out.push({lab:[L,C,h], name:a.name}) }
+  return out.slice(0,5);
+}
+const FACE = '"Dela Gothic One","Instrument Sans",system-ui,sans-serif', BODY = '"Instrument Sans",system-ui,sans-serif';
+function lines(c, text, width, most){          // word wrap into even lines, then shorten the last one if needed
+  const fits = s => c.measureText(s).width<=width, wide = /[\u3040-\u30ff\u3400-\u9fff]/.test(text);       // Japanese and Chinese have no spaces
+  const words = wide && window.Intl?.Segmenter ? [...new Intl.Segmenter('ja',{granularity:'word'}).segment(text)].map(s=>s.segment) : text.match(/\S+\s*/g) || [text];
+  const wrap = room => { const out = ['']; for (const w of words) { const next = out.at(-1)+w; if (!out.at(-1) || c.measureText(next.trimEnd()).width<=room) out[out.length-1]=next; else out.push(w) } return out.map(l=>l.trim()) };
+  let out = wrap(width);
+  if (out.length===2 && most>1) for (let r=width*.95;r>width*.5;r-=width*.05) { const even = wrap(r); if (even.length>2) break; if (even.every(fits)) out = even }
+  const kept = out.slice(0,most); if (out.length>most) kept[most-1]+='…';
+  return kept.map(l=>{ if (fits(l)) return l; let k = [...l.replace(/…$/,'')]; while (k.length>1 && !fits(k.join('')+'…')) k.pop(); const cut = k.join(''), word = cut.replace(/\s+\S*$/,''); return (word.length>cut.length*.6 ? word : cut).trimEnd()+'…' });
+}
+/* Names beside or below covers. Every name in the picture is set at one size, the largest at which they all fit. */
+function setType(c, W, look, base){
+  const rows = look.t.map((p,i)=>({p,a:look.use[i]})).filter(r=>r.p.text); if (!rows.length) return;
+  const middle = base[0]>.42 && base[0]<.75, pale = base[0]>=PALE;
+  const ink = pale ? [middle ? .1 : .22,Math.min(base[1],.03),base[2]] : [middle ? 1 : .975,.006,base[2]], soft = middle ? ink : pale ? [base[0]<.88 ? .25 : .42,Math.min(base[1],.04),base[2]] : [.8,Math.min(base[1]*.4,.03),base[2]];
+  const {s,text} = rows[0].p, below = text.below, title = a => a.name.replace(/\s*[([][^)\]]*(deluxe|edition|remaster|expanded|anniversary|bonus)[^)\]]*[)\]]/ig,'').trim() || a.name;
+  const face = (size, weight, track) => { c.font = `${weight} ${size}px ${BODY}`; if ('letterSpacing' in c) c.letterSpacing = (track*size).toFixed(2)+'px' };
+  if (text.turn) {                    // set sideways, reading along the cover: one size, artist on a second line where there is room
+    let f = W*.036; const names = () => { face(f,600,-.01); return rows.map(r=>lines(c,title(r.a),text.w,1)[0]) }; while (f>W*.028 && names().some(n=>n.endsWith('…'))) f *= .95;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    names().forEach((name,i)=>{ const {p,a} = rows[i], both = a.artist && !p.text.one; c.save(); c.translate(p.text.x,p.y+p.s/2); c.rotate(p.text.turn*Math.PI/2);
+      face(f,600,-.01); c.fillStyle = css(ink); c.fillText(name,0,both ? -W*.021 : 0);
+      if (both) { face(W*.029,500,0); c.fillStyle = css(soft); c.fillText(lines(c,a.artist,p.text.w,1)[0],0,W*.023) } c.restore() });
+    c.textAlign = 'left'; face(f,500,0); return;
+  }
+  const most = below ? W*.105 : Math.min(s*.3,W*.086), deep = !below && s>text.w*.7 ? 3 : 2, whole = r => !r.set.some(l=>l.endsWith('…'));
+  const wrap = (r,f,n) => { face(r.f=f,600,-.022); r.set = lines(c,title(r.a),text.w,n); return whole(r) }, all = (f,n) => rows.map(r=>wrap(r,f,n)).every(Boolean);
+  let f = most; if (below) { while (f>W*.066 && !all(f,1)) f *= .95; if (!all(f,1)) f = W*.078 }
+  if (!rows[0].set || !rows.every(whole)) { const long = () => { all(f,deep); return rows.filter(r=>!whole(r)).length>rows.length/4 }; while (long() && f>most*.8) f *= .95 }
+  for (const r of rows) for (let k=f;k>f*.7 && !whole(r);k*=.95) wrap(r,k,deep);            // only a name that still does not fit goes smaller
+  const by = below ? W*.044 : Math.max(W*.031,Math.min(f*.6,W*.04));
+  const put = (t,x,y) => c.fillText(t,x+Math.max(-f*.1,Math.min(f*.1,c.measureText(t).actualBoundingBoxLeft||0)),y);         // line up the letters themselves, not their side spacing
+  c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  for (const {p,a,f,set} of rows) {
+    const step = f*1.08, h = f*.72+(set.length-1)*step+(a.artist ? by*1.6 : 0); let y = (below ? p.text.y+W*.052 : p.y+(p.s-h)/2)+f*.72;      // measured from cap height to the last baseline
+    face(f,600,-.022); c.fillStyle = css(ink); for (const l of set) { put(l,p.text.x,y); y += step }
+    if (a.artist) { face(by,500,0); c.fillStyle = css(soft); put(lines(c,a.artist,p.text.w,1)[0],p.text.x,y-step+by*1.6) }
+  }
+  face(by,500,0);
+}
+/* A record: black disc, fine grooves, two soft bands of light and a plain label. Drawn before the covers. */
+const rowsFor = p => !p.text.below && p.s>p.text.w*.7 ? 3 : 2;      // lines a name may take
+/* One type size for every name in the picture: as large as fits, and never tiny because of one long name */
+function nameSize(c, W, look){
+  const p = look.t.find(p=>p.text); if (!p) return 0;
+  const most = p.text.below ? W*.105 : Math.min(p.s*.31,W*.088), least = p.text.below ? W*.058 : most*.72;
+  if (p.text.below) for (let f=most; f>W*.06; f*=.95) { c.font = `400 ${f}px ${FACE}`; if (c.measureText(look.use[0].name).width<=p.text.w) return f }     // one line if it fits
+  let f = p.text.below ? W*.074 : most;
+  const fits = () => { c.font = `400 ${f}px ${FACE}`; return look.t.every((p,i)=>!lines(c,look.use[i].name,p.text.w,rowsFor(p)).some(l=>l.endsWith('…'))) };
+  while (f>least && !fits()) f *= .95;
+  return Math.max(f,least);
+}
+/* The record label takes the strongest color of the cover, kept clear of the black disc */
+const labelOf = a => { const [l,k,h] = art.get(a.id)?.accent ?? [.6,0,0]; return css([Math.max(.5,Math.min(.86,l)),k,h]) };
+function drawRecord(c, x, y, r, labelColor){
+  const ring = (radius, fill) => { c.beginPath(); c.arc(x,y,radius,0,Math.PI*2); if (fill) { c.fillStyle = fill; c.fill() } };
+  c.save();
+  ring(r,'#111113');
+  const shine = c.createConicGradient(-1.75,x,y);                 // the same light on both sides of the disc
+  for (const at of [0,.5]) [[0,0],[.07,.05],[.12,.2],[.17,.05],[.25,0],[.4999,0]].forEach(([p,a]) => shine.addColorStop(at+p,`rgb(255 255 255/${a})`));
+  ring(r*.985,shine);
+  for (let i=0, q=r*.95; q>r*.4; i++, q-=r*.011) {               // every so often a wider gap, as between songs
+    ring(q); c.lineWidth = Math.max(.5,r*.0028); c.strokeStyle = i%11===10 ? 'rgb(0 0 0/.45)' : `rgb(255 255 255/${i%2 ? .035 : .075})`; if (i%11===10) c.lineWidth = r*.007; c.stroke() }
+  ring(r-r*.003); c.lineWidth = r*.006; c.strokeStyle = 'rgb(255 255 255/.22)'; c.stroke();        // rim, so it shows on black
+  ring(r*.34,labelColor); ring(r*.022,'#111113');
+  c.restore();
+}
+/* A shelf: a thin ledge in the color of the wall, catching light on its top edge, with a soft shadow below it */
+function drawLedge(c, W, p, [L,C,h]){
+  const t = W*.0125, y = p.y, dark = L<PALE, g = c.createLinearGradient(0,y+t,0,y+t+W*.045), a = dark ? .4 : .2;
+  for (const [u,k] of [[0,1],[.25,.55],[.5,.24],[.75,.06],[1,0]]) g.addColorStop(u,`rgb(0 0 0/${(a*k).toFixed(3)})`);
+  const q = Math.max(1,Math.round(W*.003)), x0 = Math.round(p.x), x1 = Math.round(p.x+p.w); c.fillStyle = g; c.fillRect(x0+q*12,y+t,x1-x0-q*24,W*.045);
+  for (let i=0;i<12;i++) { c.globalAlpha = (i+.5)/12; c.fillRect(x0+q*i,y+t,q,W*.045); c.fillRect(x1-q*(i+1),y+t,q,W*.045) } c.globalAlpha = 1;          // fades out at both ends
+  c.fillStyle = css(dark ? [Math.max(.27,L+.13),C*.9,h] : L>.85 ? [L-.07,C*1.1+.003,h] : [L+.09,C*.8,h]); c.fillRect(p.x,y,p.w,t);
+  c.fillStyle = css(dark ? [Math.max(.38,L+.24),C*.8,h] : [Math.min(1,L+.03),C*.6,h]); c.fillRect(p.x,y,p.w,W*.0026);
+}
+function paint(c, W, H, look, o, small){
+  const base = ground(o, toneOf(look.lead)), pt = W/390, shelf = look.t.some(p=>p.ledge); paintGround(c,W,H,base,o,look);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';           // plenty for a blurred shadow
+  const corner = p => Math.min(pt*3.5,p.s*.035), at = (p,f) => { c.save(); c.translate(p.x+p.s/2,p.y+p.s/2); if (p.a) c.rotate(p.a); f(); c.restore() };
+  const box = (s,r) => { c.beginPath(); c.roundRect(-s/2,-s/2,s,s,r) }, framed = look.t.filter(p=>p.r || shelf);
+  look.t.forEach((p,i)=>{ if (p.disc) drawRecord(c,p.disc.x,p.disc.y,p.disc.r,labelOf(look.use[i])) });
+  if (framed.length) { const cast = shadow(base[0]>.02 ? base : [.02,0,0]); for (const p of framed) at(p,()=>c.drawImage(cast,32,32,416,416,-p.s*26/30,-p.s*26/30,p.s*52/30,p.s*52/30)) }
+  for (const p of look.t) if (p.ledge) drawLedge(c,W,p.ledge,base);
+  if (!small) for (const p of framed) at(p,()=>{ c.lineWidth = pt*.7; c.strokeStyle = base[0]<PALE ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.09)'; box(p.s,corner(p)); c.stroke() });    // a hairline around, so dark covers keep their edge
+  c.imageSmoothingQuality = 'high';
+  look.t.forEach((p,i)=>{
+    const {im,mini} = art.get(look.use[i].id), pic = small ? mini : im;
+    if (p.r || shelf) at(p,()=>{ box(p.s,corner(p)); c.clip(); c.drawImage(pic,-p.s/2,-p.s/2,p.s,p.s) });
+    else { const snap = (v,end) => { v = Math.round(v+1e-4); return v<2 ? 0 : end-v<2 ? end : v }, x=snap(p.x,W), y=snap(p.y,H); c.drawImage(pic,x,y,snap(p.x+p.s,W)-x,snap(p.y+p.s,H)-y) }      // no hairline of ground at the edge
+  });
+  setType(c,W,look,base);
+  return base;
+}
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+function crossfade(){          // fades the last whole picture away over the new one; no cover ever moves
+  const g = $('ghost'); if (still.matches || !shown.use.length || document.hidden) return;
+  g.width = W/2|0; g.height = H/2|0; g.getContext('2d').drawImage(cv,0,0,g.width,g.height);
+  g.getAnimations?.().forEach(a=>a.cancel()); g.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out'});
+}
+function skeleton(){           // quiet placeholders while the first albums load
+  const pale = ['light','paper','white'].includes(S.bg), back = pale ? [.88,.03,35] : [.27,.02,35], tile = pale ? [.81,.03,35] : [.36,.025,35];
+  const sketch = (c,W,H,o) => { c.fillStyle = css(back); c.fillRect(0,0,W,H); c.fillStyle = css(tile);
+    for (const p of tiles(W,H,20,o)) { const s = p.s*.97; c.save(); c.translate(p.x+p.s/2,p.y+p.s/2); c.rotate(p.a||0); c.fillRect(-s/2,-s/2,s,s); c.restore() } };
+  sketch(cx,W,H,S); $('phone').style.setProperty('--clock', pale ? '#111' : '#fff'); $('phone').classList.toggle('ishome',!S.clock);
+  document.querySelectorAll('#lay canvas').forEach(c=>sketch(c.getContext('2d'),c.width,c.height,{...S,layout:c.dataset.v}));
+}
+
+function draw(fade){
+  if (!source.length && $('phone').classList.contains('wait')) return skeleton();
+  const look = compose(W,H,S), {t,use,lead} = look, tone = toneOf(lead), all = grounds(tone);
+  if (fade===true) crossfade();
+  const base = paint(cx,W,H,look,S); shown = look;
+  const root = document.documentElement.style, own = S.bg==='own' && isHex(S.tint);
+  root.setProperty('--h', (own && base[1]>.02 ? base[2] : tone.hue).toFixed(1)); root.setProperty('--c', (own ? Math.min(1,base[1]/.05) : tone.k).toFixed(2));
+  // Clock colour: follow whatever really sits behind it.
+  const px = cx.getImageData(W*.2|0,H*.1|0,W*.6|0,H*.12|0).data; let L=0,n=0;
+  for (let i=0;i<px.length;i+=4*997){ L+=oklch(px[i],px[i+1],px[i+2])[0]; n++ }
+  $('phone').style.setProperty('--clock', L/n > PALE ? '#111' : '#fff');
+  $('phone').classList.toggle('ishome', !S.clock);
+  if (!S.clock) labels();
+  drawSwatches(all);
+  blob = null; const job = ++blobJob;
+  clearTimeout(draw.t); draw.t = setTimeout(()=>cv.toBlob(b=>{ if (job===blobJob) blob=b }, 'image/png'), 250);
+  const busy = $('phone').classList.contains('busy');
+  $('save').disabled = (busy || !use.length) && !!store.get('token');
+  const when = {short_term:'the last 4 weeks',medium_term:'the last 6 months',long_term:'the last year'}[got];
+  if (!busy) $('cap').textContent = isSample ? 'Your top albums as a wallpaper. Samples shown.' : !use.length ? '' : isOwn ? use.length < usable().length ? `${use.length} of your ${usable().length} covers ${use.length===1?'fits':'fit'} this layout` : use.length===1 ? 'Your cover' : `Your ${use.length} covers` : !use.length ? '' : edited() ? `Your picks from ${when}` : `Your top ${use.length === 1 ? 'album' : use.length+(use.some(a=>a.type==='single') ? ' albums and singles' : ' albums')} from ${when}`;
+  const about = `${LAYOUTS.find(l=>l[0]===S.layout)[1]} layout for the ${S.clock?'lock':'home'} screen, ${S.bg==='own'?'custom':S.bg} background, ${use.length} album${use.length===1?'':'s'}: ${use.slice(0,6).map(a=>a.name+' by '+a.artist).join(', ')}${use.length>6?` and ${use.length-6} more`:''}.`;
+  cv.setAttribute('aria-label', 'Wallpaper preview. '+about); $('savimg').alt = 'Your finished wallpaper. '+about;
+  if (source.length && !use.length && !$('phone').classList.contains('busy')) !source.some(a=>art.has(a.id)) ? say("The album covers didn't load.", 'Try again', load) : say(source.some(a=>S.hidden.includes(a.id)) ? 'Every album here is hidden.' : 'Only singles in this period.',
+    source.some(a=>S.hidden.includes(a.id)) ? 'Show them all' : 'Include singles', ()=>{ if (source.some(a=>S.hidden.includes(a.id))) S.hidden=[]; else { S.singles=true; $('singles').checked=true } change() });
+  drawSizes(); drawThumbs(); drawEdit();
+  drawList(new Set(use.map(a=>a.id)));
+}
+/* App names on the home screen are white, or black when the whole picture is pale. The phone decides this the same way. */
+function labels(){
+  const c = labels.c ??= Object.assign(document.createElement('canvas'),{width:12,height:24}).getContext('2d',{willReadFrequently:true});
+  c.imageSmoothingQuality = 'high'; c.drawImage(cv,0,0,12,24); const d = c.getImageData(0,0,12,24).data; let L = 0;
+  for (let i=0;i<d.length;i+=4) L += oklch(d[i],d[i+1],d[i+2])[0]/288;
+  $('phone').style.setProperty('--label', L>.75 ? '#111' : '#fff'); $('phone').style.setProperty('--ls', L>.75 ? 0 : .45);
+}
+const shrink = (look,k) => { const fit = (b,keys) => { if (!b) return b; b = {...b}; for (const i of keys) if (b[i]!=null) b[i] *= k; return b };
+  return {...look, t:look.t.map(p=>({...fit(p,['x','y','s']), text:fit(p.text,['x','y','w']), disc:fit(p.disc,['x','y','r']), ledge:fit(p.ledge,['x','y','w'])}))} };
+/* The layout buttons are small versions of the real wallpaper, drawn from your own covers. They are laid out at full size, so the same covers show. */
+function drawThumbs(){
+  cancelAnimationFrame(drawThumbs.f);
+  if ($('p-layout').hidden) return;
+  const h = 300, w = Math.round(h*W/H), todo = [...document.querySelectorAll('#lay canvas')];
+  const next = ()=>{ const c = todo.shift(); if (!c) return; drawThumbs.f = requestAnimationFrame(next); if (c.width!==w) { c.width=w; c.height=h }
+      const x = c.getContext('2d'), o = {...S, layout:c.dataset.v};
+      if (usable().length) paint(x,w,h,shrink(compose(W,H,o),w/W),o,true); else { x.fillStyle=css([.3,.02,35]); x.fillRect(0,0,w,h) } };
+  drawThumbs.f = requestAnimationFrame(()=>drawThumbs.f = requestAnimationFrame(next));
+}
+function drawSizes(){
+  const n = usable().length, all = [...(SIZES[S.layout] || '')], now = sizeFor(S.layout,S.size), solo = S.layout==='solo';
+  const count = v => tiles(W,H,n,{...S,size:v}).length, name = {s:'Small',m:'Medium',l:'Large'};
+  const opts = solo ? all.map(v=>[v,name[v]]) : [...new Map(all.map(v=>[count(v),v]).concat(all.length?[[count(now),now]]:[]))].sort((a,b)=>a[0]-b[0]).map(([c,v])=>[v,c]);
+  const show = opts.length>1 && n>0; $('sizerow').hidden = !show; $('hint').hidden = show; $('sizel').textContent = solo ? 'Size' : 'Covers';
+  $('hint').textContent = !n ? '' : S.layout==='ranked' ? (!isOwn && (S.arrange==='colour' || edited()) ? 'Your first album leads. The rest get smaller.' : isOwn ? 'Your first cover leads. The rest get smaller.' : 'The more you play it, the bigger it gets.') : S.layout==='record' ? `Your first ${isOwn ? 'cover' : 'album'}, with its record.` : S.layout==='spiral' ? 'Your first covers, from biggest to smallest.' : `With more ${isOwn ? 'covers' : 'albums'}, you can choose how many show.`;
+  const html = opts.map(([v,l])=>`<label>${l}<input type="radio" name="size" id="size-${v}" value="${v}" aria-label="${solo?l:l+' covers'}"></label>`).join('');
+  if (drawSizes.was !== html) { $('size').innerHTML = html; drawSizes.was = html }
+  const on = $('size-'+now); if (on) on.checked = true;
+}
+const hueName = ([L,C,h]) => C<.03 ? 'Gray' : h<12 || h>=335 ? 'Pink' : h<40 ? L>.65 ? 'Pink' : 'Red' : h<72 ? L>.6 ? 'Orange' : 'Rust' : h<112 ? 'Yellow' : h<165 ? 'Green' : h<215 ? 'Teal' : h<280 ? 'Blue' : 'Purple';
+function drawSwatches(all){
+  const near = p => ['rich','light'].some(k=>hueGap(all[k][2],p.lab[2])<20 && Math.abs(all[k][0]-p.lab[0])<.09);        // already in the row
+  const picks = accents(usable()).filter(p=>!near(p)).map(p=>({hex:toHex(p.lab),name:p.name,color:hueName(p.lab)})), mine = S.bg==='own' && isHex(S.tint) ? S.tint.toLowerCase() : '';
+  const swatch = (id,v,colour,label,more='') => `<label><i data-v="${v}" style="background:${colour}"></i><span>${label}</span><input type="radio" name="bg" id="bg-${id}" value="${v}" aria-label="${label+more}"></label>`;
+  const safe = s => s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`), custom = mine && !picks.some(p=>p.hex===mine);
+  const html = ['Deep','Rich','Light','Paper','Black','White'].map(n=>{ const v = n.toLowerCase(); return swatch(v,v,css(all[v]),n) }).join('')
+    +`<label class="any${custom?' on':''}"><i${custom?` style="background:${mine}"`:''}></i><span>Custom</span><input type="color" id="tint" value="${mine||toHex(all.rich)}" aria-label="Custom, choose your own color"></label>`
+    +picks.map((p,i)=>swatch('c'+i,p.hex,p.hex,p.color,', from '+safe(p.name))).join('');
+  if (drawSwatches.was !== html && !drawSwatches.hold) { const f = document.activeElement?.closest?.('#bg') && document.activeElement.id; $('bg').innerHTML = html; drawSwatches.was = html; if (f) $(f)?.focus({preventScroll:true}) }
+  for (const r of $('bg').querySelectorAll('[type=radio]')) r.checked = r.value===(mine || (all[S.bg] ? S.bg : 'deep'));
+}
+const toHex = lab => { const c = toHex.c ??= document.createElement('canvas').getContext('2d',{willReadFrequently:true}); c.fillStyle = css(lab); c.fillRect(0,0,1,1); return '#'+[...c.getImageData(0,0,1,1).data].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('') };
+
+const svg = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const make = (tag, text, props) => { const e = Object.assign(document.createElement(tag), props); if (text!=null) e.textContent = text; return e };
+const picture = (a, px) => { const c = make('canvas'); c.width=c.height=px; const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(art.get(a.id).im,0,0,px,px); return c };
+
+/* ---------- Changing one cover: tap it in the preview, or its picture in the list ---------- */
+let sel = null;          // {id, mode: '' | 'move' | 'replace'}
+function choose(id, mode=''){ if (id || sel) settle($('edit').parentElement); sel = id ? {id,mode} : null; drawEdit(true) }
+function drawEdit(focus){
+  const box = $('edit'), a = sel && ordered().find(x=>x.id===sel.id && art.has(x.id));
+  if (!a) { sel = null; box.hidden = $('ring').hidden = true; return }
+  const i = shown.use.findIndex(x=>x.id===a.id), p = shown.t[i], ring = $('ring'); ring.hidden = !p;
+  if (p) Object.assign(ring.style,{left:p.x/W*100+'%',top:p.y/H*100+'%',width:p.s/W*100+'%',height:p.s/H*100+'%',rotate:(p.a||0)+'rad'});
+  const done = (fn, said) => () => { fn(); settle($('edit').parentElement); sel = null; sync(); change(); toTab(); tell(said) };
+  const strip = (list, label, fn) => { const s = make('div',null,{className:'spare scroll'}); s.append(...list.map(b=>{ const k = make('button',null,{onclick:done(()=>fn(b),(label==='Use' ? 'Now showing ' : 'Swapped with ')+b.name)}); k.setAttribute('aria-label',label+' '+b.name); k.append(picture(b,234)); return k })); return s };
+  const who = make('div',null,{className:'who'}), text = make('div'), x = make('button',null,{className:'round',innerHTML:svg('close'),onclick:()=>{ choose(); toTab() }});
+  x.setAttribute('aria-label','Done'); text.append(make('strong',a.name),make('small',{move:'Tap the cover to swap it with',replace:'Pick a cover to go here'}[sel.mode] || a.artist)); who.append(picture(a,156),text,x);
+  let body;
+  if (sel.mode==='move') body = strip(shown.use.filter(b=>b!==a),'Swap with',b=>swap(a.id,b.id,true));
+  else if (sel.mode==='replace') body = strip(spares(),'Use',b=>swap(a.id,b.id));
+  else { body = make('div',null,{className:'acts'});
+    const act = (icon,label,fn,off) => { const b = make('button',null,{innerHTML:svg(icon),onclick:fn,disabled:!!off}); b.append(label); body.append(b) };
+    act('move','Move',()=>choose(a.id,'move'),shown.use.length<2 && p); act('swap','Replace',()=>choose(a.id,'replace'),!p||!spares().length);
+    act('first','Make first',done(()=>makeFirst(a.id),`${a.name} is now first`),ordered()[0]===a); act('hide','Hide',done(()=>S.hidden=[...S.hidden,a.id],`${a.name} hidden`)) }
+  box.replaceChildren(who,body); box.hidden = false; if (focus) (sel.mode==='' ? body.querySelector('button:enabled') : x)?.focus({preventScroll:true});
+}
+const spares = () => usable().filter(a=>!shown.use.includes(a));
+function coverAt(e){
+  const b = cv.getBoundingClientRect(), x = (e.clientX-b.left)/b.width*W, y = (e.clientY-b.top)/b.height*H;
+  const i = shown.t.findIndex(p=>{ const dx=x-p.x-p.s/2, dy=y-p.y-p.s/2, c=Math.cos(p.a||0), s=Math.sin(p.a||0); return Math.abs(dx*c+dy*s)<=p.s/2 && Math.abs(dy*c-dx*s)<=p.s/2 });
+  return shown.use[i];
+}
+cv.onclick = e => {
+  if ($('full').open || coverAt.swiped || e.timeStamp-(cv.tapped||-999) < 350) return;
+  cv.tapped = e.timeStamp;
+  const a = coverAt(e);
+  if (sel?.mode==='move' && a) { const from = sel.id; sel = null; if (a.id!==from) { swap(from,a.id,true); sync(); change(); tell('Swapped') } else drawEdit(); return }
+  choose(a && a.id!==sel?.id ? a.id : null);
+};
+
+function drawList(used){
+  if ($('p-albums').hidden) return;
+  const ul = $('list'), y = ul.scrollTop, focus = document.activeElement?.dataset?.k;
+  ul.replaceChildren(...ordered().filter(a=>art.has(a.id)).map((a,i)=>{
+    const li = make('li'), off = S.hidden.includes(a.id), spare = !off && !used.has(a.id); li.className = off?'off':'';
+    const c = make('button',null,{className:'cover',disabled:off,onclick:()=>choose(a.id)}); c.append(art.get(a.id).thumb ??= picture(a,144)); c.setAttribute('aria-label',`Change ${a.name}`);
+    const d = make('div'), n = make('strong'), s = make('small');
+    if (/^https:\/\/open\.spotify\.com\//.test(a.url||'')) n.append(make('a',a.name,{href:a.url,target:'_blank',rel:'noopener'})); else n.textContent = a.name;
+    s.textContent = (off ? 'Hidden · ' : spare ? 'Didn\'t fit · ' : '') + a.artist; d.append(n,s);
+    const first = make('button','Make first'); first.dataset.k='f'+a.id; first.setAttribute('aria-label',`Make first: ${a.name}`);
+    if (!i || off) first.style.visibility='hidden';
+    first.onclick = ()=>{ makeFirst(a.id); sync(); change(); ul.scrollTop=0; tell(`${a.name} is now first`); ul.querySelector(`[data-k="${CSS.escape('h'+a.id)}"]`)?.focus({preventScroll:true}) };
+    const h = make('button',off?'Show':'Hide'); h.dataset.k='h'+a.id; h.setAttribute('aria-label',`${off?'Show':'Hide'} ${a.name}`);
+    h.onclick = ()=>{ S.hidden = off ? S.hidden.filter(x=>x!==a.id) : [...S.hidden,a.id]; change(); tell(`${a.name} ${off?'shown':'hidden'}`) };
+    li.append(c,d,first,h); return li;
+  }));
+  ul.append(make('li',(isSample ? 'These albums and artists are made up.' : isOwn ? 'Covers appear in the order you picked them. They stay on this device.' : "Album art and data from Spotify. It doesn't share album play counts, so the order is worked out from your top tracks.")+' To move or replace a cover, tap its picture here or in the preview.',{className:'note'}));
+  const row = (label, act, top) => { const li = make('li',null,{className:'add'}); li.append(make('button',label,{onclick:act})); top ? ul.prepend(li) : ul.append(li) };
+  if (isOwn) row('Remove my covers', clearOwn);
+  if (isSample || isOwn) row(isOwn ? 'Add more covers from Photos' : 'Use real covers from Photos', ()=>$('pick').click(), true);
+  if (edited()) row(isSample || isOwn ? 'Undo my changes' : 'Back to most played', ()=>{ setOrder([]); S.hidden=[]; sync(); change(); tell('Changes undone'); toTab() }, !isSample && !isOwn);
+  ul.scrollTop = y; if (focus) ul.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
+}
+const tell = t => { $('live').textContent=''; setTimeout(()=>$('live').textContent=t,100) };      // read out by screen readers
+const toTab = () => document.querySelector('[role=tab][aria-selected=true]').focus({preventScroll:true});
+function say(text, label, act){ $('msgt').textContent=text; $('msgb').textContent=label; $('msgb').onclick=()=>{ $('msg').hidden=true; toTab(); act() }; $('msg').hidden=false }
+function change(){ keep(); $('msg').hidden=true; draw(true) }
+
+/* ---------- Loading ---------- */
+let run = 0, peeked = 0;          // peeked: when a press and hold ended
+async function load(){
+  const me = ++run, phone = $('phone'); $('msg').hidden = true; phone.classList.add('busy');
+  try {
+    const linked = !!store.get('token');
+    if (linked) { $('cap').textContent = 'Getting your albums from Spotify…'; $('save').disabled = true; if (!source.length) { skeleton(); phone.classList.add('wait') } }
+    const albums = linked ? await topAlbums(S.range) : own.length ? own : window.SAMPLE_ALBUMS || [];
+    const seen = [0,0], pool = albums.filter(a => ++seen[+(a.type==='single')] <= MAX);
+    const queue = [...pool];           // eight at a time, best first; a line that stops after two misses is not waited on
+    await Promise.all(Array.from({length:8}, async()=>{ for (let a, miss=0; miss<2 && me===run && (a=queue.shift());) { await loadArt(a); if (!art.has(a.id)) miss++ } }));
+    if (me !== run) return;
+    source = pool; got = S.range; isOwn = !linked && !!own.length; isSample = !linked && !isOwn; phone.classList.remove('busy','wait'); sel = null;
+    if (S.pins.length) { if (!myOrder().length) setOrder(S.pins); S.pins = []; last = JSON.stringify(S); store.set('settings',S) }   // saved by an older version
+    sync(); draw(true);
+    if (linked && !pool.length) say("Spotify doesn't have enough listening for this period yet.", S.range==='long_term'?'Try again':'Try the last year', ()=>{ S.range='long_term'; sync(); keep(); load() });
+    else if (pool.length && !pool.some(a=>art.has(a.id))) say("The album covers didn't load.", 'Try again', load);
+  } catch (e) { if (me === run) { phone.classList.remove('busy','wait'); const want = S.range;
+    if (source.length) { if (!isSample && !isOwn) { S.range = got; last = JSON.stringify(S); if (past.at(-1)===last) past.pop(); store.set('settings',S); sync() } draw() }     // show the period that is really on screen
+    fail(e, want) } }
+  finally { if (me === run) header() }
+}
+function fail(e, want = S.range){
+  if (!source.length) { // keep something on screen behind the message
+    source = window.SAMPLE_ALBUMS || []; isSample = true; isOwn = false; Promise.all(source.map(loadArt)).then(draw);
+  }
+  const text = e instanceof AppError ? e.message : 'Something went wrong. Try again.';
+  if (e.kind === 'auth') say(text, 'Connect again', connect);
+  else if (e.kind === 'client') say(text, 'Check Client ID', openSetup);
+  else say(text, 'Try again', ()=>{ S.range = want; keep(); sync(); load() });
+}
+
+/* ---------- Controls ---------- */
+const LAYOUTS = [['ranked','Ranked'],['spotlight','Spotlight'],['grid','Grid'],['wall','Wall'],['steps','Steps'],['scatter','Scatter'],['poster','Poster'],['spiral','Spiral'],['shelf','Shelf'],['record','Record'],['solo','Solo']];
+if (!LAYOUTS.some(l=>l[0]===S.layout)) S.layout = 'ranked';
+const radios = (box, name, opts, inner) => { $(box).innerHTML = opts.map(([v,l])=>`<label>${inner?inner(v):''}<input type="radio" name="${name}" id="${name}-${v}" value="${v}">${l}</label>`).join('');
+  $(box).onchange = e => { S[name]=e.target.value; keep(); name==='range' && store.get('token') ? load() : change(); sync(); if (name==='range' && (isSample || isOwn)) $('cap').textContent = (isOwn ? 'These are your own covers.' : 'Samples shown.')+' Connect Spotify to use your own listening.' } };
+radios('lay','layout',LAYOUTS,v=>`<canvas data-v="${v}" width="138" height="300" aria-hidden="true"></canvas>`);
+radios('range','range',[['short_term','4 weeks'],['medium_term','6 months'],['long_term','1 year']]);
+radios('arrange','arrange',[['played','Most played'],['colour','By color']]);
+$('size').onchange = e => { S.size=e.target.value; change() };
+$('bg').onchange = e => { drawSwatches.hold = false; const v=e.target.value; if (isHex(v)) { S.bg='own'; S.tint=v } else S.bg=v; e.target.id==='tint' && e.target.blur(); change() };
+$('bg').oninput = e => { if (e.target.id==='tint') { drawSwatches.hold = true; S.bg='own'; S.tint=e.target.value; e.target.parentElement.querySelector('i').style.background=S.tint; draw() } };
+for (const k of ['singles','fade']) $(k).onchange = e => { S[k]=e.target.checked; change() };
+function screenFor(lock){ if (S.clock===lock) return; S.clock=lock; sync(); change();
+  const c = $('cap'), was = c.textContent, tip = 'Touch and hold the preview to hide the icons'; if (!lock && was && !store.get('peeked')) { c.textContent = tip; setTimeout(()=>{ if (c.textContent===tip) c.textContent = was },3500) } }
+$('clock').onchange = $('homescreen').onchange = () => screenFor($('clock').checked);
+function sync(){
+  for (const n of ['layout','range','arrange']) { const r=$(n+'-'+S[n]); if (r) r.checked = true }
+  $('singles').checked=S.singles; $('fade').checked=S.fade; $('clock').checked=!!S.clock; $('homescreen').checked=!S.clock;
+  $('arrange-played').nextSibling.textContent = source.length && myOrder().length ? 'My order' : isOwn ? 'As added' : 'Most played';
+  $('undo').disabled = !past.length;
+}
+// The second tap of a double tap must not land on what just opened
+const settle = e => { e.style.pointerEvents = 'none'; clearTimeout(e.wait); e.wait = setTimeout(()=>e.style.pointerEvents = '',500) };
+function reveal(id){ const e=$(id)?.parentElement, box=e?.closest('.scroll'); if (e && box?.clientWidth) box.scrollLeft = e.offsetLeft-(box.clientWidth-e.offsetWidth)/2 }
+const tabs = ['layout','colour','time','albums'];
+function tab(name, focus){ tabs.forEach(t=>{ const on=t===name; $('p-'+t).hidden=!on; $('t-'+t).setAttribute('aria-selected',on); $('t-'+t).tabIndex=on?0:-1; if (on&&focus) $('t-'+t).focus() });
+  store.set('tab',name);
+  if (name==='albums' && source.length) { settle($('list')); drawList(new Set(shown.use.map(a=>a.id))) } if (name==='layout') drawThumbs() }
+tabs.forEach((t,i)=>{ $('t-'+t).onclick=()=>tab(t); $('t-'+t).onkeydown=e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if (d) tab(tabs[(i+d+4)%4],true) } });
+
+/* Undo, one step at a time */
+$('undo').onclick = () => { const was = past.pop(); if (!was) return; const range = S.range; Object.assign(S, JSON.parse(was)); last = was; store.set('settings',S); sel = null; sync(); reveal('layout-'+S.layout);
+  S.range!==range && store.get('token') ? load() : draw(true); tell('Undone'); if ($('undo').disabled) toTab() };
+
+/* Surprise me: pairs of layout and background that are known to work, never the look you have now */
+$('shuffle').onclick = () => {
+  const n = usable().length, any = a => a[Math.random()*a.length|0], picks = accents(usable()).map(p=>toHex(p.lab));
+  const full = ['wall','steps'], layout = any(LAYOUTS.map(l=>l[0]).filter(l=>l!==S.layout && (n>=8 || !full.includes(l))));
+  const bg = any(full.includes(layout)||layout==='ranked' ? ['deep','rich','black',...picks.slice(0,3)] : ['deep','rich','light','paper','black',...picks]);
+  Object.assign(S,{layout, size:any([...(SIZES[layout]||'m')]), fade:bg!=='black' && Math.random()<.8, arrange:['wall','grid','scatter'].includes(layout) && Math.random()<.5 ? 'colour' : 'played'}, isHex(bg) ? {bg:'own',tint:bg} : {bg});
+  sel = null; sync(); change(); reveal('layout-'+layout); tell(LAYOUTS.find(l=>l[0]===layout)[1]+' layout');
+};
+
+/* Full screen: the phone itself moves into a dialog and back, so it is always the same picture */
+$('expand').onclick = () => { choose(); $('full').prepend($('phone')); $('full').showModal(); settle($('full')) };
+$('full').onclose = () => $('phonebox').append($('phone'));
+$('unfull').onclick = () => $('full').close();
+/* Swipe the phone to go between the lock screen and the home screen */
+for (const el of [$('phonebox'),$('full')]) { let x0, y0;
+  el.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; y0=e.touches[0].clientY; coverAt.swiped=false },{passive:true});
+  el.addEventListener('touchend',e=>{ const t=e.changedTouches[0], dx=t.clientX-x0; if (Math.abs(dx)>45 && Math.abs(dx)>2*Math.abs(t.clientY-y0)) { coverAt.swiped=true; e.preventDefault(); screenFor(!S.clock) } }) }
+/* Press and hold: the clock and icons step aside until you let go */
+for (const el of [$('phonebox'),$('full')]) { let wait, x0, y0; const phone = $('phone');
+  const end = () => { clearTimeout(wait); if (!phone.classList.contains('peek')) return; phone.classList.remove('peek'); peeked = Date.now() };
+  el.addEventListener('pointerdown',e=>{ if (!phone.contains(e.target) && e.target.id!=='unfull') return; end(); peeked = 0; x0=e.clientX; y0=e.clientY; wait = setTimeout(()=>{ phone.classList.add('peek'); store.set('peeked',1) },300) });
+  el.addEventListener('pointermove',e=>{ if (Math.hypot(e.clientX-x0,e.clientY-y0)>12) end() });
+  for (const t of ['pointerup','pointercancel','pointerleave']) el.addEventListener(t,end);
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('click',e=>{ if (Date.now()-peeked<400) { e.preventDefault(); e.stopPropagation() } },true) }      // letting go is not a tap
+/* A page of made-up app icons for the home screen view. Sizes are in points on a phone 393 wide. */
+function homePage(){
+  const P = 393*H/W, tall = H/W>=2, pad = H/W<1.6, icon = pad ? 42 : 62, rows = tall ? 6 : pad ? 4 : 5, edge = tall ? 12 : 0, dock = tall ? 94 : pad ? 66 : 90, first = tall ? 76 : 32;
+  const step = (P-edge-dock-(tall ? 42 : 26)-first)/rows, y = v => (v/P*100).toFixed(2)+'%', x = i => 14.5+i*23.67;
+  const sun = '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2"/>', dot = (x,y,r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
+  const apps = [      // background, glyph color, glyph
+    ['#f7f6f2','#c4573a','<path d="M4 9h16M8 4v3M16 4v3"/><rect x="4" y="5.500" width="16" height="15" rx="3"/>'], ['#33566f','#f3e9d4','<path d="M3 17c3-6 5-6 7-3s4 3 5-1 3-5 6-6"/>'], ['#e3b04b','#4a3312',sun], ['#20242b','#e8eaee','<path d="M5 6h14M5 12h9M5 18h12"/>'],
+    ['#6f8f72','#f6f7ee','<path d="M5 19C5 9 11 5 20 4c0 9-4 15-13 15M5 21c1-5 4-8 8-10"/>'], ['#f4f5f7','#33566f','<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>'], ['#a9483c','#fbeee6','<path d="M12 4v16M6 8v8M18 8v8"/>'], ['#c9d6dd','#25404f','<path d="m3 18 6-9 4 5 3-4 5 8z"/>'],
+    ['#28493f','#d9e8c8','<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>'], ['#efe3cf','#6b4a2f','<path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11h2a2.500 2.500 0 0 1 0 5h-2M9 3v3M13 3v3"/>'], ['#5b5f8d','#f0effa','<path d="M19 14.500A8 8 0 1 1 10 5a6.500 6.500 0 0 0 9 9.500z"/>'], ['#f6f6f6','#222',dot(7,7,2.6)+dot(17,7,2.6)+dot(7,17,2.6)+'<circle cx="17" cy="17" r="2.300"/>'],
+    ['#17181c','#e3b04b','<path d="M12 3 21 12 12 21 3 12z"/>'], ['#d98a6a','#3d1d12','<path d="M4 12a8 8 0 0 1 16 0M4 12h16M12 12v6a2.500 2.500 0 0 1-5 0"/>'], ['#f3f1ea','#28493f','<path d="M4 7l8-3 8 3v11l-8 3-8-3zM4 7l8 3 8-3M12 10v11"/>'], ['#3f6fa3','#eef4fa','<path d="M4 8c3-3 5 3 8 0s5 3 8 0M4 14c3-3 5 3 8 0s5 3 8 0"/>'],
+    ['#8d8f96','#fff','<circle cx="12" cy="12" r="3.500"/><circle cx="12" cy="12" r="8.500"/>'], ['#f8f3ec','#a9483c','<path d="M6 4h12v16l-6-4-6 4z"/>'], ['#4d3b52','#f1d9e4','<path d="M5 5h6v6H5zM13 13h6v6h-6zM13 5h6M5 19h6"/>'], ['#b9c4a3','#2d3a24','<path d="M12 21V9M12 13c-5 0-7-3-7-7 5 0 7 3 7 7zM12 11c0-4 2-6 7-6 0 4-2 6-7 6z"/>'],
+    ['#eceef2','#5b5f8d','<path d="M4 18 18 4l2 2L6 20H4z"/>'], ['#1f3a4d','#8fc4cf','<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>'], ['#cf9f3f','#fffaf0','<path d="M5 19 19 5M8 5h11v11"/>'], ['#2a2a2e','#f2f2f4','<path d="M4 12h3l2-6 4 12 3-8 1 2h3"/>'],
+    ['#f5f5f3','#3f6fa3','<path d="M4 6h16v10H11l-4 4v-4H4z"/>'], ['#5f8a6b','#fff','<path d="M7 5v14M12 8v8M17 5v14"/>'], ['#26282e','#e9e4da','<path d="m12 4 2.300 5.500L20 12l-5.700 2.500L12 20l-2.300-5.500L4 12l5.700-2.500z"/>'], ['#d8674a','#fff6ee','<path d="M4 12 12 5l8 7M7 11v8h10v-8"/>']];
+  const app = ([back,ink,glyph],col,top,label) => `<i style="left:${x(col)}%;top:${y(top)};width:${(icon/3.93).toFixed(2)}%;background:${back};color:${ink}${label ? `;--l:${label}cqw` : ''}"><svg viewBox="0 0 24 24">${glyph}</svg></i>`;
+  const names = [9,11,7,10,8,12,9,7,11,8,10,9], docked = P-edge-dock;
+  return `<div class="top"><span id="htime"></span><svg viewBox="0 0 75 15"><rect y="9" width="3.500" height="5" rx="1"/><rect x="5" y="6.500" width="3.500" height="7.500" rx="1"/><rect x="10" y="4" width="3.500" height="10" rx="1"/><rect x="15" y="1" width="3.500" height="13" rx="1"/><path d="M34 14l-3-3.500a4.500 4.500 0 0 1 6 0zM29 8.500a7.500 7.500 0 0 1 10 0l1.500-1.700a9.800 9.800 0 0 0-13 0zM25.500 5a12.500 12.500 0 0 1 17 0L44 3.200a15 15 0 0 0-20 0z"/><rect x="48" y="1.500" width="23" height="12" rx="3.800"/><rect x="72.200" y="5.500" width="1.800" height="4" rx=".9"/></svg></div>`
+    + [...Array(rows*4)].map((_,i)=>app(apps[i],i%4,first+(i/4|0)*step,names[(i*5+(i/4|0))%12])).join('')
+    + `<div class="find" style="top:${y(docked-(tall ? 37 : 23))};height:${y(tall ? 28 : 18)}"></div><div class="tray" style="top:${y(docked)};height:${y(dock)};left:${edge/3.93}%;right:${edge/3.93}%;border-radius:${edge ? 9.2 : 0}cqw"></div>`
+    + apps.slice(24).map((a,i)=>app(a,i,docked+(dock-icon)/2)).join('');
+}
+$('home').innerHTML = homePage();
+
+const header = () => { const on=!!store.get('token'); $('connect').textContent = on?'Spotify settings':inClaude?'Connect Spotify':isOwn?'Save':'Save sample'; $('save').textContent = on||inClaude?'Save wallpaper':'Connect Spotify' };
+function openSetup(){ $('ruri').replaceChildren(...REDIRECT.match(/[^/]*\/+|[^/]+$/g).flatMap(part=>[part,make('wbr')])); $('cid').value=draft||store.get('client')||''; $('ciderr').textContent=''; $('copymsg').textContent='';
+  sheet('setup'); setupStep(store.get('client') || draft ? 3 : store.get('step') || 1) }
+let draft = '';       // what was typed, kept if the sheet is closed
+function setupStep(n){
+  for (const i of [1,2,3]) $('st'+i).hidden = i!==n;
+  $('setuph').textContent = ['','Connect your Spotify','Step 1 of 2: tell Spotify about Setlist','Step 2 of 2: paste your Client ID'][n];
+  store.set('step',n); $('setup').scrollTop = 0; $('setuph').focus();
+}
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>settle(document.querySelector('.app'))));
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{ if (Date.now()-opened > 500) { opened = Date.now()-250; setupStep(+b.dataset.step) } });
+function connect(){
+  if (inClaude) return sheet('preview');
+  if (!window.isSecureContext || !crypto.subtle) return say('Spotify only connects to a secure web address, one that starts with https.','OK',()=>{});
+  // An unfinished earlier try usually means a wrong ID or Redirect URI, so show the setup again.
+  CLIENT_ID || (store.get('client') && !store.get('pkce')) ? signIn() : openSetup();
+}
+$('connect').onclick = () => store.get('token') ? sheet('account') : inClaude ? connect() : saveImage();
+const badId = (raw,id) => !id ? 'Paste your Client ID here first.'
+  : raw.includes('@') ? "That's an email address. Look for the code called Client ID on your Spotify app's page."
+  : /^https?:|\.com|\//i.test(id) ? "That's a web address. Look for the code called Client ID on your Spotify app's page."
+  : `A Client ID has 32 letters and numbers. This has ${id.length}, so copy it again.`;
+$('go').onclick = () => { const raw=$('cid').value, id=raw.replace(/[\s\u200b-\u200d\ufeff]/g,'');
+  if (!validId(id)) { $('ciderr').textContent = id.length===32 ? 'That code has characters a Client ID never has. Copy it again.' : badId(raw,id); $('cid').setAttribute('aria-invalid','true'); return $('cid').focus() }
+  draft=''; store.set('client',id); cleanUrl(); signIn() };
+$('cid').oninput = () => { draft=$('cid').value; $('ciderr').textContent=''; $('cid').removeAttribute('aria-invalid') };
+$('cid').onkeydown = e => { if (e.key==='Enter') $('go').click() };
+$('copyr').onclick = async () => {
+  let ok = true;
+  try { await navigator.clipboard.writeText(REDIRECT) } catch { getSelection().selectAllChildren($('ruri')); try { ok = document.execCommand('copy') } catch { ok = false } }
+  $('copyr').textContent = ok ? 'Copied' : 'Copy'; $('copymsg').textContent = ok ? '' : 'Touch and hold the address, then tap Copy.';
+  setTimeout(()=>$('copyr').textContent='Copy',2500);
+};
+$('pickb').onclick = () => { $('preview').close(); $('pick').click() };
+$('pick').onchange = e => { const f=[...e.target.files]; e.target.value=''; if (f.length) addOwn(f) };
+$('refresh').onclick = () => { for (const k in cache) delete cache[k]; $('account').close(); load().then(()=>{ if ($('msg').hidden && store.get('token')) { const c=$('cap').textContent; $('cap').textContent='Albums updated'; setTimeout(()=>{ if ($('cap').textContent==='Albums updated') $('cap').textContent=c },2500) } }) };
+$('logout').onclick = () => { store.del('token'); for (const k in cache) delete cache[k]; S.order={}; S.pins=[]; S.hidden=[]; keep(); forget(); $('account').close(); header(); load() };
+document.querySelectorAll('dialog:not(#full,#rec)').forEach(d=>{       // grabber, drag to close, and a close button that stays in view
+  const g = make('div',null,{className:'grab',innerHTML:`<button class="round" data-close aria-label="Close">${svg('close')}</button>`}); let y0; d.prepend(g);
+  const top = d.querySelector('h2'); top.tabIndex = -1; top.autofocus = true;       // a sheet opens on its heading
+  g.addEventListener('touchstart',e=>{ y0 = e.touches[0].clientY },{passive:true});
+  g.addEventListener('touchmove',e=>{ e.preventDefault(); d.style.transform = `translateY(${Math.max(0,e.touches[0].clientY-y0)}px)` },{passive:false});
+  g.addEventListener('touchend',e=>{ const far = e.changedTouches[0].clientY-y0 > 90; d.style.transform=''; if (far) d.close() });
+});
+document.querySelectorAll('dialog:not(#full,#rec)').forEach(d=>d.addEventListener('click',e=>{ if (Date.now()-opened-(performance.now()-e.timeStamp) < 500) return e.preventDefault(); if (e.target===d || e.target.closest('[data-close]')) d.close() }));
+
+/* ---------- Record view: a desk display. It turns a picture of a record; it does not play music. ---------- */
+{
+  const TURN = 60000/(100/3), SIDE = 22*60000;       // one turn at 33 1/3 rpm; the arm crosses a side in 22 minutes
+  const view = $('rec'), deck = $('deck'), LABEL = .33;
+  let list = [], at = 0, id, on = true, spin, drift, lamp, swapping, timer, idle, frame;
+
+  // The pressing is drawn once per size: fine grooves, darker gaps between tracks, a smooth run-out by the label.
+  function pressing(px){
+    if (pressing.c?.width === px) return pressing.c;
+    const c = pressing.c = make('canvas'), x = c.getContext('2d'), R = px/2; c.width = c.height = px; x.translate(R,R);
+    x.fillStyle = '#121213'; x.beginPath(); x.arc(0,0,R,0,7); x.fill();
+    const gaps = [.43,.54,.63,.75,.86], step = Math.max(1.5, px/420); x.lineWidth = step*.6;
+    for (let r = R*.385; r < R*.965; r += step) {
+      const gap = gaps.some(g=>Math.abs(r/R-g) < .005), loud = .5+.5*Math.sin(r/R*41)*Math.sin(r/R*97), from = Math.random()*7;
+      x.strokeStyle = gap ? 'rgb(0 0 0/.9)' : `rgb(255 255 255/${.03+.045*loud+Math.random()*.03})`; x.beginPath(); x.arc(0,0,r,0,7); x.stroke();
+      x.strokeStyle = 'rgb(255 255 255/.03)'; x.beginPath(); x.arc(0,0,r,from,from+1.5); x.stroke();       // uneven, so the turning can be seen
+    }
+    x.lineWidth = px/300; x.strokeStyle = 'rgb(255 255 255/.16)'; x.beginPath(); x.arc(0,0,R-px/500,0,7); x.stroke();
+    return c;
+  }
+  // The label is plain paper in a color from the cover, with the name printed on it. No album art.
+  function press(a, px){
+    const c = $('vinyl'), x = c.getContext('2d'), R = px/2, r = R*LABEL; c.width = c.height = px;
+    x.drawImage(pressing(px),0,0); x.translate(R,R);
+    const [L,C,h] = art.get(a.id).accent, l = L>.6 ? Math.min(.86,Math.max(.72,L)) : Math.max(.36,Math.min(.46,L)), ink = l>.6 ? css([.18,Math.min(C,.04),h]) : css([.97,Math.min(C,.02),h]);
+    x.fillStyle = css([l,C,h]); x.beginPath(); x.arc(0,0,r,0,7); x.fill();
+    x.strokeStyle = ink; x.globalAlpha = .35; x.lineWidth = Math.max(1,r*.012); x.beginPath(); x.arc(0,0,r*.93,0,7); x.stroke(); x.globalAlpha = 1;
+    x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle';
+    let f = r*.25, name; for (;; f *= .93) { x.font = `400 ${f}px ${FACE}`; name = lines(x,a.name,r*1.36,2); if (f < r*.13 || !name.some(l=>l.endsWith('…'))) break }
+    name.forEach((t,i)=>x.fillText(t,0,-r*.45+(i-(name.length-1)/2)*f*1.12));
+    x.font = `600 ${r*.135}px ${BODY}`; x.fillText(lines(x,a.artist||'',r*1.4,1)[0],0,r*.36); x.font = `500 ${r*.105}px ${BODY}`; x.fillText('33⅓ rpm',0,r*.62);
+    x.fillStyle = '#0c0c0d'; x.beginPath(); x.arc(0,0,r*.065,0,7); x.fill();
+  }
+  // Light on the vinyl. It lies over the disc and never turns.
+  function shine(px){
+    const c = $('shine'), x = c.getContext('2d'), R = px/2; if (c.width === px) return; c.width = c.height = px;
+    const g = x.createConicGradient(-Math.PI*.95,R,R);
+    for (const [p,v] of [[0,0],[.05,.03],[.1,.26],[.125,.34],[.15,.22],[.2,.03],[.27,0],[.5,0],[.56,.02],[.61,.13],[.635,.17],[.66,.11],[.72,.01],[.78,0],[1,0]]) g.addColorStop(p,`rgb(255 255 255/${v})`);
+    x.fillStyle = g; x.beginPath(); x.arc(R,R,R*.985,0,7); x.fill();
+    x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(R,R,R*LABEL,0,7); x.fill(); x.globalCompositeOperation = 'source-over';
+    const s = x.createLinearGradient(R*.7,R*.7,R*1.3,R*1.3); s.addColorStop(0,'rgb(255 255 255/.14)'); s.addColorStop(1,'rgb(0 0 0/.14)'); x.fillStyle = s; x.beginPath(); x.arc(R,R,R*LABEL,0,7); x.fill();
+  }
+  function show(){
+    const a = list[at], tone = toneOf(a), px = e => Math.round(e.offsetWidth*dpr), c = $('sleeve'), link = /^https:\/\/open\.spotify\.com\//.test(a.url||''); id = a.id;
+    view.style.setProperty('--a',tone.hue.toFixed(1)); view.style.setProperty('--k',tone.k.toFixed(2));
+    c.width = c.height = px(c); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(art.get(a.id).im,0,0,c.width,c.height); c.setAttribute('aria-label',`Cover of ${a.name}`);
+    press(a,px($('disc'))); shine(px($('disc')));
+    $('rname').textContent = a.name; $('rby').textContent = a.artist;
+    $('ropen').hidden = !link; if (link) $('ropen').href = a.url; $('rcount').hidden = link; $('rcount').textContent = `${at+1} of ${list.length}`;
+    $('rlive').textContent = `${a.name}, ${at+1} of ${list.length}`;
+  }
+  // Speeds up and slows down like a real platter, then leaves the turning to the compositor
+  function motor(){
+    cancelAnimationFrame(frame); if (!spin) return;
+    const want = on && !swapping ? 1 : 0; if (document.hidden) { spin.pause(); drift.pause(); return }
+    want ? drift.play() : drift.pause(); if (want) spin.play();
+    let was = performance.now(), v = spin.playbackRate;
+    (function ease(now){ const d = Math.max(0,now-was)/650; was = now; v = want ? Math.min(1,v+d) : Math.max(0,v-d); spin.playbackRate = Math.max(.001,v); if (v !== want) frame = requestAnimationFrame(ease); else if (!want) spin.pause() })(was);
+  }
+  function step(d){
+    if (list.length < 2) return; at = (at+d+list.length)%list.length; wake();
+    if (still.matches) return show();
+    if (swapping) return;                            // already on its way in: it comes out as the newest choice
+    swapping = true; deck.classList.add('in'); motor();
+    timer = setTimeout(()=>{ show(); swapping = false; deck.classList.remove('in'); drift.currentTime = 0; motor() },560);
+  }
+  function wake(){ view.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(()=>view.classList.add('idle'),6000) }
+  const clock = () => $('rtime').textContent = new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+  async function stayAwake(){ try { const l = await navigator.wakeLock?.request('screen'); if (view.open && (!lamp || lamp.released)) lamp = l; else l?.release() } catch {} }       // not every phone allows it
+  const label = () => { $('disc').setAttribute('aria-label',still.matches ? 'The record stays still because Reduce Motion is on' : on ? 'Stop the record turning' : 'Turn the record'); $('disc').disabled = still.matches; $('rtip').hidden = still.matches || !!store.get('stopped') };
+
+  $('record').onclick = () => {
+    list = usable(); if (!list.length) return; choose();
+    at = Math.max(0,list.findIndex(a=>a.id===id)); on = true; swapping = false; deck.classList.remove('in'); view.showModal(); show(); label(); clock(); wake(); stayAwake();
+    clock.t = setInterval(clock,5000);
+    if (still.matches) return;
+    spin = $('vinyl').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:TURN,iterations:Infinity}); spin.playbackRate = .001;
+    drift = $('arm').firstElementChild.animate([{transform:'rotate(0)'},{transform:'rotate(22deg)'}],{duration:SIDE,fill:'forwards'}); motor();
+  };
+  view.onclose = () => { cancelAnimationFrame(frame); clearTimeout(timer); clearTimeout(idle); clearInterval(clock.t); spin?.cancel(); drift?.cancel(); spin = drift = null; lamp?.release().catch(()=>{}); lamp = null };
+  $('rclose').onclick = () => view.close();
+  $('rprev').onclick = () => step(-1); $('rnext').onclick = () => step(1);
+  $('disc').onclick = () => { if (view.swiped) return; store.set('stopped',1); on = !on; motor(); label() };
+  view.onkeydown = e => { const d = {ArrowRight:1,ArrowLeft:-1}[e.key]; if (d) step(d); wake() };
+  view.onpointerdown = e => { view.from = [e.clientX,e.clientY]; view.swiped = false; wake() };
+  view.onpointerup = e => { if (!view.from) return; const dx = e.clientX-view.from[0], dy = e.clientY-view.from[1]; view.from = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5*Math.abs(dy)) { view.swiped = true; step(dx<0 ? 1 : -1) } else if (dy > 90) { view.swiped = true; view.close() } };
+  document.addEventListener('visibilitychange',()=>{ if (!view.open) return; motor(); if (!document.hidden) { clock(); stayAwake() } });
+  addEventListener('resize',()=>{ clearTimeout(show.t); show.t = setTimeout(()=>view.open && show(),150) });
+}
+
+/* ---------- Saving ---------- */
+let downloads = null;
+if (inClaude) window.claude.use('downloads').then(d=>downloads=d).catch(()=>{});
+let savedUrl, opened = 0;
+const sheet = id => { document.querySelectorAll('dialog[open]').forEach(d=>d.close()); opened = Date.now(); $(id).showModal() };     // one sheet at a time
+function showSaved(hint){ URL.revokeObjectURL(savedUrl); savedUrl = URL.createObjectURL(showSaved.pic); $('savimg').src=savedUrl; $('savhint').textContent=hint; sheet('saved') }
+$('save').onclick = () => store.get('token') || inClaude ? saveImage() : connect();
+let saving = false;
+async function saveImage(){
+  if (saving) return; saving = true;
+  if (!blob) $(store.get('token') || inClaude ? 'save' : 'connect').textContent = 'Saving…';
+  try { await saveNow() } finally { saving = false; header() }
+}
+async function saveNow(){
+  const pic = showSaved.pic = blob ?? await new Promise(r=>cv.toBlob(r,'image/png'));
+  if (!pic) return say('The picture could not be made. Try again.','Try again',draw);
+  const file = new File([pic],'setlist-wallpaper.png',{type:'image/png'});
+  const hold = 'If it is not in Photos yet, touch and hold the picture above and choose Save to Photos.';
+  if (inClaude) {
+    if (!downloads) return showSaved('Touch and hold the picture above to save it.');
+    try { await downloads.save({filename:file.name, data:pic}); showSaved(hold) } catch { showSaved('It was not saved. You can touch and hold the picture above instead.') }
+    return;
+  }
+  if (navigator.canShare?.({files:[file]}) && matchMedia('(pointer:coarse)').matches) {
+    try { await navigator.share({files:[file]}); showSaved(hold) } catch (e) { if (e.name!=='AbortError') showSaved('Touch and hold the picture above and choose Save to Photos.') }
+    return;
+  }
+  const a = document.createElement('a'); a.href=URL.createObjectURL(pic); a.download=file.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  showSaved('The picture is in your downloads. If you are on a computer, send it to your iPhone first.');
+}
+
+/* ---------- Start ---------- */
+function tick(){ const d=new Date(); $('cdate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}); $('ctime').textContent=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]\.?M\.?/i,''); $('htime').textContent=$('ctime').textContent }
+tick(); setInterval(tick,10000);
+addEventListener('pageshow',e=>{ const p=store.get('pkce'); if (e.persisted && p && !store.get('token')) { store.set('pkce',{...p,told:true}); say("Spotify isn't connected yet. If its page showed an error, check the setup steps.",'Connect again',connect) } });
+addEventListener('online',()=>{ if (!$('msg').hidden && $('msgb').textContent === 'Try again') $('msgb').click() });
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden && source.length) { tick(); draw() } });
+sync(); tab(tabs.includes(store.get('tab')) ? store.get('tab') : 'layout'); header(); reveal('layout-'+S.layout);
+new Promise(ok=>{ const l = $('fonts'); if (l.media==='all') ok(); else l.addEventListener('load',()=>setTimeout(ok,50)) }).then(()=>Promise.all([`400 20px ${FACE}`,`500 20px ${BODY}`,`600 20px ${BODY}`,`700 20px ${BODY}`].map(f=>document.fonts.load(f)))).then(()=>{ if (source.length) draw() }).catch(()=>{});
+loadOwn().then(finishSignIn).then(load, async e=>{ header(); await load(); fail(e) });
+}
+</script>
+</body>
+</html>
