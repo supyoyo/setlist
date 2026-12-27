@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Setlist</title>
-<meta name="claude:search" content="Setlist is a phone app that turns a person's most played albums into a lock screen wallpaper. They connect a music account, pick one of eleven layouts, a time range and a background, reorder or hide albums, preview lock and home screens, save the image, or show albums on a spinning record player. An editor-style screen with a phone preview, colored by the top album cover. Also known as an album cover wallpaper maker or album collage generator.">
+<meta name="claude:search" content="Setlist is a phone app that turns a person's most played albums into a lock screen wallpaper. They connect a music account, pick one of twelve layouts, a time range and a background, reorder or hide albums, preview lock and home screens, save the image, or show albums on a spinning record player. An editor-style screen with a phone preview, colored by the top album cover. Also known as an album cover wallpaper maker or album collage generator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -210,6 +210,8 @@ label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .spare button{flex:none;border-radius:4px}.spare canvas{width:78px;height:78px;border-radius:4px;display:block}
 .save{width:100%;min-height:52px;border-radius:26px;background:var(--ink);color:var(--panel);font-weight:700;font-size:17px;margin-top:4px}
 .save:disabled{opacity:.5}
+.saverow{display:flex;flex-wrap:wrap;gap:8px}.saverow .save{width:auto;flex:1 0 auto;padding:0 16px}.saverow .second{flex:0 1 auto;background:var(--well);color:var(--ink)}
+.pics{display:flex;justify-content:center;gap:16px;text-align:center;font-size:14px;font-weight:600}.pics figure{margin:0;display:grid;gap:6px;justify-items:center}
 @media(max-height:700px){.dock{--ph:172px;--th:70px}.pane{padding:6px 0 4px;gap:6px}.acts button{min-height:66px}.edit{gap:10px}}
 @media(max-width:340px){header{flex-wrap:wrap}.side.l{left:4px}.side.r{right:4px}.side{bottom:64px}.app:has(#p-albums:not([hidden])) #shuffle{display:none}.list li{row-gap:0}.list li{grid-template-columns:48px 1fr 44px}.list li>div{grid-column:2/-1}.list [data-k^=f]{grid-column:2;justify-self:end}}
 @media(max-height:520px) and (max-width:899px){body{overflow:auto}.app{height:auto;grid-template-rows:auto 280px auto}}
@@ -250,7 +252,10 @@ label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
     <ul class="list" id="list"></ul>
   </div>
   <div class="edit" id="edit" role="group" aria-label="Change this cover" hidden></div>
-  <button class="save" id="save">Save wallpaper</button>
+  <div class="saverow">
+    <button class="save" id="save">Save wallpaper</button>
+    <button class="save second" id="saveboth" aria-label="Save both, one picture for the lock screen and one for the home screen" hidden>Save both</button>
+  </div>
 </section>
 </div>
 
@@ -279,6 +284,7 @@ dialog a{font-weight:600;text-underline-offset:3px}
 .text{min-height:44px;font-weight:600;justify-self:center;padding:0 16px}
 dialog .save+.text{margin-top:-8px}dialog .text+.text{margin-top:-14px}
 dialog img{width:auto;height:min(34dvh,300px);border-radius:18px;box-shadow:0 0 0 1px var(--rim),0 14px 30px -14px rgb(0 0 0/.5);justify-self:center;display:block;-webkit-touch-callout:default}
+.pics:has(figure+figure:not([hidden])) img{height:min(25dvh,240px)}
 @media(min-width:900px){dialog{margin:auto;border-radius:28px}}
 </style>
 <dialog id="setup" aria-labelledby="setuph"><div>
@@ -405,13 +411,22 @@ dialog img{width:auto;height:min(34dvh,300px);border-radius:18px;box-shadow:0 0 
 
 <dialog id="saved" aria-labelledby="savh"><div>
   <h2 id="savh" tabindex="-1" autofocus>Set it as your wallpaper</h2>
-  <img id="savimg" alt="Your finished wallpaper">
+  <div class="pics">
+    <figure><img id="savimg" alt="Your finished wallpaper"><figcaption id="savcap" hidden>Lock</figcaption></figure>
+    <figure id="savfig" hidden><img id="savimg2" alt="The matching home screen wallpaper"><figcaption>Home</figcaption></figure>
+  </div>
   <p id="savhint"></p>
-  <ol>
+  <ol id="onesteps">
     <li>Open the picture in Photos.</li>
     <li>Tap Share, then Use as Wallpaper.</li>
     <li>If the covers look cropped, pinch two fingers together. Tap Add.</li>
     <li>Choose Set as Wallpaper Pair for both screens, or Customize Home Screen to give that one its own picture.</li>
+  </ol>
+  <ol id="bothsteps" hidden>
+    <li>Open the Lock picture in Photos. Tap Share, then Use as Wallpaper.</li>
+    <li>If the covers look cropped, pinch two fingers together. Tap Add.</li>
+    <li>Tap Customize Home Screen, choose Photos and pick the Home picture.</li>
+    <li>If it looks blurry, turn Blur off. Tap Done.</li>
   </ol>
   <button class="save" data-close>Done</button>
 </div></dialog>
@@ -1557,6 +1572,12 @@ function lockTiles(W,H,n,o){
     return [square((W-s)/2,y,s,{r:1, disc:{x:W/2, y:y-out+r, r}})];
   }
 
+  if (layout === 'five') {            // one large cover, the next four beside it, and the first one's record coming out below
+    const all = n>4, big = all ? .7252 : .7634, disc = all ? .34 : .366, k = Math.min(W,safe/(big+disc)), s = big*k, g = .0204*k, small = (s-3*g)/4;
+    const x = (W-s-(all ? g+small : 0))/2, y = Math.max(top,Math.min(H*.2864,low-s-disc*k));
+    return [square(x,y,s,{r:1, disc:{x:x+s/2, y:y+s, r:disc*k}}), ...(all ? [0,1,2,3].map(i=>square(x+s+g,y+i*(small+g),small,{r:1})) : [])];
+  }
+
   if (layout === 'poster') {          // covers down the side, names beside them in large type
     const k = Math.min(n, pick(3,5,7)), g = (k<4 ? .05 : k<6 ? .032 : .026)*W, s = Math.min((safe-(k-1)*g)/k, W*.39), y = middle(k*(s+g)-g), tx = m+s+W*.045;
     return Array.from({length:k}, (_,i) => square(m, y+i*(s+g), s, {r:1, text:{x:tx, w:W-m-tx}}));
@@ -1748,6 +1769,11 @@ function homeTiles(W,H,n,o){
     return done([{x:(1-s)/2, y, s, r:1, disc:{x:W/2, y:(y-r*.26)*W, r:r*W}}]);
   }
 
+  if (o.layout === 'five') {          // the first cover edge to edge, the next four in a row under it, then the record
+    const all = n>4, high = all ? 1.25 : 1, k = Math.min(1,R/(high+.453)), x = (1-k)/2, y = (R-(high+.453)*k)/2, r = k<1 && {r:1};
+    return done([{x, y, s:k, ...r, disc:{x:W/2, y:(y+high*k)*W, r:.453*k*W}}, ...(all ? [0,1,2,3].map(i=>({x:x+i*k/4, y:y+k, s:k/4, ...r})) : [])]);
+  }
+
   if (o.layout === 'poster' && n===1) return done([{x:.1,y:(R-.8)/2,s:.8,r:1}]);
   if (o.layout === 'poster') {        // a full column of covers. Names run down the middle, in the gap between the app icons.
     const k = Math.ceil(R/.446), s = R/k, two = size!=='l' && n>=2*k, rows = Math.min(n,k), at = i => rows===1 ? (R-s)/2 : i*(R-s)/(rows-1), list = [];
@@ -1768,7 +1794,7 @@ function homeTiles(W,H,n,o){
   return done(list);
 }
 /* Sizes each layout offers, fewest covers first. Buttons are labelled with the number of covers that really show. */
-const SIZES = {ranked:'', wall:'lms', grid:'xlms', spotlight:'xlm', steps:'lms', spiral:'', scatter:'lms', poster:'lms', solo:'sml', shelf:'lms', record:''};
+const SIZES = {ranked:'', wall:'lms', grid:'xlms', spotlight:'xlm', steps:'lms', spiral:'', scatter:'lms', poster:'lms', solo:'sml', shelf:'lms', record:'', five:''};
 const sizeFor = (layout, size) => { const all = SIZES[layout] ?? 'xlms'; return all.includes(size) ? size : size==='x' ? all[0] : 'm' };
 
 /* ---------- Drawing ---------- */
@@ -1822,7 +1848,7 @@ function byColour(list, t, hero){
   if (saved.size>60) saved.clear(); saved.set(key,best.at);
   return best.at.map(i=>list[i]);
 }
-const HERO = ['ranked','spotlight','spiral','steps','solo','record'];     // the first cover keeps its place in these
+const HERO = ['ranked','spotlight','spiral','steps','solo','record','five'];     // the first cover keeps its place in these
 function compose(W, H, o){
   const list = usable(), t = tiles(W,H,list.length,o), use = list.slice(0,t.length);
   return {t, lead:use[0], use: o.arrange==='colour' && use.length>2 ? byColour(use,t,HERO.includes(o.layout)) : use};
@@ -2008,7 +2034,7 @@ function draw(fade){
   blob = null; const job = ++blobJob;
   clearTimeout(draw.t); draw.t = setTimeout(()=>cv.toBlob(b=>{ if (job===blobJob) blob=b }, 'image/png'), 250);
   const busy = $('phone').classList.contains('busy');
-  $('save').disabled = (busy || !use.length) && !!store.get('token');
+  $('save').disabled = (busy || !use.length) && !!store.get('token'); $('saveboth').disabled = busy || !use.length;
   const when = {short_term:'the last 4 weeks',medium_term:'the last 6 months',long_term:'the last year'}[got];
   if (!busy) $('cap').textContent = isSample ? 'Your top albums as a wallpaper. Samples shown.' : !use.length ? '' : isOwn ? use.length < usable().length ? `${use.length} of your ${usable().length} covers ${use.length===1?'fits':'fit'} this layout` : use.length===1 ? 'Your cover' : `Your ${use.length} covers` : !use.length ? '' : edited() ? `Your picks from ${when}` : `Your top ${use.length === 1 ? 'album' : use.length+(use.some(a=>a.type==='single') ? ' albums and singles' : ' albums')} from ${when}`;
   const about = `${LAYOUTS.find(l=>l[0]===S.layout)[1]} layout for the ${S.clock?'lock':'home'} screen, ${S.bg==='own'?'custom':S.bg} background, ${use.length} album${use.length===1?'':'s'}: ${use.slice(0,6).map(a=>a.name+' by '+a.artist).join(', ')}${use.length>6?` and ${use.length-6} more`:''}.`;
@@ -2042,7 +2068,7 @@ function drawSizes(){
   const count = v => tiles(W,H,n,{...S,size:v}).length, name = {s:'Small',m:'Medium',l:'Large'};
   const opts = solo ? all.map(v=>[v,name[v]]) : [...new Map(all.map(v=>[count(v),v]).concat(all.length?[[count(now),now]]:[]))].sort((a,b)=>a[0]-b[0]).map(([c,v])=>[v,c]);
   const show = opts.length>1 && n>0; $('sizerow').hidden = !show; $('hint').hidden = show; $('sizel').textContent = solo ? 'Size' : 'Covers';
-  $('hint').textContent = !n ? '' : S.layout==='ranked' ? (!isOwn && (S.arrange==='colour' || edited()) ? 'Your first album leads. The rest get smaller.' : isOwn ? 'Your first cover leads. The rest get smaller.' : 'The more you play it, the bigger it gets.') : S.layout==='record' ? `Your first ${isOwn ? 'cover' : 'album'}, with its record.` : S.layout==='spiral' ? 'Your first covers, from biggest to smallest.' : `With more ${isOwn ? 'covers' : 'albums'}, you can choose how many show.`;
+  $('hint').textContent = !n ? '' : S.layout==='ranked' ? (!isOwn && (S.arrange==='colour' || edited()) ? 'Your first album leads. The rest get smaller.' : isOwn ? 'Your first cover leads. The rest get smaller.' : 'The more you play it, the bigger it gets.') : S.layout==='record' ? `Your first ${isOwn ? 'cover' : 'album'}, with its record.` : S.layout==='five' ? (n>4 ? `Your first five ${isOwn ? 'covers' : 'albums'}, with the first one’s record.` : `Add ${isOwn ? 'covers' : 'albums'} until you have five to fill this one.`) : S.layout==='spiral' ? 'Your first covers, from biggest to smallest.' : `With more ${isOwn ? 'covers' : 'albums'}, you can choose how many show.`;
   const html = opts.map(([v,l])=>`<label>${l}<input type="radio" name="size" id="size-${v}" value="${v}" aria-label="${solo?l:l+' covers'}"></label>`).join('');
   if (drawSizes.was !== html) { $('size').innerHTML = html; drawSizes.was = html }
   const on = $('size-'+now); if (on) on.checked = true;
@@ -2134,7 +2160,7 @@ async function load(){
   const me = ++run, phone = $('phone'); $('msg').hidden = true; phone.classList.add('busy');
   try {
     const linked = !!store.get('token');
-    if (linked) { $('cap').textContent = 'Getting your albums from Spotify…'; $('save').disabled = true; if (!source.length) { skeleton(); phone.classList.add('wait') } }
+    if (linked) { $('cap').textContent = 'Getting your albums from Spotify…'; $('save').disabled = $('saveboth').disabled = true; if (!source.length) { skeleton(); phone.classList.add('wait') } }
     const albums = linked ? await topAlbums(S.range) : own.length ? own : window.SAMPLE_ALBUMS || [];
     const seen = [0,0], pool = albums.filter(a => ++seen[+(a.type==='single')] <= MAX);
     const queue = [...pool];           // eight at a time, best first; a line that stops after two misses is not waited on
@@ -2166,7 +2192,7 @@ function fail(e, want = S.range){
 }
 
 /* ---------- Controls ---------- */
-const LAYOUTS = [['ranked','Ranked'],['spotlight','Spotlight'],['grid','Grid'],['wall','Wall'],['steps','Steps'],['scatter','Scatter'],['poster','Poster'],['spiral','Spiral'],['shelf','Shelf'],['record','Record'],['solo','Solo']];
+const LAYOUTS = [['ranked','Ranked'],['spotlight','Spotlight'],['grid','Grid'],['wall','Wall'],['steps','Steps'],['scatter','Scatter'],['poster','Poster'],['spiral','Spiral'],['shelf','Shelf'],['record','Record'],['five','Top five'],['solo','Solo']];
 if (!LAYOUTS.some(l=>l[0]===S.layout)) S.layout = 'ranked';
 const radios = (box, name, opts, inner) => { $(box).innerHTML = opts.map(([v,l])=>`<label>${inner?inner(v):''}<input type="radio" name="${name}" id="${name}-${v}" value="${v}">${l}</label>`).join('');
   $(box).onchange = e => { S[name]=e.target.value; keep(); name==='range' && store.get('token') ? load() : change(); sync(); if (name==='range' && (isSample || isOwn)) $('cap').textContent = (isOwn ? 'These are your own covers.' : 'Samples shown.')+' Connect Spotify to use your own listening.' } };
@@ -2202,7 +2228,7 @@ $('undo').onclick = () => { const was = past.pop(); if (!was) return; const rang
 /* Surprise me: pairs of layout and background that are known to work, never the look you have now */
 $('shuffle').onclick = () => {
   const n = usable().length, any = a => a[Math.random()*a.length|0], picks = accents(usable()).map(p=>toHex(p.lab));
-  const full = ['wall','steps'], layout = any(LAYOUTS.map(l=>l[0]).filter(l=>l!==S.layout && (n>=8 || !full.includes(l))));
+  const full = ['wall','steps'], layout = any(LAYOUTS.map(l=>l[0]).filter(l=>l!==S.layout && (l!=='five' || n>4) && (n>=8 || !full.includes(l))));
   const bg = any(full.includes(layout)||layout==='ranked' ? ['deep','rich','black',...picks.slice(0,3)] : ['deep','rich','light','paper','black',...picks]);
   Object.assign(S,{layout, size:any([...(SIZES[layout]||'m')]), fade:bg!=='black' && Math.random()<.8, arrange:['wall','grid','scatter'].includes(layout) && Math.random()<.5 ? 'colour' : 'played'}, isHex(bg) ? {bg:'own',tint:bg} : {bg});
   sel = null; sync(); change(); reveal('layout-'+layout); tell(LAYOUTS.find(l=>l[0]===layout)[1]+' layout');
@@ -2246,7 +2272,7 @@ function homePage(){
 }
 $('home').innerHTML = homePage();
 
-const header = () => { const on=!!store.get('token'); $('connect').textContent = on?'Spotify settings':inClaude?'Connect Spotify':isOwn?'Save':'Save sample'; $('save').textContent = on||inClaude?'Save wallpaper':'Connect Spotify' };
+const header = () => { const on=!!store.get('token'); $('connect').textContent = on?'Spotify settings':inClaude?'Connect Spotify':isOwn?'Save':'Save sample'; $('save').textContent = on||inClaude?'Save wallpaper':'Connect Spotify'; $('saveboth').hidden = !(on||inClaude||isOwn); $('saveboth').textContent = 'Save both' };
 function openSetup(){ $('ruri').replaceChildren(...REDIRECT.match(/[^/]*\/+|[^/]+$/g).flatMap(part=>[part,make('wbr')])); $('cid').value=draft||store.get('client')||''; $('ciderr').textContent=''; $('copymsg').textContent='';
   sheet('setup'); setupStep(store.get('client') || draft ? 3 : store.get('step') === 2 ? 2 : store.get('step') === 3 ? 3 : 1) }
 let draft = '';       // what was typed, kept if the sheet is closed
@@ -2388,30 +2414,42 @@ let downloads = null;
 if (inClaude) window.claude.use('downloads').then(d=>downloads=d).catch(()=>{});
 let savedUrl, opened = 0;
 const sheet = id => { document.querySelectorAll('dialog[open]').forEach(d=>d.close()); opened = Date.now(); $(id).showModal() };     // one sheet at a time
-function showSaved(hint){ URL.revokeObjectURL(savedUrl); savedUrl = URL.createObjectURL(showSaved.pic); $('savimg').src=savedUrl; $('savhint').textContent=hint; sheet('saved') }
+function showSaved(hint){
+  const both = showSaved.pics.length>1; [savedUrl].flat().forEach(u=>u && URL.revokeObjectURL(u)); savedUrl = showSaved.pics.map(b=>URL.createObjectURL(b));
+  $('savimg').src = savedUrl[0]; $('savcap').hidden = $('savfig').hidden = $('bothsteps').hidden = !both; $('onesteps').hidden = both; if (both) $('savimg2').src = savedUrl[1]; else $('savimg2').removeAttribute('src');
+  $('savh').textContent = both ? 'Set them as your wallpapers' : 'Set it as your wallpaper'; $('savhint').textContent = hint; sheet('saved');
+}
 $('save').onclick = () => store.get('token') || inClaude ? saveImage() : connect();
 let saving = false;
-async function saveImage(){
-  if (saving) return; saving = true;
-  if (!blob) $(store.get('token') || inClaude ? 'save' : 'connect').textContent = 'Saving…';
-  try { await saveNow() } finally { saving = false; header() }
+// The same look, composed for the other screen
+async function otherScreen(){
+  const o = {...S,clock:!S.clock}, c = document.createElement('canvas'); c.width = W; c.height = H; paint(c.getContext('2d'),W,H,compose(W,H,o),o);
+  const b = await new Promise(r=>c.toBlob(r,'image/png')); c.width = c.height = 0; return b;
 }
-async function saveNow(){
-  const pic = showSaved.pic = blob ?? await new Promise(r=>cv.toBlob(r,'image/png'));
-  if (!pic) return say('The picture could not be made. Try again.','Try again',draw);
-  const file = new File([pic],'setlist-wallpaper.png',{type:'image/png'});
-  const hold = 'If it is not in Photos yet, touch and hold the picture above and choose Save to Photos.';
+$('saveboth').onclick = () => saveImage(true);
+async function saveImage(both){
+  if (saving) return; saving = true; const button = both===true ? 'saveboth' : store.get('token') || inClaude ? 'save' : 'connect';
+  if (!blob || both===true) $(button).textContent = 'Saving…';
+  try { await saveNow(both===true) } finally { saving = false; header() }
+}
+async function saveNow(both){
+  const lock = S.clock, mine = Promise.resolve(blob ?? new Promise(r=>cv.toBlob(r,'image/png'))), other = both ? otherScreen() : null;      // both start now, so a later change can't mix them
+  const pics = both ? await Promise.all(lock ? [mine,other] : [other,mine]) : [await mine];
+  if (pics.some(p=>!p)) return say('The picture could not be made. Try again.','Try again',draw);
+  showSaved.pics = pics;
+  const files = pics.map((p,i)=>new File([p],both ? `setlist-${i ? 'home' : 'lock'}.png` : 'setlist-wallpaper.png',{type:'image/png'}));
+  const it = both ? 'a picture' : 'the picture', hold = both ? 'If they are not in Photos yet, touch and hold each picture above and choose Save to Photos.' : 'If it is not in Photos yet, touch and hold the picture above and choose Save to Photos.';
   if (inClaude) {
-    if (!downloads) return showSaved('Touch and hold the picture above to save it.');
-    try { await downloads.save({filename:file.name, data:pic}); showSaved(hold) } catch { showSaved('It was not saved. You can touch and hold the picture above instead.') }
+    if (!downloads) return showSaved(`Touch and hold ${it} above to save it.`);
+    try { for (let i=0;i<files.length;i++) await downloads.save({filename:files[i].name, data:pics[i]}); showSaved(hold) } catch { showSaved(both ? 'Not everything was saved. You can touch and hold a picture above instead.' : 'It was not saved. You can touch and hold the picture above instead.') }
     return;
   }
-  if (navigator.canShare?.({files:[file]}) && matchMedia('(pointer:coarse)').matches) {
-    try { await navigator.share({files:[file]}); showSaved(hold) } catch (e) { if (e.name!=='AbortError') showSaved('Touch and hold the picture above and choose Save to Photos.') }
+  if (navigator.canShare?.({files}) && matchMedia('(pointer:coarse)').matches) {
+    try { await navigator.share({files}); showSaved(hold) } catch (e) { if (e.name!=='AbortError') showSaved(`Touch and hold ${it} above and choose Save to Photos.`) }
     return;
   }
-  const a = document.createElement('a'); a.href=URL.createObjectURL(pic); a.download=file.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  showSaved('The picture is in your downloads. If you are on a computer, send it to your iPhone first.');
+  for (const [i,p] of pics.entries()) { const a = document.createElement('a'); a.href=URL.createObjectURL(p); a.download=files[i].name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); if (both && !i) await new Promise(r=>setTimeout(r,300)) }
+  showSaved(both ? 'The pictures are in your downloads. If you are on a computer, send them to your iPhone first.' : 'The picture is in your downloads. If you are on a computer, send it to your iPhone first.');
 }
 
 /* ---------- Start ---------- */
