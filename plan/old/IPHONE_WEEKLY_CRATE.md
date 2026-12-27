@@ -1,4 +1,5 @@
 # The weekly crate (for the iPhone app)
+> Older note, kept for its details. Follow `IPHONE_PLAN.md`.
 Wanted by the owner on December 27, 2026: a fresh crate every week without tapping anything. Do this after the Home Screen widget works. It needs nothing from `IPHONE_CARD.md`, which is an older idea for the Lock Screen and now comes later, if at all.
 
 ## What already works without the app

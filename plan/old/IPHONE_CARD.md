@@ -1,4 +1,5 @@
 # The Lock Screen card (for the iPhone app)
+> Older note, kept for its details. Follow `IPHONE_PLAN.md`.
 Decided by the owner on December 27, 2026. The wallpaper is the Top five layout and is complete without the card. A Live Activity card on the Lock Screen flips through the same five albums. Do this after the Home Screen widget no longer crashes.
 
 ## The card
