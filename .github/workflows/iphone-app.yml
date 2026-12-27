@@ -96,6 +96,36 @@ jobs:
           xcodebuild build -project Setlist.xcodeproj -scheme Setlist -configuration Release \
             -destination "generic/platform=iOS" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|BUILD"
 
+  # Puts the test pictures on their own branch, iphone-app-pictures, so they can be looked at
+  # without downloading an artifact. Each run replaces the last. No app code or secrets here.
+  pictures:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with: { name: pictures, path: pictures }
+      - name: Shrink and publish
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 - <<'PY'
+          import glob, os
+          from PIL import Image
+          for f in glob.glob("pictures/turn-*.png"):
+              Image.open(f).convert("RGB").save(f[:-4] + ".jpg", quality=92, subsampling=0); os.remove(f)
+          PY
+          du -sh pictures; find pictures -size +60M -print -delete
+          cd pictures
+          git init -q -b iphone-app-pictures
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Test pictures from run $GITHUB_RUN_NUMBER"
+          git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" iphone-app-pictures
+
   # Sends a signed build to TestFlight. Runs only when the number in ios/RELEASE goes up.
   # See ios/TESTFLIGHT.md. This is a public repository, so nothing here prints Xcode's full
   # signing output, which would show the developer's name.
