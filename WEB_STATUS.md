@@ -38,7 +38,9 @@ To go back: commit b6124e1 on `main`.
 To go back: commit dbde580 on `main`.
 On by default. The crate becomes plain wood and stays exactly the same in every picture, so the flipping illusion holds. A switch under Color, Change with each album, turns it off and brings back the crate in the background's own color. Tests: `web/tests/crate.py` checks both. The rest as before.
 
-## Waiting for the owner's OK (branch `next`): more for Crate
+## Live since December 27, 2026: more for Crate
+To go back: commit 477ee7f on `main`.
+
 - Crate picker in place of the label by the sizes: Top albums, Dark covers, Warm covers, Cool covers, earlier months, friends' crates.
 - Send this crate to a friend: the link itself holds up to 24 albums (id, picture, name, artist) after the #, so nothing is uploaded and no account is needed. It never holds the Client ID. Everything read from a link is checked. Friends' links can also be pasted, because links do not open inside a Home Screen web app.
 - Earlier months: the app notes the top 12 of the last 4 weeks for each calendar month, on this iPhone only, whenever a Crate layout is opened. Spotify cannot show earlier months.
@@ -47,7 +49,9 @@ On by default. The crate becomes plain wood and stays exactly the same in every 
 - A Lock Screen button that picks a record: Copy album links, and steps for a shortcut.
 Tests: `web/tests/crates.py`. Not tested on a real iPhone: the record picker shortcut, opening Spotify from it, the speed of the animation, and sending a link.
 
-## Waiting for the owner's OK (branch `next`): Skip these steps next time
+## Live since December 27, 2026: Skip these steps next time
+To go back: commit 477ee7f on `main`.
+
 Under Save crate, folded steps for the Save to Setlist shortcut, which replaces the pictures in a Photos album. The owner tested the shortcut on a real iPhone. `IPHONE_WEEKLY_CRATE.md` is the plan to run it weekly from the iPhone app.
 
 ## Tried and dropped
