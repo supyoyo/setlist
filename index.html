@@ -164,6 +164,9 @@ h1{flex:none;font:400 24px/1 "Dela Gothic One","Instrument Sans",sans-serif}
 .seg input,.lay input,.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .seg label:has(:checked){background:var(--chip);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.16),inset 0 0 0 1.5px var(--ink)}
 label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.from{position:relative;display:flex;align-items:center;gap:7px;min-height:44px;max-width:150px;font-weight:600;cursor:pointer}.from span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.from svg{flex:none}.from select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.from:focus-within{outline:3px solid var(--ink);outline-offset:2px;border-radius:8px}.row:has(.from:not([hidden])) #sizel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#saveboth[data-new]::after{content:attr(data-new);position:absolute;top:-6px;right:-4px;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--ink);color:var(--panel);font-size:13px;line-height:24px;text-align:center}#saveboth{position:relative}
+#digs{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}#digs canvas{position:absolute;inset:0;width:100%;height:100%}#digs div{position:absolute;inset:0;overflow:hidden}
 .row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;font-size:15px;font-weight:600;flex:none}
 /* Rows that scroll sideways run to the edges of the panel */
 .scroll{display:flex;overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:0 12px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;flex:none}
@@ -236,7 +239,7 @@ label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
   </div>
   <div class="pane" id="p-layout" role="tabpanel" aria-labelledby="t-layout">
     <div class="lay scroll" id="lay" role="radiogroup" aria-label="Layout"></div>
-    <div class="row" id="sizerow" hidden><span id="sizel">Covers</span><div class="seg" id="size" role="radiogroup" aria-labelledby="sizel"></div></div>
+    <div class="row" id="sizerow" hidden><span id="sizel">Covers</span><label class="from" id="fromrow" hidden><span id="fromname"></span><svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><select id="from" aria-label="Which crate"></select></label><div class="seg" id="size" role="radiogroup" aria-labelledby="sizel"></div></div>
     <p class="hint" id="hint"></p>
   </div>
   <div class="pane" id="p-colour" role="tabpanel" aria-labelledby="t-colour" hidden>
@@ -274,6 +277,7 @@ dialog::backdrop{background:rgb(0 0 0/.5);animation:fade .25s}
 dialog>.grab+div{padding:28px 20px calc(16px + env(safe-area-inset-bottom));display:grid;gap:16px}
 dialog h2:focus{outline:0}dialog h2{font:400 22px/1.2 "Dela Gothic One","Instrument Sans",sans-serif;text-wrap:balance;padding-right:50px}
 dialog ol{padding-left:1.4em;display:grid;gap:18px}dialog li::marker{font-weight:700}
+dialog details.more{border-top:1px solid var(--rim);padding-top:4px}dialog details.more+details.more{margin-top:-14px}details.more .text{background:var(--well);border-radius:22px;margin:4px 0 0}details.more summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;cursor:pointer;list-style:none}details.more summary::-webkit-details-marker{display:none}details.more summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;translate:-4px -3px;transition:rotate .2s}details.more[open] summary::after{rotate:225deg;translate:-4px 2px}details.more ol{margin:16px 0}details.more p{margin:4px 0 12px}
 dialog a{font-weight:600;text-underline-offset:3px}
 .copy{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:var(--well);border-radius:14px;padding:3px 3px 3px 14px;margin-top:10px}
 .copy code{font:500 14px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;padding:8px 0;user-select:all;-webkit-user-select:all}
@@ -438,13 +442,46 @@ dialog img{width:auto;height:min(34dvh,300px);border-radius:18px;box-shadow:0 0 
   <p>Tap an empty part of your Lock Screen and the album changes.</p>
   <p id="cratenote" role="status"></p>
   <button class="save" id="crategive">Save pictures</button>
+  <button class="text" id="cratesend" hidden>Send this crate to a friend</button>
   <ol>
     <li>In Settings, tap Wallpaper, Add New Wallpaper, then Photo Shuffle.</li>
     <li>Choose Select Photos Manually and pick these pictures.</li>
     <li>Set the shuffle frequency to On Tap, then tap Add.</li>
     <li>For your Home Screen, tap Home in Setlist and save that picture too. Use it under Customize Home Screen.</li>
   </ol>
+  <details class="more" id="luck"><summary>A Lock Screen button that picks a record</summary>
+    <p>It replaces the flashlight or camera and opens a random album from this crate in Spotify.</p>
+    <button class="text" id="luckcopy">Copy album links</button>
+    <ol>
+      <li>Tap Copy album links above.</li>
+      <li>In Shortcuts, make a shortcut called Pick a Record. Add Text and paste the links into it.</li>
+      <li>Add Split Text, set to New Lines.</li>
+      <li>Add Get Item from List, set to Random Item.</li>
+      <li>Add Open URLs.</li>
+      <li>Touch and hold your Lock Screen, then tap Customize and Lock Screen. Remove the flashlight or camera, tap the plus, choose Shortcut and pick yours.</li>
+    </ol>
+  </details>
+  <details class="more"><summary>Skip these steps next time</summary>
+    <p>A shortcut can put each new crate in its own album, and Photo Shuffle can use that album. You set it up once.</p>
+    <p><strong>This shortcut deletes your old crate, so check step 3 before you run it.</strong> Without Album is Setlist, it would try to delete all your photos. iPhone asks first and shows how many. If that is more than your last crate, tap Don’t Allow.</p>
+    <ol>
+      <li>In Photos, make an empty album called Setlist. Keep only crate pictures in it.</li>
+      <li>In Shortcuts, make a shortcut called Save to Setlist. In its details, turn on Show in Share Sheet. Under “If there’s no input”, choose Stop and Respond.</li>
+      <li>Add Find Photos. If it says Filter Shortcut Input, clear that so it says Find Photos. Then add the filter Album is Setlist.</li>
+      <li>Add Delete Photos, using the photos it found.</li>
+      <li>Add Save to Photo Album. Set it to save Shortcut Input to Setlist.</li>
+      <li>Save a crate here and pick Save to Setlist in the share menu. In Photo Shuffle, choose the Setlist album.</li>
+    </ol>
+  </details>
   <button class="text" data-close>Done</button>
+</div></dialog>
+
+<dialog id="addcrate" aria-labelledby="addh"><div>
+  <h2 id="addh" tabindex="-1" autofocus>Add a friend’s crate</h2>
+  <p>Paste the link they sent you.</p>
+  <input class="field" id="cratelink" type="url" autocomplete="off" aria-label="Crate link" placeholder="https://">
+  <p id="addnote" role="status"></p>
+  <button class="save" id="addgo">Add crate</button>
 </div></dialog>
 
 <input type="file" id="pick" accept="image/*" multiple hidden>
@@ -1378,13 +1415,30 @@ const store = {
 };
 const inClaude = !!window.claude?.use;
 
-const S = {layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:'',shelves:false,mix:true,follow:true};
+const S = {layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:'',shelves:false,mix:true,follow:true,from:'top'};
 { // Saved settings are used only where they are the right kind of value and a choice this version knows
   const was = Object(store.get('settings')), kind = v => Array.isArray(v) ? 'list' : v===null ? 'none' : typeof v, ids = v => Array.isArray(v) ? v.filter(x=>typeof x==='string') : [];
   for (const k in was) if (!(k in S) || kind(was[k])===kind(S[k])) S[k] = was[k];
   S.hidden = ids(S.hidden); S.pins = ids(S.pins); S.order = Object.fromEntries(Object.entries(S.order).map(([k,v])=>[k,ids(v)]));
   const known = {range:['medium_term','short_term','long_term'],size:['m','s','l','x'],bg:['deep','rich','light','paper','black','white','own'],arrange:['played','colour']};
   for (const k in known) if (!known[k].includes(S[k])) S[k] = known[k][0];
+  const sent = /^#crate=([\w-]{20,9000})$/.exec(location.hash);         // a crate from a friend, carried in the link itself
+  if (sent) { try { history.replaceState(null,'',location.pathname+location.search) } catch {} const got = takeCrate(sent[1]); if (got) openFriend(got) }
+}
+/* A crate as text: album, picture, name and artist of each. Nothing about the sender. Everything read back is checked. */
+function packCrate(list){
+  const rows = list.map(a=>{ const id = /open\.spotify\.com\/album\/(\w{4,40})/.exec(a.url||'')?.[1], pic = /^https:\/\/i\.scdn\.co\/image\/(\w{4,64})$/.exec(a.src||'')?.[1]; return id && pic && [id,pic.replace(/^ab67616d0000b273/,'-'),a.name.slice(0,90),a.artist.slice(0,60)] }).filter(Boolean);
+  return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(rows)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function takeCrate(text){
+  try { const rows = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+    const ok = rows.slice(0,24).filter(r=>Array.isArray(r) && /^\w{4,40}$/.test(r[0]) && /^-?\w{4,64}$/.test(r[1]) && typeof r[2]==='string' && r[2] && typeof r[3]==='string').map(r=>[r[0],r[1],r[2].slice(0,90),r[3].slice(0,60)]);
+    return ok.length ? ok : null } catch { return null }
+}
+function unpackCrate(rows){ return (Array.isArray(rows) ? rows : []).map(([id,pic,name,artist])=>({id:'x:'+id, name, artist, type:'album', src:'https://i.scdn.co/image/'+pic.replace(/^-/,'ab67616d0000b273'), url:'https://open.spotify.com/album/'+id})) }
+function openFriend(rows){
+  let h = 5381; for (const r of rows) for (const c of r[0]) h = (h*33^c.charCodeAt(0))>>>0; const k = h.toString(36), all = (store.get('friends') || []).filter(f=>f.k!==k);
+  store.set('friends',[{k,rows},...all].slice(0,6)); Object.assign(S,{from:'f:'+k, layout:'crate', clock:true, size:rows.length<=6 ? 's' : rows.length<=12 ? 'm' : 'l'}); openFriend.just = true;
 }
 let last = JSON.stringify(S); const past = [];     // earlier settings, for Undo
 const keep = () => { const now = JSON.stringify(S); if (now!==last) { past.push(last); if (past.length>60) past.shift(); last = now } $('undo').disabled = !past.length; store.set('settings', S) };
@@ -2021,11 +2075,47 @@ const crate = {at:0, lists:{}, asked:''};
 const crateSize = o => ({s:6,m:12,l:24})[sizeFor('crate',o.size)];
 const fitsCrate = a => !S.hidden.includes(a.id) && art.has(a.id) && (S.singles || a.type!=='single');
 /* Among your 25 most played of the year, but not in your last 4 weeks at all */
+/* Spotify cannot show an earlier month again, so the app keeps its own short note of each one: the top 12 of the last 4 weeks */
+function noteMonth(){
+  const now = got==='short_term' ? source : crate.lists.short_term; if (isSample || isOwn || !now?.length) return;
+  const all = store.get('months') || {}, row = JSON.parse(atobText(packCrate(now.filter(a=>a.type!=='single').slice(0,12)))); if (!row.length) return;
+  all[thisMonth()] = row; for (const k of Object.keys(all).sort().slice(0,-24)) delete all[k]; store.set('months',all);
+}
+const atobText = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 function forgotten(){
   const list = r => r===got ? source : crate.lists[r], year = list('long_term'), now = list('short_term'); if (!S.mix || isSample || isOwn || !year || !now) return [];
   const recent = new Set(now.map(a=>a.id)); return year.slice(0,25).filter(a=>fitsCrate(a) && !recent.has(a.id));
 }
-function inCrate(o){            // mostly your top albums, with a few forgotten ones spread between them
+const monthName = k => new Date(k+'-15T12:00').toLocaleDateString(undefined,{month:'long',year:'numeric'});
+const thisMonth = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0') };
+const THEMES = {dark:['Dark covers',i=>-i.light], warm:['Warm covers',i=>i.chroma*Math.cos((i.hue-45)*Math.PI/180)], cool:['Cool covers',i=>i.chroma*Math.cos((i.hue-235)*Math.PI/180)]};
+/* Albums of a crate that does not come from today's list: an earlier month or a friend's */
+function lent(){
+  const f = S.from, rows = f.startsWith('m:') ? (store.get('months') || {})[f.slice(2)] : f.startsWith('f:') ? (store.get('friends') || []).find(x=>x.k===f.slice(2))?.rows : null; if (!rows) return null;
+  if (lent.was!==rows.length+f) { lent.was = rows.length+f; lent.list = unpackCrate(rows) } return lent.list;
+}
+const isGuest = () => S.from.startsWith('f:') && isCrate(S.layout) && !!lent();
+function crateNames(){
+  const out = [['top','Top albums']]; if (isSample || usable().length>=12) for (const k in THEMES) out.push([k,THEMES[k][0]]);
+  for (const k of Object.keys(store.get('months') || {}).sort().reverse()) if (k!==thisMonth()) out.push(['m:'+k,monthName(k)]);
+  (store.get('friends') || []).forEach((f,i,all)=>out.push(['f:'+f.k,all.length>1 ? `Friend’s crate ${all.length-i}` : 'Friend’s crate'])); return out;
+}
+async function fetchLent(){     // brings in the covers of a lent crate, once
+  const list = lent(), key = S.from; if (!list || crate.lent===key || list.every(a=>art.has(a.id))) return; crate.lent = key;
+  await Promise.all(list.map(a=>loadArt(a))); if (S.from!==key || !isCrate(S.layout)) return; crate.at = 0;
+  if (!list.some(a=>art.has(a.id))) { crate.lent = ''; return say('The covers in this crate didn’t load.','Try again',()=>draw()) } if (!sel) draw(true);
+}
+function wholeCrate(){          // everything the chosen crate could hold
+  const list = lent(); if (list) { const here = list.filter(a=>art.has(a.id)); if (here.length) return here }
+  const top = usable(); if (!THEMES[S.from]) return top;
+  const seen = new Set(top.map(a=>a.id)), more = isSample || isOwn ? [] : ['long_term','short_term','medium_term'].flatMap(r=>crate.lists[r] || []).filter(a=>fitsCrate(a) && !seen.has(a.id) && seen.add(a.id)); return [...top,...more];
+}
+function inCrate(o){
+  const all = wholeCrate(), size = Math.min(crateSize(o),all.length), by = THEMES[S.from]?.[1]; crate.old = new Set();
+  if (by) return [...all].sort((a,b)=>by(art.get(b.id))-by(art.get(a.id))).slice(0,size);        // the best match leads
+  return lent() ? all.slice(0,size) : topCrate(o);
+}
+function topCrate(o){           // mostly your top albums, with a few forgotten ones spread between them
   const top = usable(), size = crateSize(o), room = Math.min(size,top.length), few = Math.min(({6:1,12:3,24:5})[size],room>>2); let old = [];
   for (let k=few; k>0; k--) { const first = new Set(top.slice(0,room-k).map(a=>a.id)); old = forgotten().filter(a=>!first.has(a.id)).slice(0,k); if (old.length>=k) break; old = [] }
   const all = top.slice(0,room-old.length); old.forEach((a,i)=>all.splice(Math.round((i+1)*room/(old.length+1)),0,a));
@@ -2045,11 +2135,11 @@ function shelfLists(){
 }
 /* The other two periods are only fetched when a crate layout needs them. If that fails, it uses the albums already here. */
 async function fetchShelves(){
-  const key = got; if (!isCrate(S.layout) || !S.mix && (S.clock || !S.shelves) || isSample || isOwn || !store.get('token') || crate.asked===key || $('phone').classList.contains('busy')) return;
+  const key = got; if (!isCrate(S.layout) || !S.mix && !THEMES[S.from] && (S.clock || !S.shelves) || isSample || isOwn || !store.get('token') || crate.asked===key || $('phone').classList.contains('busy')) return;
   crate.asked = key; const me = run;
   try {
     for (const r of ['short_term','medium_term','long_term']) if (r!==got && !crate.lists[r]) { const list = (await topAlbums(r)).slice(0,30); await Promise.all(list.map(a=>loadArt(a))); if (me!==run) { crate.asked = ''; return } crate.lists[r] = list }
-    if (!isCrate(S.layout) || got!==key) return;
+    noteMonth(); if (!isCrate(S.layout) || got!==key) return;
     if (S.clock) { const a = shown.use[0], i = inCrate(S).findIndex(b=>b===a); if (i>=0) crate.at = i }        // the album on show stays on show
     if (!sel) draw(true);
   } catch { /* the shelves already show something */ }
@@ -2138,11 +2228,26 @@ function drawCrate(c, W, H, look, base, small, wood){
   if (wood && !small) { c.save(); c.beginPath(); c.roundRect(8*u,y1,377*u,H-y1+20*u,6*u); c.clip(); c.drawImage(planks(Math.round(377*u),Math.round(H-y1)),8*u,y1); const e = c.createLinearGradient(0,y1,0,H); e.addColorStop(0,'rgb(255 230 190/.3)'); e.addColorStop(.025,'rgb(255 230 190/.06)'); e.addColorStop(.5,'rgb(0 0 0/0)'); e.addColorStop(1,'rgb(0 0 0/.34)'); c.fillStyle = e; c.fillRect(0,y1,W,H-y1); c.restore() }
   c.fillStyle = deep; c.beginPath(); c.roundRect(144*u,H-86*u,105*u,28*u,14*u); c.fill();
 }
-function flip(){ const all = inCrate(S); if (all.length<2) return; crate.at = (crate.at+1)%all.length; draw(true) }
+/* In the app the old record sinks into the crate and the next one rises. The phone's own Lock Screen fades between the pictures instead. */
+function flip(){
+  const all = inCrate(S), was = shown; if (all.length<2) return; digging.stop?.(); crate.at = (crate.at+1)%all.length;
+  if (S.layout!=='crate' || still.matches || crate.plain || !was.dig || !$('phone').animate) return draw(true);
+  draw(); try { digging(was,shown) } catch { digging.stop?.() }
+}
+function digging(was, now){
+  const k = Math.min(1,900/W), w = Math.round(W*k), h = Math.round(H*k), box = make('div',null,{id:'digs'}), canvas = () => { const c = make('canvas'); c.width = w; c.height = h; return c };
+  const scene = look => { const c = canvas(); paint(c.getContext('2d'),w,h,shrink({...look,lifted:true},k),S); return c };
+  const record = look => { const c = canvas(), x = c.getContext('2d'), p = shrink(look,k).t[0], a = look.use[0]; if (p.disc) drawPressing(x,W,p.disc,a); x.beginPath(); x.roundRect(p.x,p.y,p.s,p.s,Math.min(w/390*3.5,p.s*.035)); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(art.get(a.id).im,p.x,p.y,p.s,p.s); return c };
+  const slot = look => { const p = look.t[0], u = W/393, y0 = p.y+p.s+32*u, step = (H-142*u-y0-20*u)/look.all.length; return y0+17*u+look.all.indexOf(look.use[0])*step+step/2 };
+  const well = (look,c) => { const d = make('div'), y = slot(look); d.style.height = y/H*100+'%'; c.style.height = H/y*100+'%'; d.append(c); return [d,`0 ${(y-look.t[0].y)/y*y/H*100}%`] };
+  const back = scene(was), next = scene(now), [a,down] = well(was,record(was)), [b,up] = well(now,record(now)); next.style.opacity = 0; box.append(back,next,a,b); $('ghost').after(box);
+  const runs = [a.firstChild.animate([{translate:'0 0'},{translate:down}],{duration:230,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}), next.animate([{opacity:0},{opacity:1}],{duration:200,delay:170,fill:'both'}), b.firstChild.animate([{translate:up},{translate:'0 0'}],{duration:400,delay:240,easing:'cubic-bezier(.2,1.1,.35,1)',fill:'both'})];
+  digging.stop = () => { digging.stop = null; runs.forEach(r=>r.cancel()); box.remove() }; const mine = digging.stop; runs[2].onfinish = () => { if (digging.stop===mine) mine() };
+}
 /* Saving takes two taps: making many pictures is too slow for the share sheet to still accept the first one. */
 async function openCrate(){
   const me = crate.job = {}, all = inCrate(S), o = {...S,clock:true}, go = $('crategive'), c = document.createElement('canvas'); c.width = W; c.height = H; crate.files = []; const x = c.getContext('2d');
-  go.disabled = true; $('cratenote').textContent = `Making 1 of ${all.length}`; go.textContent = 'Making your crate'; sheet('crate');
+  go.disabled = true; $('cratenote').textContent = `Making 1 of ${all.length}`; go.textContent = 'Making your crate'; crate.link = packCrate(all).length>20 && !isOwn && (!isSample || isGuest()) ? REDIRECT+'#crate='+packCrate(all) : ''; $('cratesend').hidden = !crate.link; crate.ids = S.from==='top' ? all.map(a=>a.id) : null; $('crateh').textContent = isGuest() ? 'Your friend’s crate' : 'Your crate'; $('crate').querySelectorAll('details').forEach(d=>d.open = false); $('luck').hidden = !crate.link; crate.urls = all.map(a=>a.url).filter(u=>/^https:\/\/open\.spotify\.com\/album\/\w+$/.test(u||'')); $('luckcopy').textContent = 'Copy album links'; sheet('crate');
   for (let i=0;i<all.length;i++) {
     await new Promise(r=>setTimeout(r)); if (crate.job!==me || !$('crate').open) { c.width = c.height = 0; crate.files = []; return }
     $('cratenote').textContent = `Making ${i+1} of ${all.length}`; paint(x,W,H,crateLook(W,H,{...o,all,at:i}),o);
@@ -2151,12 +2256,19 @@ async function openCrate(){
   c.width = c.height = 0; if (crate.job!==me) return;
   const n = crate.files.length; go.disabled = !n; go.textContent = n ? `Save ${n} picture${n===1?'':'s'}` : 'Try again later'; $('cratenote').textContent = n ? 'Ready. One picture for each album.' : 'The pictures could not be made.';
 }
+function crateSaved(){ if (crate.ids && !isSample) { store.set('saved',{...store.get('saved'),[crate.ids.length]:crate.ids}); draw() } }
+/* The link holds the albums themselves, so a friend needs no account and nothing is uploaded */
+async function sendCrate(){
+  const url = crate.link, b = $('cratesend'); if (!url) return;
+  try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({title:'A crate of records', url}); else { await navigator.clipboard.writeText(url); b.textContent = 'Link copied' } } catch (e) { if (e.name!=='AbortError') b.textContent = 'The link could not be shared' }
+  clearTimeout(sendCrate.t); sendCrate.t = setTimeout(()=>b.textContent = 'Send this crate to a friend',3000);
+}
 async function giveCrate(){
   const files = crate.files, go = $('crategive'); if (!files?.length || crate.giving) return; crate.giving = true;
   try {
     if (inClaude) { if (!downloads) throw 0; for (const f of files) await downloads.save({filename:f.name, data:f}); $('cratenote').textContent = 'Now set them up with the steps below.' }
-    else if (navigator.canShare?.({files}) && matchMedia('(pointer:coarse)').matches) { await navigator.share({files}); $('cratenote').textContent = 'Now set them up with the steps below.' }
-    else { for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),9000); await new Promise(r=>setTimeout(r,250)) } $('cratenote').textContent = 'The pictures are in your downloads.' }
+    else if (navigator.canShare?.({files}) && matchMedia('(pointer:coarse)').matches) { await navigator.share({files}); crateSaved(); $('cratenote').textContent = 'Now set them up with the steps below.' }
+    else { for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),9000); await new Promise(r=>setTimeout(r,250)) } crateSaved(); $('cratenote').textContent = 'The pictures are in your downloads.' }
   } catch (e) { if (e.name!=='AbortError') $('cratenote').textContent = 'They could not be saved together. Choose fewer albums, or save them one at a time.' }
   finally { crate.giving = false }
 }
@@ -2175,6 +2287,7 @@ function paint(c, W, H, look, o, small){
   if (look.shelves) return paintShelves(c,W,H,look,o,small);
   const base = ground(o, toneOf(look.lead)), pt = W/390, shelf = look.t.some(p=>p.ledge); paintGround(c,W,H,base,o,look); if (look.dig) drawCrate(c,W,H,look,o.follow ? WOOD : base,small,o.follow);
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';           // plenty for a blurred shadow
+  if (look.lifted) return base;
   const corner = p => Math.min(pt*3.5,p.s*.035), at = (p,f) => { c.save(); c.translate(p.x+p.s/2,p.y+p.s/2); if (p.a) c.rotate(p.a); f(); c.restore() };
   const box = (s,r) => { c.beginPath(); c.roundRect(-s/2,-s/2,s,s,r) }, framed = look.t.filter(p=>p.r || shelf);
   look.t.forEach((p,i)=>{ if (p.disc?.press) drawPressing(c,W,p.disc,look.use[i]); else if (p.disc) drawRecord(c,p.disc.x,p.disc.y,p.disc.r,labelOf(look.use[i])) });
@@ -2222,12 +2335,13 @@ function draw(fade){
   clearTimeout(draw.t); draw.t = setTimeout(()=>cv.toBlob(b=>{ if (job===blobJob) blob=b }, 'image/png'), 250);
   const busy = $('phone').classList.contains('busy');
   $('follow').checked = S.follow && fromAlbum();
-  const crating = isCrate(S.layout); if (!saving) $('saveboth').textContent = crating ? 'Save crate' : 'Save both'; $('saveboth').setAttribute('aria-label',crating ? 'Save crate, one lock screen picture for each album' : 'Save both, one picture for the lock screen and one for the home screen'); if (crating) fetchShelves();
+  const crating = isCrate(S.layout); if (!saving) $('saveboth').textContent = crating ? 'Save crate' : 'Save both'; $('saveboth').setAttribute('aria-label',crating ? 'Save crate, one lock screen picture for each album' : 'Save both, one picture for the lock screen and one for the home screen'); if (crating) { fetchShelves(); fetchLent() } if (header.guest!==isGuest()) header();
+  const before = crating && S.from==='top' && !isSample && (store.get('saved') || {})[look.all?.length], fresh = before ? look.all.filter(a=>!before.includes(a.id)).length : 0; if (fresh) $('saveboth').dataset.new = fresh+' new'; else delete $('saveboth').dataset.new;
   $('save').disabled = (busy || !use.length) && !!store.get('token'); $('saveboth').disabled = busy || !use.length;
   const when = {short_term:'the last 4 weeks',medium_term:'the last 6 months',long_term:'the last year'}[got];
   if (!busy) $('cap').textContent = isSample ? 'Your top albums as a wallpaper. Samples shown.' : !use.length ? '' : isOwn ? use.length < usable().length ? `${use.length} of your ${usable().length} covers ${use.length===1?'fits':'fit'} this layout` : use.length===1 ? 'Your cover' : `Your ${use.length} covers` : !use.length ? '' : edited() ? `Your picks from ${when}` : `Your top ${use.length === 1 ? 'album' : use.length+(use.some(a=>a.type==='single') ? ' albums and singles' : ' albums')} from ${when}`;
   if (crating && use.length && !busy) {
-    if (S.clock) { const now = use[0], old = crate.old?.has(now.id), most = old ? 18 : 22; $('cap').textContent = `${now.name.length>most ? now.name.slice(0,most-1).trimEnd()+'…' : now.name}, ${old ? 'forgotten favorite' : `${look.all.indexOf(now)+1} of ${look.all.length}`}.`+(isSample ? ' Samples shown.' : ''); if (/^https:\/\/open\.spotify\.com\//.test(now.url||'')) $('cap').append(' ',make('a','Open in Spotify',{href:now.url,target:'_blank',rel:'noopener'})) }
+    if (S.clock) { const now = use[0], old = crate.old?.has(now.id), most = old ? 18 : 22; $('cap').textContent = `${now.name.length>most ? now.name.slice(0,most-1).trimEnd()+'…' : now.name}, ${old ? 'forgotten favorite' : `${look.all.indexOf(now)+1} of ${look.all.length}`}.`+(isSample && !isGuest() ? ' Samples shown.' : ''); if (/^https:\/\/open\.spotify\.com\//.test(now.url||'')) $('cap').append(' ',make('a','Open in Spotify',{href:now.url,target:'_blank',rel:'noopener'})) }
     else if (S.shelves && !isSample) $('cap').textContent = isOwn ? 'Your covers on shelves' : 'Your 4 weeks, 6 months and year';
   }
   const about = `${LAYOUTS.find(l=>l[0]===S.layout)[1]} layout for the ${S.clock?'lock':'home'} screen, ${S.bg==='own'?'custom':S.bg} background, ${use.length} album${use.length===1?'':'s'}: ${use.slice(0,6).map(a=>a.name+' by '+a.artist).join(', ')}${use.length>6?` and ${use.length-6} more`:''}.`;
@@ -2257,12 +2371,14 @@ function drawThumbs(){
   drawThumbs.f = requestAnimationFrame(()=>drawThumbs.f = requestAnimationFrame(next));
 }
 function drawSizes(){
-  const n = usable().length, all = [...(SIZES[S.layout] || '')], crating = isCrate(S.layout), solo = S.layout==='solo', now = crating && !S.clock && S.shelves ? 'shelf' : sizeFor(S.layout,S.size);
+  const n = isCrate(S.layout) ? wholeCrate().length : usable().length, all = [...(SIZES[S.layout] || '')], crating = isCrate(S.layout), solo = S.layout==='solo', now = crating && !S.clock && S.shelves ? 'shelf' : sizeFor(S.layout,S.size);
   const count = v => isCrate(S.layout) ? Math.min(n,crateSize({size:v})) : tiles(W,H,n,{...S,size:v}).length, name = {s:'Small',m:'Medium',l:'Large'};
   const opts = solo ? all.map(v=>[v,name[v]]) : [...new Map(all.map(v=>[count(v),v]).concat(all.length && now!=='shelf' ? [[count(now),now]] : []))].sort((a,b)=>a[0]-b[0]).map(([c,v])=>[v,c]);
   if (crating && !S.clock) opts.push(['shelf','Shelves']);
   const show = opts.length>1 && n>0; $('sizerow').hidden = !show; $('hint').hidden = show; $('sizel').textContent = solo ? 'Size' : crating ? S.clock ? 'Albums in the crate' : 'Collage' : 'Covers';
   $('hint').textContent = !n ? '' : S.layout==='ranked' ? (!isOwn && (S.arrange==='colour' || edited()) ? 'Your first album leads. The rest get smaller.' : isOwn ? 'Your first cover leads. The rest get smaller.' : 'The more you play it, the bigger it gets.') : S.layout==='record' ? `Your first ${isOwn ? 'cover' : 'album'}, with its record.` : S.layout==='five' ? (n>4 ? `Your first five ${isOwn ? 'covers' : 'albums'}, with the first one’s record.` : `Add ${isOwn ? 'covers' : 'albums'} until you have five to fill this one.`) : S.layout==='spiral' ? 'Your first covers, from biggest to smallest.' : `With more ${isOwn ? 'covers' : 'albums'}, you can choose how many show.`;
+  $('fromrow').hidden = !crating || !show; if (crating) { const names = crateNames(), pick = names.some(([v])=>v===S.from) ? S.from : 'top', list = [...names, ...(inClaude ? [] : [['add','Add a friend’s crate…']])].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+    if (drawSizes.from!==list) { $('from').innerHTML = list; drawSizes.from = list } $('from').value = pick; $('fromname').textContent = names.find(([v])=>v===pick)[1] }
   const html = opts.map(([v,l])=>`<label>${l}<input type="radio" name="size" id="size-${v}" value="${v}" aria-label="${solo || v==='shelf' ? l : l+' covers'}"></label>`).join('');
   if (drawSizes.was !== html) { $('size').innerHTML = html; drawSizes.was = html }
   const on = $('size-'+now); if (on) on.checked = true;
@@ -2470,7 +2586,7 @@ function homePage(){
 }
 $('home').innerHTML = homePage();
 
-const header = () => { const on=!!store.get('token'); $('connect').textContent = on?'Spotify settings':inClaude?'Connect Spotify':isOwn?'Save':'Save sample'; $('save').textContent = on||inClaude?'Save wallpaper':'Connect Spotify'; $('saveboth').hidden = !(on||inClaude||isOwn); $('saveboth').textContent = isCrate(S.layout) ? 'Save crate' : 'Save both' };
+const header = () => { const guest = header.guest = isGuest(), on=!!store.get('token') || guest; $('connect').style.visibility = guest && !store.get('token') ? 'hidden' : ''; $('connect').textContent = on?'Spotify settings':inClaude?'Connect Spotify':isOwn?'Save':'Save sample'; $('save').textContent = on||inClaude?'Save wallpaper':'Connect Spotify'; $('saveboth').hidden = !(on||inClaude||isOwn); $('saveboth').textContent = isCrate(S.layout) ? 'Save crate' : 'Save both' };
 function openSetup(){ $('ruri').replaceChildren(...REDIRECT.match(/[^/]*\/+|[^/]+$/g).flatMap(part=>[part,make('wbr')])); $('cid').value=draft||store.get('client')||''; $('ciderr').textContent=''; $('copymsg').textContent='';
   sheet('setup'); setupStep(store.get('client') || draft ? 3 : store.get('step') === 2 ? 2 : store.get('step') === 3 ? 3 : 1) }
 let draft = '';       // what was typed, kept if the sheet is closed
@@ -2617,7 +2733,7 @@ function showSaved(hint){
   $('savimg').src = savedUrl[0]; $('savcap').hidden = $('savfig').hidden = $('bothsteps').hidden = !both; $('onesteps').hidden = both; if (both) $('savimg2').src = savedUrl[1]; else $('savimg2').removeAttribute('src');
   $('savh').textContent = both ? 'Set them as your wallpapers' : 'Set it as your wallpaper'; $('savhint').textContent = hint; sheet('saved');
 }
-$('save').onclick = () => store.get('token') || inClaude ? saveImage() : connect();
+$('save').onclick = () => store.get('token') || inClaude || isGuest() ? saveImage() : connect();
 let saving = false;
 // The same look, composed for the other screen
 async function otherScreen(){
@@ -2625,9 +2741,12 @@ async function otherScreen(){
   const b = await new Promise(r=>c.toBlob(r,'image/png')); c.width = c.height = 0; return b;
 }
 $('saveboth').onclick = () => isCrate(S.layout) ? openCrate() : saveImage(true);
-$('crategive').onclick = giveCrate; $('crate').addEventListener('close',()=>{ if (!$('crate').open) { crate.job = null; crate.files = [] } });
+$('crategive').onclick = giveCrate; $('cratesend').onclick = sendCrate;
+$('luckcopy').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(crate.urls.join('\n')) } catch { ok = false } $('luckcopy').textContent = ok ? `Copied ${crate.urls.length} links` : 'The links could not be copied' };
+$('from').onchange = e => { const v = e.target.value; if (v==='add') { e.target.value = S.from; $('cratelink').value = ''; $('addnote').textContent = ''; return sheet('addcrate') } S.from = v; crate.at = 0; sel = null; change() };
+$('addgo').onclick = () => { const m = /#crate=([\w-]{20,9000})/.exec($('cratelink').value), rows = m && takeCrate(m[1]); if (!rows) return void ($('addnote').textContent = 'That isn’t a crate link. Copy the whole link and try again.'); openFriend(rows); crate.at = 0; $('addcrate').close(); sync(); reveal('layout-crate'); change() }; $('crate').addEventListener('close',()=>{ if (!$('crate').open) { crate.job = null; crate.files = [] } });
 async function saveImage(both){
-  if (saving) return; saving = true; const button = both===true ? 'saveboth' : store.get('token') || inClaude ? 'save' : 'connect';
+  if (saving) return; saving = true; const button = both===true ? 'saveboth' : store.get('token') || inClaude || isGuest() ? 'save' : 'connect';
   if (!blob || both===true) $(button).textContent = 'Saving…';
   try { await saveNow(both===true) } finally { saving = false; header() }
 }
