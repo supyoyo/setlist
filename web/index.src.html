@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Setlist</title>
-<meta name="claude:search" content="Setlist is a phone app that turns a person's most played albums into a lock screen wallpaper. They connect a music account, pick one of eleven layouts, a time range and a background, reorder or hide albums, preview lock and home screens, save the image, or show albums on a spinning record player. An editor-style screen with a phone preview, colored by the top album cover. Also known as an album cover wallpaper maker or album collage generator.">
+<meta name="claude:search" content="Setlist is a phone app that turns a person's most played albums into a lock screen wallpaper. They connect a music account, pick one of twelve layouts, a time range and a background, reorder or hide albums, preview lock and home screens, save the image, or show albums on a spinning record player. An editor-style screen with a phone preview, colored by the top album cover. Also known as an album cover wallpaper maker or album collage generator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -638,7 +638,7 @@ function tiles(W,H,n,o){
 
 /* Lock screen. Two kinds of composition: bleed (edge to edge, standing on the bottom) and framed (inside the
    margins, centered between the clock and the round buttons). Nothing goes above 27.5% of the height.
-   More extras: disc = a record behind the cover, ledge = a shelf under it, text.below = the name under the cover. */
+   More extras: disc = a record behind the cover, bare = the record alone, with no cover, ledge = a shelf under it, text.below = the name under the cover. */
 function lockTiles(W,H,n,o){
   if (!n) return [];
   const top = H*.275, low = H*.875, room = H-top, safe = low-top, m = W*.06, w = W-2*m, gap = W*.02;
@@ -657,6 +657,11 @@ function lockTiles(W,H,n,o){
   if (layout === 'record') {          // the record slides up and out, so the pair fills the height
     const s = Math.min(w,safe/1.45), out = s*.45, r = s*.47, y = middle(s+out)+out;
     return [square((W-s)/2,y,s,{r:1, disc:{x:W/2, y:y-out+r, r}})];
+  }
+
+  if (layout === 'vinyl') {           // only the record: the iPhone app's album card sits over its lower edge, as its sleeve
+    const r = Math.min(W*.4377,safe/2), y = Math.max(top+r,Math.min(H*.512,H-r));
+    return [square(W/2-r,y-r,2*r,{r:1, bare:true, disc:{x:W/2, y, r}})];
   }
 
   if (layout === 'poster') {          // covers down the side, names beside them in large type
@@ -850,6 +855,11 @@ function homeTiles(W,H,n,o){
     return done([{x:(1-s)/2, y, s, r:1, disc:{x:W/2, y:(y-r*.26)*W, r:r*W}}]);
   }
 
+  if (o.layout === 'vinyl') {         // the same record, out of its sleeve and behind the app icons
+    const r = Math.min(.4835,R*.4), y = Math.min(R*.751,R-r-.056);
+    return done([{x:.5-r, y:y-r, s:2*r, r:1, bare:true, disc:{x:W/2, y:y*W, r:r*W}}]);
+  }
+
   if (o.layout === 'poster' && n===1) return done([{x:.1,y:(R-.8)/2,s:.8,r:1}]);
   if (o.layout === 'poster') {        // a full column of covers. Names run down the middle, in the gap between the app icons.
     const k = Math.ceil(R/.446), s = R/k, two = size!=='l' && n>=2*k, rows = Math.min(n,k), at = i => rows===1 ? (R-s)/2 : i*(R-s)/(rows-1), list = [];
@@ -870,7 +880,7 @@ function homeTiles(W,H,n,o){
   return done(list);
 }
 /* Sizes each layout offers, fewest covers first. Buttons are labelled with the number of covers that really show. */
-const SIZES = {ranked:'', wall:'lms', grid:'xlms', spotlight:'xlm', steps:'lms', spiral:'', scatter:'lms', poster:'lms', solo:'sml', shelf:'lms', record:''};
+const SIZES = {ranked:'', wall:'lms', grid:'xlms', spotlight:'xlm', steps:'lms', spiral:'', scatter:'lms', poster:'lms', solo:'sml', shelf:'lms', record:'', vinyl:''};
 const sizeFor = (layout, size) => { const all = SIZES[layout] ?? 'xlms'; return all.includes(size) ? size : size==='x' ? all[0] : 'm' };
 
 /* ---------- Drawing ---------- */
@@ -924,7 +934,7 @@ function byColour(list, t, hero){
   if (saved.size>60) saved.clear(); saved.set(key,best.at);
   return best.at.map(i=>list[i]);
 }
-const HERO = ['ranked','spotlight','spiral','steps','solo','record'];     // the first cover keeps its place in these
+const HERO = ['ranked','spotlight','spiral','steps','solo','record','vinyl'];     // the first cover keeps its place in these
 function compose(W, H, o){
   const list = usable(), t = tiles(W,H,list.length,o), use = list.slice(0,t.length);
   return {t, lead:use[0], use: o.arrange==='colour' && use.length>2 ? byColour(use,t,HERO.includes(o.layout)) : use};
@@ -1065,13 +1075,14 @@ function paint(c, W, H, look, o, small){
   const base = ground(o, toneOf(look.lead)), pt = W/390, shelf = look.t.some(p=>p.ledge); paintGround(c,W,H,base,o,look);
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';           // plenty for a blurred shadow
   const corner = p => Math.min(pt*3.5,p.s*.035), at = (p,f) => { c.save(); c.translate(p.x+p.s/2,p.y+p.s/2); if (p.a) c.rotate(p.a); f(); c.restore() };
-  const box = (s,r) => { c.beginPath(); c.roundRect(-s/2,-s/2,s,s,r) }, framed = look.t.filter(p=>p.r || shelf);
+  const box = (s,r) => { c.beginPath(); c.roundRect(-s/2,-s/2,s,s,r) }, framed = look.t.filter(p=>!p.bare && (p.r || shelf));
   look.t.forEach((p,i)=>{ if (p.disc) drawRecord(c,p.disc.x,p.disc.y,p.disc.r,labelOf(look.use[i])) });
   if (framed.length) { const cast = shadow(base[0]>.02 ? base : [.02,0,0]); for (const p of framed) at(p,()=>c.drawImage(cast,32,32,416,416,-p.s*26/30,-p.s*26/30,p.s*52/30,p.s*52/30)) }
   for (const p of look.t) if (p.ledge) drawLedge(c,W,p.ledge,base);
   if (!small) for (const p of framed) at(p,()=>{ c.lineWidth = pt*.7; c.strokeStyle = base[0]<PALE ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.09)'; box(p.s,corner(p)); c.stroke() });    // a hairline around, so dark covers keep their edge
   c.imageSmoothingQuality = 'high';
   look.t.forEach((p,i)=>{
+    if (p.bare) return;
     const {im,mini} = art.get(look.use[i].id), pic = small ? mini : im;
     if (p.r || shelf) at(p,()=>{ box(p.s,corner(p)); c.clip(); c.drawImage(pic,-p.s/2,-p.s/2,p.s,p.s) });
     else { const snap = (v,end) => { v = Math.round(v+1e-4); return v<2 ? 0 : end-v<2 ? end : v }, x=snap(p.x,W), y=snap(p.y,H); c.drawImage(pic,x,y,snap(p.x+p.s,W)-x,snap(p.y+p.s,H)-y) }      // no hairline of ground at the edge
@@ -1088,7 +1099,7 @@ function crossfade(){          // fades the last whole picture away over the new
 function skeleton(){           // quiet placeholders while the first albums load
   const pale = ['light','paper','white'].includes(S.bg), back = pale ? [.88,.03,35] : [.27,.02,35], tile = pale ? [.81,.03,35] : [.36,.025,35];
   const sketch = (c,W,H,o) => { c.fillStyle = css(back); c.fillRect(0,0,W,H); c.fillStyle = css(tile);
-    for (const p of tiles(W,H,20,o)) { const s = p.s*.97; c.save(); c.translate(p.x+p.s/2,p.y+p.s/2); c.rotate(p.a||0); c.fillRect(-s/2,-s/2,s,s); c.restore() } };
+    for (const p of tiles(W,H,20,o)) { const s = p.s*.97; c.save(); c.translate(p.x+p.s/2,p.y+p.s/2); c.rotate(p.a||0); c.beginPath(); c.roundRect(-s/2,-s/2,s,s,p.bare ? s/2 : 0); c.fill(); c.restore() } };
   sketch(cx,W,H,S); $('phone').style.setProperty('--clock', pale ? '#111' : '#fff'); $('phone').classList.toggle('ishome',!S.clock);
   document.querySelectorAll('#lay canvas').forEach(c=>sketch(c.getContext('2d'),c.width,c.height,{...S,layout:c.dataset.v}));
 }
@@ -1113,7 +1124,7 @@ function draw(fade){
   $('save').disabled = (busy || !use.length) && !!store.get('token'); $('saveboth').disabled = busy || !use.length;
   const when = {short_term:'the last 4 weeks',medium_term:'the last 6 months',long_term:'the last year'}[got];
   if (!busy) $('cap').textContent = isSample ? 'Your top albums as a wallpaper. Samples shown.' : !use.length ? '' : isOwn ? use.length < usable().length ? `${use.length} of your ${usable().length} covers ${use.length===1?'fits':'fit'} this layout` : use.length===1 ? 'Your cover' : `Your ${use.length} covers` : !use.length ? '' : edited() ? `Your picks from ${when}` : `Your top ${use.length === 1 ? 'album' : use.length+(use.some(a=>a.type==='single') ? ' albums and singles' : ' albums')} from ${when}`;
-  const about = `${LAYOUTS.find(l=>l[0]===S.layout)[1]} layout for the ${S.clock?'lock':'home'} screen, ${S.bg==='own'?'custom':S.bg} background, ${use.length} album${use.length===1?'':'s'}: ${use.slice(0,6).map(a=>a.name+' by '+a.artist).join(', ')}${use.length>6?` and ${use.length-6} more`:''}.`;
+  const about = `${LAYOUTS.find(l=>l[0]===S.layout)[1]} layout for the ${S.clock?'lock':'home'} screen, ${S.bg==='own'?'custom':S.bg} background, ${S.layout==='vinyl' ? 'a record colored by' : use.length+' album'+(use.length===1?'':'s')+':'} ${use.slice(0,6).map(a=>a.name+' by '+a.artist).join(', ')}${use.length>6?` and ${use.length-6} more`:''}.`;
   cv.setAttribute('aria-label', 'Wallpaper preview. '+about); $('savimg').alt = 'Your finished wallpaper. '+about;
   if (source.length && !use.length && !$('phone').classList.contains('busy')) !source.some(a=>art.has(a.id)) ? say("The album covers didn't load.", 'Try again', load) : say(source.some(a=>S.hidden.includes(a.id)) ? 'Every album here is hidden.' : 'Only singles in this period.',
     source.some(a=>S.hidden.includes(a.id)) ? 'Show them all' : 'Include singles', ()=>{ if (source.some(a=>S.hidden.includes(a.id))) S.hidden=[]; else { S.singles=true; $('singles').checked=true } change() });
@@ -1144,7 +1155,7 @@ function drawSizes(){
   const count = v => tiles(W,H,n,{...S,size:v}).length, name = {s:'Small',m:'Medium',l:'Large'};
   const opts = solo ? all.map(v=>[v,name[v]]) : [...new Map(all.map(v=>[count(v),v]).concat(all.length?[[count(now),now]]:[]))].sort((a,b)=>a[0]-b[0]).map(([c,v])=>[v,c]);
   const show = opts.length>1 && n>0; $('sizerow').hidden = !show; $('hint').hidden = show; $('sizel').textContent = solo ? 'Size' : 'Covers';
-  $('hint').textContent = !n ? '' : S.layout==='ranked' ? (!isOwn && (S.arrange==='colour' || edited()) ? 'Your first album leads. The rest get smaller.' : isOwn ? 'Your first cover leads. The rest get smaller.' : 'The more you play it, the bigger it gets.') : S.layout==='record' ? `Your first ${isOwn ? 'cover' : 'album'}, with its record.` : S.layout==='spiral' ? 'Your first covers, from biggest to smallest.' : `With more ${isOwn ? 'covers' : 'albums'}, you can choose how many show.`;
+  $('hint').textContent = !n ? '' : S.layout==='ranked' ? (!isOwn && (S.arrange==='colour' || edited()) ? 'Your first album leads. The rest get smaller.' : isOwn ? 'Your first cover leads. The rest get smaller.' : 'The more you play it, the bigger it gets.') : S.layout==='record' ? `Your first ${isOwn ? 'cover' : 'album'}, with its record.` : S.layout==='vinyl' ? `Just the record, in your first ${isOwn ? 'cover' : 'album'}’s color.` : S.layout==='spiral' ? 'Your first covers, from biggest to smallest.' : `With more ${isOwn ? 'covers' : 'albums'}, you can choose how many show.`;
   const html = opts.map(([v,l])=>`<label>${l}<input type="radio" name="size" id="size-${v}" value="${v}" aria-label="${solo?l:l+' covers'}"></label>`).join('');
   if (drawSizes.was !== html) { $('size').innerHTML = html; drawSizes.was = html }
   const on = $('size-'+now); if (on) on.checked = true;
@@ -1174,7 +1185,7 @@ function drawEdit(focus){
   const box = $('edit'), a = sel && ordered().find(x=>x.id===sel.id && art.has(x.id));
   if (!a) { sel = null; box.hidden = $('ring').hidden = true; return }
   const i = shown.use.findIndex(x=>x.id===a.id), p = shown.t[i], ring = $('ring'); ring.hidden = !p;
-  if (p) Object.assign(ring.style,{left:p.x/W*100+'%',top:p.y/H*100+'%',width:p.s/W*100+'%',height:p.s/H*100+'%',rotate:(p.a||0)+'rad'});
+  if (p) Object.assign(ring.style,{left:p.x/W*100+'%',top:p.y/H*100+'%',width:p.s/W*100+'%',height:p.s/H*100+'%',rotate:(p.a||0)+'rad',borderRadius:p.bare ? '50%' : ''});
   const done = (fn, said) => () => { fn(); settle($('edit').parentElement); sel = null; sync(); change(); toTab(); tell(said) };
   const strip = (list, label, fn) => { const s = make('div',null,{className:'spare scroll'}); s.append(...list.map(b=>{ const k = make('button',null,{onclick:done(()=>fn(b),(label==='Use' ? 'Now showing ' : 'Swapped with ')+b.name)}); k.setAttribute('aria-label',label+' '+b.name); k.append(picture(b,234)); return k })); return s };
   const who = make('div',null,{className:'who'}), text = make('div'), x = make('button',null,{className:'round',innerHTML:svg('close'),onclick:()=>{ choose(); toTab() }});
@@ -1268,7 +1279,7 @@ function fail(e, want = S.range){
 }
 
 /* ---------- Controls ---------- */
-const LAYOUTS = [['ranked','Ranked'],['spotlight','Spotlight'],['grid','Grid'],['wall','Wall'],['steps','Steps'],['scatter','Scatter'],['poster','Poster'],['spiral','Spiral'],['shelf','Shelf'],['record','Record'],['solo','Solo']];
+const LAYOUTS = [['ranked','Ranked'],['spotlight','Spotlight'],['grid','Grid'],['wall','Wall'],['steps','Steps'],['scatter','Scatter'],['poster','Poster'],['spiral','Spiral'],['shelf','Shelf'],['record','Record'],['vinyl','Big record'],['solo','Solo']];
 if (!LAYOUTS.some(l=>l[0]===S.layout)) S.layout = 'ranked';
 const radios = (box, name, opts, inner) => { $(box).innerHTML = opts.map(([v,l])=>`<label>${inner?inner(v):''}<input type="radio" name="${name}" id="${name}-${v}" value="${v}">${l}</label>`).join('');
   $(box).onchange = e => { S[name]=e.target.value; keep(); name==='range' && store.get('token') ? load() : change(); sync(); if (name==='range' && (isSample || isOwn)) $('cap').textContent = (isOwn ? 'These are your own covers.' : 'Samples shown.')+' Connect Spotify to use your own listening.' } };
@@ -1304,7 +1315,7 @@ $('undo').onclick = () => { const was = past.pop(); if (!was) return; const rang
 /* Surprise me: pairs of layout and background that are known to work, never the look you have now */
 $('shuffle').onclick = () => {
   const n = usable().length, any = a => a[Math.random()*a.length|0], picks = accents(usable()).map(p=>toHex(p.lab));
-  const full = ['wall','steps'], layout = any(LAYOUTS.map(l=>l[0]).filter(l=>l!==S.layout && (n>=8 || !full.includes(l))));
+  const full = ['wall','steps'], layout = any(LAYOUTS.map(l=>l[0]).filter(l=>l!==S.layout && l!=='vinyl' && (n>=8 || !full.includes(l))));
   const bg = any(full.includes(layout)||layout==='ranked' ? ['deep','rich','black',...picks.slice(0,3)] : ['deep','rich','light','paper','black',...picks]);
   Object.assign(S,{layout, size:any([...(SIZES[layout]||'m')]), fade:bg!=='black' && Math.random()<.8, arrange:['wall','grid','scatter'].includes(layout) && Math.random()<.5 ? 'colour' : 'played'}, isHex(bg) ? {bg:'own',tint:bg} : {bg});
   sel = null; sync(); change(); reveal('layout-'+layout); tell(LAYOUTS.find(l=>l[0]===layout)[1]+' layout');
