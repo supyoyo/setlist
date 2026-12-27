@@ -13,3 +13,9 @@ Updated December 27, 2026.
 Hands-off; make reasonable choices; stop only for money, things that cannot be undone, or a login. Put the update live only if it passes; check the live site after; put the old version back if it is broken. Then up to five small improvements: fixes can go live once they pass, design changes go on a `next` branch with before and after pictures for approval.
 Decisions: Spotify only. No Spotify logo. Wallpapers keep album covers. Spin test before the full iPhone app. Up to five friends later. Nothing cringy.
 Quality: beats speed. Run all tests after the last change and never loosen one. Look at real screenshots of every layout, lock and Home Screen, light and dark, small and large. Nothing in use gets worse; the owner stays signed in. Covers stay whole and untouched. Say what could not be tested on a real iPhone. Save after every change. If a problem fails three times, skip it and note why.
+
+## Waiting for the owner's OK (branch `next`)
+1. **Save both**: one tap saves the lock and home screen pictures as a matching pair, with steps for setting each. Tests: `web/tests/both.py` (11 layouts from both screens), Spotify test 73 of 75. Not tested on a real iPhone: whether the share sheet saves both pictures at once, and the exact wording of Apple's wallpaper buttons.
+
+## Tried and dropped
+- Choosing the clock color without reading the picture back: same result in 1,148 cases, but no faster in the test browser. Look at speed again only with timings from a real iPhone.
