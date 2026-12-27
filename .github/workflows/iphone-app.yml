@@ -1,0 +1,179 @@
+name: iPhone app
+
+# Runs only for the iphone-app branch, and only when the app itself changes.
+on:
+  push:
+    branches: [iphone-app]
+    paths: ["ios/**", ".github/workflows/iphone-app.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-app-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    outputs:
+      release: ${{ steps.release.outputs.wanted }}
+    defaults:
+      run: { working-directory: ios }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0, persist-credentials: false }
+
+      - name: Was a TestFlight build asked for?
+        id: release
+        env: { BEFORE: "${{ github.event.before }}" }
+        run: |
+          now=$(tr -cd 0-9 < RELEASE); now=${now:-0}
+          old=$(git show "$BEFORE:ios/RELEASE" 2>/dev/null | tr -cd 0-9 || true); old=${old:-$now}
+          if [ "$now" -gt "$old" ]; then wanted=true; else wanted=false; fi
+          echo "wanted=$wanted" >> "$GITHUB_OUTPUT"
+          echo "RELEASE was $old, is $now. TestFlight build: $wanted"
+
+      - name: Make the Xcode project
+        run: |
+          xcodebuild -version
+          brew install --quiet xcodegen
+          xcodegen generate
+
+      - name: Start a simulator
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          best = []
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              v = re.search(r"iOS-(\d+)-(\d+)", runtime)
+              for d in devices:
+                  if v and re.fullmatch(r"iPhone \d+( Pro)?", d["name"]):
+                      best.append((int(v[1]), int(v[2]), d["name"], d["udid"]))
+          best.sort(); print(best[-1][3]); print(best[-1], file=sys.stderr)')
+          echo "SIM=$id" >> "$GITHUB_ENV"
+          echo "PICTURES=$RUNNER_TEMP/pictures" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/pictures"
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null
+
+      - name: Build for the simulator, unsigned
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Setlist.xcodeproj -scheme Setlist \
+            -destination "id=$SIM" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | tee "$PICTURES/build.txt" | grep -E "error:|warning:|BUILD|FAILED" || { tail -40 "$PICTURES/build.txt"; exit 1; }
+
+      - name: Draw every version to pictures
+        run: |
+          set -o pipefail
+          TEST_RUNNER_PICTURES="$PICTURES" xcodebuild test-without-building -project Setlist.xcodeproj -scheme Setlist \
+            -destination "id=$SIM" -derivedDataPath build -only-testing:SetlistTests -parallel-testing-enabled NO 2>&1 \
+            | tee "$PICTURES/unit.txt" | grep -E "error:|Test Case|TEST|Executed"
+
+      - name: Watch the real widgets on the Home Screen
+        run: |
+          set -o pipefail
+          xcrun simctl io "$SIM" recordVideo --codec h264 --force "$PICTURES/screen.mov" &
+          recorder=$!
+          sleep 3; date +%s > "$PICTURES/recording-began.txt"
+          result=0
+          TEST_RUNNER_PICTURES="$PICTURES" xcodebuild test-without-building -project Setlist.xcodeproj -scheme Setlist \
+            -destination "id=$SIM" -derivedDataPath build -only-testing:SetlistUITests -parallel-testing-enabled NO 2>&1 \
+            | tee "$PICTURES/ui.txt" | grep -E "error:|Test Case|TEST|Executed" || result=1
+          kill -INT "$recorder"; wait "$recorder" || true
+          exit $result
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/pictures
+          retention-days: 14
+
+      - name: Check it also builds for a real iPhone
+        run: |
+          set -o pipefail
+          xcodebuild build -project Setlist.xcodeproj -scheme Setlist -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|BUILD"
+
+  # Sends a signed build to TestFlight. Runs only when the number in ios/RELEASE goes up.
+  # See ios/TESTFLIGHT.md. This is a public repository, so nothing here prints Xcode's full
+  # signing output, which would show the developer's name.
+  testflight:
+    needs: build
+    if: needs.build.outputs.release == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    defaults:
+      run: { working-directory: ios }
+    steps:
+      - name: Check the four secrets
+        working-directory: .
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          for name in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::These GitHub secrets are missing:$missing. Add them in Settings, Secrets and variables, Actions. ios/TESTFLIGHT.md explains each one."
+            exit 1
+          fi
+          case "$ASC_KEY_P8" in
+            *"BEGIN PRIVATE KEY"*"END PRIVATE KEY"*) echo "All four secrets are there." ;;
+            *) echo "::error::ASC_KEY_P8 does not look complete. Paste the whole .p8 file, including its BEGIN and END lines."; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+
+      - name: Build for iPhone
+        run: |
+          set -o pipefail
+          brew install --quiet xcodegen
+          xcodegen generate
+          xcodebuild archive -project Setlist.xcodeproj -scheme Setlist -configuration Release \
+            -destination "generic/platform=iOS" -archivePath build/Setlist.xcarchive \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|ARCHIVE"
+
+      - name: Sign and send to TestFlight
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          umask 077
+          work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+          printf '%s\n' "$ASC_KEY_P8" > "$work/key.p8"
+          python3 - "$work/options.plist" <<'PY'
+          import os, plistlib, sys
+          plistlib.dump({
+              "method": "app-store-connect", "destination": "upload", "signingStyle": "automatic",
+              "teamID": os.environ["APPLE_TEAM_ID"].strip(),
+              "manageAppVersionAndBuildNumber": False,
+              "testFlightInternalTestingOnly": True,
+          }, open(sys.argv[1], "wb"))
+          PY
+          if xcodebuild -exportArchive -archivePath build/Setlist.xcarchive -exportPath "$work/out" \
+              -exportOptionsPlist "$work/options.plist" -allowProvisioningUpdates \
+              -authenticationKeyPath "$work/key.p8" -authenticationKeyID "$ASC_KEY_ID" \
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID" > "$work/log.txt" 2>&1; then
+            echo "Sent. Apple usually needs a while to process a build before it appears in TestFlight."
+            exit 0
+          fi
+          # Name the likely cause without echoing the log.
+          log="$work/log.txt"; said=0
+          say() { echo "::error::$1"; said=1; }
+          grep -qiE "cloud signing permission|cloud.managed distribution" "$log" && say "The API key may not sign apps. Create a new key with Admin access and replace ASC_KEY_ID and ASC_KEY_P8."
+          grep -qiE "401|authentication credentials|not authorized|unauthenticated" "$log" && say "Apple refused the key. Check that ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 belong together."
+          grep -qiE "no suitable application|cannot find.*app|app record|error downloading app information" "$log" && say "There is no app in App Store Connect with this bundle ID yet. See step 2 in ios/TESTFLIGHT.md."
+          grep -qiE "agreement" "$log" && say "Apple has an agreement waiting. Sign in to App Store Connect and look for a notice at the top."
+          grep -qiE "bundle identifier.*(not available|cannot be registered)|identifier.*not available" "$log" && say "A bundle ID is already taken or not registered to this team."
+          grep -qiE "no profiles|provisioning profile" "$log" && say "Apple did not give a signing profile for the app or its widget."
+          [ "$said" = 1 ] || say "Signing or upload failed for a reason this job does not recognize."
+          exit 1

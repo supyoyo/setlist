@@ -1,0 +1,4 @@
+// The one place the app's identity is set. The widget adds ".widget" to it.
+APP_BUNDLE_ID = com.supyoyo.setlist
+MARKETING_VERSION = 0.1
+CURRENT_PROJECT_VERSION = 1
