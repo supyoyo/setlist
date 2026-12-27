@@ -1,0 +1,39 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Setlist.xcodeproj -scheme Setlist -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build "-only-testing:SetlistTests" -parallel-testing-enabled NO
+
+2026-12-27 08:39:03.621 xcodebuild[6252:22993] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:39:31.155857+0000 Setlist[6801:24829] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+Test Suite 'All tests' started at 2026-12-27 08:39:33.533.
+Test Suite 'SetlistTests.xctest' started at 2026-12-27 08:39:33.538.
+Test Suite 'RenderTests' started at 2026-12-27 08:39:33.539.
+Test Case '-[SetlistTests.RenderTests testFontsAreInstalled]' started.
+Test Case '-[SetlistTests.RenderTests testFontsAreInstalled]' passed (0.019 seconds).
+Test Case '-[SetlistTests.RenderTests testRefreshKeepsStep]' started.
+Test Case '-[SetlistTests.RenderTests testRefreshKeepsStep]' passed (0.001 seconds).
+Test Case '-[SetlistTests.RenderTests testStills]' started.
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-27 08:39:33.605042+0000 Setlist[6801:25130] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-27 08:39:34.231333+0000 Setlist[6801:25130] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-27 08:39:34.271643+0000 Setlist[6801:25130] [error] building pipeline plane_color-ca16feba4 took 0.666549 seconds
+Test Case '-[SetlistTests.RenderTests testStills]' passed (3.054 seconds).
+Test Case '-[SetlistTests.RenderTests testTurn]' started.
+Test Case '-[SetlistTests.RenderTests testTurn]' passed (18.078 seconds).
+Test Suite 'RenderTests' passed at 2026-12-27 08:39:54.714.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 21.151 (21.176) seconds
+Test Suite 'SetlistTests.xctest' passed at 2026-12-27 08:39:54.718.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 21.151 (21.180) seconds
+Test Suite 'All tests' passed at 2026-12-27 08:39:54.719.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 21.151 (21.186) seconds
+2026-12-27 08:39:58.860 xcodebuild[6252:22993] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:39:59.139 xcodebuild[6252:22993] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:39:59.906 xcodebuild[6252:22993] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:40:04.450 xcodebuild[6252:22993] [MT] IDETestOperationsObserverDebug: 62.965 elapsed -- Testing started completed.
+2026-12-27 08:40:04.450 xcodebuild[6252:22993] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 08:40:04.450 xcodebuild[6252:22993] [MT] IDETestOperationsObserverDebug: 62.965 sec, +62.965 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/setlist/setlist/ios/build/Logs/Test/Test-Setlist-2026.12.27_08-39-00-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

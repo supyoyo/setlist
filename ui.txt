@@ -1,0 +1,158 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Setlist.xcodeproj -scheme Setlist -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build "-only-testing:SetlistUITests" -parallel-testing-enabled NO
+
+2026-12-27 08:40:33.931 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:40:41.246099+0000 SetlistUITests-Runner[7729:28281] [Default] Running tests...
+objc[7729]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.N9Hy0P/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1059b8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.N9Hy0P/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1059ec398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-27 08:40:54.685.
+Test Suite 'SetlistUITests.xctest' started at 2026-12-27 08:40:54.686.
+Test Suite 'HomeScreenTests' started at 2026-12-27 08:40:54.686.
+Test Case '-[SetlistUITests.HomeScreenTests test1App]' started.
+    t =     0.01s Start Test at 2026-12-27 08:40:54.692
+    t =     0.09s Set Up
+    t =     0.09s Open com.supyoyo.setlist
+    t =     0.09s     Launch com.supyoyo.setlist
+2026-12-27 08:40:55.688 xcodebuild[7518:26935] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-27 08:40:55.688 xcodebuild[7518:26935] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 08:40:55.844 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     4.05s         Setting up automation session
+    t =    10.45s         Wait for com.supyoyo.setlist to idle
+    t =    12.49s Waiting 20.0s for "Which record looks best?" StaticText to exist
+    t =    13.55s     Checking `Expect predicate `existsNoRetry == 1` for object "Which record looks best?" StaticText`
+    t =    13.55s         Checking existence of `"Which record looks best?" StaticText`
+    t =    13.99s Tap "A" Button
+    t =    13.99s     Wait for com.supyoyo.setlist to idle
+    t =    14.01s     Find the "A" Button
+    t =    14.10s     Check for interrupting elements affecting "A" Button
+    t =    14.20s     Synthesize event
+    t =    14.77s     Wait for com.supyoyo.setlist to idle
+    t =    17.40s Tap "B" Button
+    t =    17.40s     Wait for com.supyoyo.setlist to idle
+    t =    17.41s     Find the "B" Button
+    t =    17.45s     Check for interrupting elements affecting "B" Button
+    t =    17.51s     Synthesize event
+    t =    17.82s     Wait for com.supyoyo.setlist to idle
+    t =    32.79s Tap "C" Button
+    t =    32.79s     Wait for com.supyoyo.setlist to idle
+    t =    32.79s     Find the "C" Button
+    t =    32.96s     Check for interrupting elements affecting "C" Button
+    t =    33.07s     Synthesize event
+    t =    33.41s     Wait for com.supyoyo.setlist to idle
+    t =    48.00s Tap "D" Button
+    t =    48.01s     Wait for com.supyoyo.setlist to idle
+    t =    48.02s     Find the "D" Button
+    t =    48.31s     Check for interrupting elements affecting "D" Button
+    t =    48.47s     Synthesize event
+    t =    48.87s     Wait for com.supyoyo.setlist to idle
+    t =    52.46s Tap "record" Button
+    t =    52.46s     Wait for com.supyoyo.setlist to idle
+    t =    52.47s     Find the "record" Button
+    t =    52.55s     Check for interrupting elements affecting "record" Button
+    t =    52.62s     Synthesize event
+    t =    52.94s     Wait for com.supyoyo.setlist to idle
+    t =    55.96s Tap "Small" Button
+    t =    55.96s     Wait for com.supyoyo.setlist to idle
+    t =    55.98s     Find the "Small" Button
+    t =    56.11s     Check for interrupting elements affecting "Small" Button
+    t =    56.17s     Synthesize event
+    t =    56.47s     Wait for com.supyoyo.setlist to idle
+    t =    59.29s Swipe up Target Application 'com.supyoyo.setlist'
+    t =    59.30s     Wait for com.supyoyo.setlist to idle
+    t =    59.30s     Find the Target Application 'com.supyoyo.setlist'
+    t =    59.37s     Check for interrupting elements affecting "Setlist" Application
+    t =    59.41s     Synthesize event
+    t =    59.85s     Wait for com.supyoyo.setlist to idle
+    t =    60.43s Tap "Show the difference" Button
+    t =    60.43s     Wait for com.supyoyo.setlist to idle
+    t =    60.44s     Find the "Show the difference" Button
+    t =    60.51s     Check for interrupting elements affecting "Show the difference" Button
+    t =    60.56s     Synthesize event
+    t =    60.88s     Wait for com.supyoyo.setlist to idle
+    t =    62.06s Tear Down
+<unknown>:0: error: -[SetlistUITests.HomeScreenTests test1App] : Critical process SetlistWidget crashed in (null)
+Test Case '-[SetlistUITests.HomeScreenTests test1App]' failed (101.310 seconds).
+Test Case '-[SetlistUITests.HomeScreenTests test2HomeScreen]' started.
+    t =     0.00s Start Test at 2026-12-27 08:42:36.006
+    t =     0.12s Set Up
+    t =     0.12s Open com.supyoyo.setlist
+    t =     0.12s     Launch com.supyoyo.setlist
+    t =     0.12s         Terminate com.supyoyo.setlist:7753
+2026-12-27 08:42:36.659 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:42:36.662 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:42:36.696 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:42:41.365 xcodebuild[7518:26935] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-27 08:42:41.366 xcodebuild[7518:26935] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 08:42:41.539 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     9.80s         Setting up automation session
+    t =    14.51s         Wait for com.supyoyo.setlist to idle
+    t =    16.54s Pressing Home button
+    t =    19.05s Pressing Home button
+    t =    19.53s Checking existence of `"Edit" Button`
+    t =    21.10s Press Application 'com.apple.springboard'[0.50, 0.72] for 2.0 seconds
+    t =    21.10s     Wait for com.apple.springboard to idle
+    t =    21.55s     Find the Application 'com.apple.springboard'
+    t =    21.74s     Check for interrupting elements affecting " " Application
+    t =    21.88s     Synthesize event
+    t =    21.89s         Find the Application 'com.apple.springboard'
+    t =    22.02s         Find the Application 'com.apple.springboard'
+    t =    22.13s         Find the Application 'com.apple.springboard'
+    t =    24.46s     Wait for com.apple.springboard to idle
+    t =    24.47s Waiting 6.0s for "Edit" Button to exist
+    t =    25.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =    25.54s         Checking existence of `"Edit" Button`
+    t =    25.63s Tap "Edit" Button
+    t =    25.63s     Wait for com.apple.springboard to idle
+    t =    25.64s     Find the "Edit" Button
+    t =    25.71s     Check for interrupting elements affecting "Edit" Button
+    t =    25.83s     Synthesize event
+    t =    27.48s     Wait for com.apple.springboard to idle
+    t =    28.40s Waiting 6.0s for "Add Widget" Button to exist
+    t =    29.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Widget" Button`
+    t =    29.46s         Checking existence of `"Add Widget" Button`
+    t =    30.97s Tap "Add Widget" Button
+    t =    30.97s     Wait for com.apple.springboard to idle
+    t =    31.16s     Find the "Add Widget" Button
+    t =    32.97s     Check for interrupting elements affecting "Add Widget" Button
+    t =    35.22s     Synthesize event
+<unknown>:0: error: -[SetlistUITests.HomeScreenTests test2HomeScreen] : Critical process SetlistWidget crashed in (null)
+    t =    40.70s Tear Down
+2026-12-27 08:43:46.320 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:43:46.489 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:43:46.576 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:45:02.109 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:45:02.113 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:45:02.115 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:45:02.461 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:45:06.684423+0000 SetlistUITests-Runner[9832:36964] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-12-27 08:45:27.649.
+Test Suite 'SetlistUITests.xctest' started at 2026-12-27 08:45:27.657.
+Test Suite 'HomeScreenTests' started at 2026-12-27 08:45:27.657.
+Test Suite 'HomeScreenTests' passed at 2026-12-27 08:45:27.657.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'SetlistUITests.xctest' passed at 2026-12-27 08:45:27.659.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 08:45:27.659.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.011) seconds
+2026-12-27 08:45:28.350 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:45:28.375 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:45:28.377 xcodebuild[7518:26935] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:46:30.417 xcodebuild[7518:26935] [MT] IDETestOperationsObserverDebug: 357.108 elapsed -- Testing started completed.
+2026-12-27 08:46:30.417 xcodebuild[7518:26935] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 08:46:30.417 xcodebuild[7518:26935] [MT] IDETestOperationsObserverDebug: 357.108 sec, +357.108 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/setlist/setlist/ios/build/Logs/Test/Test-Setlist-2026.12.27_08-40-31-+0000.xcresult
+
+Failing tests:
+	HomeScreenTests.test1App()
+	HomeScreenTests.test2HomeScreen()
+	HomeScreenTests.test2HomeScreen()
+
+** TEST EXECUTE FAILED **
+
+Testing started
