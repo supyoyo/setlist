@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setlist, the whole phone</title>
+<meta name="claude:search" content="An interactive iPhone with made-up albums: flip through a wooden record crate on the Lock Screen, unlock to a quiet Home Screen with one album sleeve among widgets and apps, play music in a stand-in for Spotify and watch the record slide out of the sleeve, or make a fresh crate in Setlist.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0;margin:0}
+:root{color-scheme:dark}
+body{background:#1b1816;color:#fff;font:500 16px/1.4 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+:focus-visible{outline:3px solid #ffd9a0;outline-offset:3px}
+main{height:100dvh;min-height:560px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding-bottom:12px;justify-items:center}
+h1{position:absolute;opacity:0;pointer-events:none}
+#phone{width:100%;max-width:480px;height:100%;container-type:size;position:relative;overflow:hidden;border-radius:0 0 30px 30px;background:#2a2521;box-shadow:0 14px 34px -14px #000;user-select:none;-webkit-user-select:none}
+.lockv #phone{width:auto;aspect-ratio:393/852;height:calc(100% - 14px);margin-top:14px;border-radius:9cqw;border-radius:38px;box-shadow:0 0 0 5px #0b0b0d,0 0 0 6px rgb(255 255 255/.18),0 20px 44px -14px #000}
+.scr{position:absolute;inset:0;overflow:hidden;transition:opacity .3s,translate .42s cubic-bezier(.3,.9,.3,1)}.scr[inert]{opacity:0;pointer-events:none}
+.app[inert]{translate:0 60px}
+#lock img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#nx{opacity:0}
+#flip{position:absolute;inset:0;width:100%;height:100%}
+.clock{position:absolute;top:9.6cqh;left:0;right:0;text-align:center;pointer-events:none;font-size:5cqw;font-weight:600;line-height:1.2}.clock b{display:block;font-size:22cqw;line-height:1;letter-spacing:-.02em}
+#pl{position:absolute;left:4cqw;right:4cqw;bottom:19cqh;display:flex;align-items:center;gap:3cqw;padding:3cqw;border-radius:6cqw;background:rgb(30 26 24/.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:4.4cqw;line-height:1.2}#pl[hidden]{display:none}#pl span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#pl i{width:13cqw;height:13cqw;border-radius:2cqw;background-size:cover;flex:none}
+.pp{width:44px;height:44px;flex:none;display:grid;place-items:center}.pp svg{width:22px;height:22px;fill:#fff}
+#home{background:radial-gradient(circle at 50% 22%,oklch(.36 .014 60),oklch(.235 .012 60) 78%)}
+.wood{position:absolute;left:2cqw;right:2cqw;bottom:-6px;height:104px;border-radius:7px 7px 0 0;background:url(img/wood.webp) center/118% 100%;box-shadow:0 -4px 14px rgb(0 0 0/.42),inset 0 2px 0 rgb(255 225 180/.35)}
+.grid{position:absolute;top:18px;left:50%;translate:-50%;width:339px;display:grid;grid-template-columns:repeat(4,60px);justify-content:space-between;row-gap:13px}
+@media(max-width:374px){.grid{zoom:.9}}
+.w{grid-column:span 2;width:156px}.w:nth-child(2){justify-self:end}.face{display:block;position:relative;width:156px;height:156px;border-radius:24px;overflow:hidden;box-shadow:0 5px 16px rgb(0 0 0/.3)}.nm{display:block;text-align:center;font-size:12px;line-height:15px;margin-top:5px}
+.wx{background:linear-gradient(#4f8fce,#86b6e2);padding:14px 16px;font-weight:700;font-size:13px;line-height:1.35}.wx b{display:block;font-size:15px}.wx em{display:block;font:500 44px/1.1 "Instrument Sans",sans-serif;margin-bottom:20px}
+#sl{background:oklch(.43 .016 60)}.set{position:absolute;inset:0;transition:translate .5s cubic-bezier(.4,0,.2,1),opacity .3s}.set .r{position:absolute;left:20px;top:24px;width:108px;height:108px;border-radius:50%;background-size:cover;filter:drop-shadow(0 2px 4px rgb(0 0 0/.4));transition:translate .8s cubic-bezier(.2,.9,.3,1)}.set .c{position:absolute;left:20px;top:20px;width:116px;height:116px;border-radius:2px;background-size:cover;box-shadow:0 4px 12px rgb(0 0 0/.42);transition:translate .8s cubic-bezier(.2,.9,.3,1)}
+.set.out .c{translate:-6px}.set.out .r{translate:26px}.set.in{translate:156px}.set.gone{translate:-156px}
+.ap{width:60px;text-align:center}.ap i,.dock i{display:grid;place-items:center;width:60px;height:60px;border-radius:14px;box-shadow:0 2px 6px rgb(0 0 0/.28)}.ap .nm{margin-inline:-14px}
+.dock{position:absolute;bottom:14px;left:50%;translate:-50%;width:339px;display:flex;justify-content:space-between}@media(max-width:374px){.dock{zoom:.9}}
+@container(max-height:535px){.r3{display:none}}@container(max-height:440px){.r2{display:none}}
+.app{background:#17181b;padding:16px 16px 14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}.app h2{font-size:21px;line-height:1.2}.app small{display:block;font-size:13px;opacity:.7;font-weight:500}
+#list{overflow-y:auto;display:grid;gap:4px;align-content:start}#list button{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:5px 8px 5px 5px;border-radius:12px;min-height:58px;line-height:1.25}#list button[aria-pressed=true]{background:rgb(255 255 255/.13)}#list i{width:48px;height:48px;border-radius:4px;background:#7b61d9 center/cover}#list span{font-size:14px;opacity:.75;display:block}#list em{font:600 13px "Instrument Sans",sans-serif}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.big{min-height:48px;border-radius:24px;background:rgb(255 255 255/.16);text-align:center;font-weight:600}.big.m{background:#fff;color:#17181b}
+#set{background:#b9d2fb;color:#111c37}#set h2{font:400 24px "Dela Gothic One",sans-serif}#set .big{background:#fff}#set .big.m{background:#111c37;color:#fff}
+.pair{display:flex;gap:18px;justify-content:center;align-items:center;min-height:0;container-type:size}.pair div{height:min(100%,300px,96cqw);aspect-ratio:393/852;border-radius:18px;overflow:hidden;background:#2a2521 center/cover;box-shadow:0 0 0 3px #0b0b0d,0 12px 22px -8px rgb(10 20 60/.6);position:relative}.pair .hm{background:radial-gradient(circle at 50% 22%,#433d38,#211d1a 78%)}.pair .hm b{position:absolute;left:0;right:0;bottom:0;height:12%;background:url(img/wood.webp) center/160% 100%}.pair .hm u{position:absolute;right:9%;top:9%;width:36%;aspect-ratio:1;border-radius:5px;background:center/cover}
+.ctl{width:100%;max-width:480px;padding:0 14px;text-align:center}#cap{min-height:44px;font-size:15.5px;text-wrap:pretty;display:grid;place-items:center}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.bar button,.mode button{min-height:44px;border-radius:22px;background:rgb(255 255 255/.13);font-weight:600;font-size:15px;text-align:center}.bar button:disabled{opacity:.4}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;padding:4px;border-radius:26px;background:rgb(255 255 255/.09)}.mode button{background:none;min-height:40px;font-size:14px}.mode [aria-pressed=true]{background:#fff;color:#1b1816}
+.note{font-size:12.5px;opacity:.7;margin-top:7px}
+@media(min-width:820px){main{grid-template:minmax(0,1fr)/auto 420px;gap:64px;justify-content:center;align-items:center;padding:28px}#phone,.lockv #phone{width:auto;max-width:none;aspect-ratio:393/852;height:min(100%,852px);margin:0;border-radius:46px;box-shadow:0 0 0 8px #0b0b0d,0 0 0 9px rgb(255 255 255/.18),0 26px 60px -18px #000}.grid{top:64px}.app{padding-top:56px}.ctl{text-align:left}#cap{font-size:22px;min-height:130px;place-items:end start}h1{position:static;opacity:1;font:400 38px/1.1 "Dela Gothic One",sans-serif}.isl{display:block!important}}
+.isl{display:none;position:absolute;z-index:9;top:1.4%;left:50%;translate:-50%;width:30cqw;height:8.8cqw;border-radius:9cqw;background:#000;pointer-events:none}.lockv .isl{display:block}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body class="lockv"><main>
+<div id="phone" role="group" aria-label="An iPhone you can use"><div class="isl"></div>
+ <section class="scr" id="lock" aria-label="Lock Screen"><img id="wl" alt="" src="img/lock2.webp"><img id="nx" alt="" src="img/lock2.webp"><div class="clock">Monday, December 28<b>9:41</b></div><button id="flip" aria-label="Flip to the next record in the crate"></button><div id="pl" hidden><i id="pi"></i><span id="pt"></span><button class="pp" data-pp></button></div></section>
+ <section class="scr" id="home" aria-label="Home Screen" inert><div class="wood"></div><div class="grid" id="grid"><div class="w"><span class="face wx"><b>Portland</b><em>58°</em>Partly cloudy<br>H:61° L:47°</span><span class="nm">Weather</span></div><div class="w"><button class="face" id="sl"></button><span class="nm">Setlist</span></div></div><div class="dock" id="dock"></div></section>
+ <section class="scr app" id="music" aria-label="Stand-in for Spotify" inert><div><h2>Pick something to play</h2><small>A stand-in for Spotify</small></div><div id="list"></div><div class="two"><button class="big m" data-home>Go Home</button><button class="big" id="ml">Lock the phone</button></div></section>
+ <section class="scr app" id="set" aria-label="Setlist" inert><div><h2>Setlist</h2><small>Lock Screen and Home Screen, as a pair</small></div><div class="pair"><div id="sa"></div><div class="hm"><u id="sb"></u><b></b></div></div><div class="two"><button class="big m" id="fresh">Fresh crate</button><button class="big" data-home>Go Home</button></div></section>
+</div>
+<div class="ctl"><h1>Setlist, the whole phone</h1><p id="cap" role="status"></p>
+ <div class="bar"><button id="ul"></button><button id="hr">An hour later</button></div>
+ <div class="mode" role="group" aria-label="What the sleeve does"><button data-m="0">Just decoration</button><button data-m="1">Follows my music</button></div>
+ <p class="note">Made-up albums and apps. A real widget can be slower.</p></div>
+</main><script>
+{ const $ = id => document.getElementById(id), A = [['Room Inside a Room','Paper Admiral'],['Carmine Weather','Odile Marchetta'],['The Last House on Linnet Road','Halvard & Moss'],['Ask Me Again on Sunday','Velour Parliament'],['Konstrukt 5','Ensemble Nord'],['Casa Sin Relojes','Patio Doble'],['Long Way to Water','Sable Ferreira'],['Picnic for One','Sunny Delgado']];
+  const bg = (k,i) => `url(img/${k}${i}.webp)`, still = matchMedia('(prefers-reduced-motion:reduce)'), POD = 99;
+  let crate = [2,0,6,1,5,3,7,4], wall = 0, pos = 1, shown = 0, out = false, music = null, screen = 'lock', follow = true, busy = false, word = '';
+  const name = i => i===POD ? 'A podcast' : A[i][0], real = () => music && music.on && music.id!==POD;
+  const ic = (c,s) => `<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg>`;
+  const G = {mail:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/>',map:'<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2.2"/>',photo:'<circle cx="12" cy="12" r="3"/><path d="M12 9V4M12 15v5M9 12H4M15 12h5M9.900 9.900L6.500 6.500M14.100 14.100l3.400 3.400M14.100 9.900l3.400-3.400M9.900 14.100l-3.400 3.400"/>',cam:'<path d="M4 8h3l1.600-2.500h6.800L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.400"/>',note:'<path d="M6 4h12v16H6zM9 9h6M9 12.500h6M9 16h3"/>',clock:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3 2"/>',bank:'<path d="M4 10l8-5 8 5zM6 10v7M10 10v7M14 10v7M18 10v7M4 19h16"/>',chat:'<path d="M4 6h16v10H11l-4 4v-4H4z"/>',news:'<path d="M5 5h14v14H5zM8 9h8M8 12.500h8M8 16h4"/>',fit:'<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/>',heart:'<path d="M12 19.500S4 14.500 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200c0 5.300-8 10.300-8 10.300z"/>',file:'<path d="M3.500 6.500h6l2 2.500h9v10h-17z"/>',phone:'<path d="M6 4h3l1.500 4.500-2 1.500a11 11 0 0 0 5 5l1.500-2 4.500 1.500v3c0 1-1 2-2 2A15.500 15.500 0 0 1 4 6c0-1 1-2 2-2z"/>',web:'<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c3 3 3 14 0 17M12 3.500c-3 3-3 14 0 17"/>',music:'<path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/>',rec:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.200" fill="#ee4b2b" stroke="none"/><circle cx="12" cy="12" r="6"  stroke-opacity=".4"/>'};
+  const apps = [['Mail','mail','#3b86f0'],['Maps','map','#4fb562'],['Photos','photo','#f3efe6'],['Camera','cam','#80858d'],['Notes','note','#f2cf5b'],['Clock','clock','#23252b'],['Bank','bank','#2ea7a0'],['Chat','chat','#4fbd6a'],['News','news','#e9574a'],['Fitness','fit','#23252b'],['Health','heart','#f6f4f0'],['Files','file','#4a90e2']], pale = c => /f3efe6|f6f4f0|f2cf5b/.test(c) ? '#2a2521' : '#fff';
+  $('grid').insertAdjacentHTML('beforeend',apps.map(([n,g,c],k)=>`<div class="ap r${1+(k>>2)}"><i style="background:${c}">${ic(pale(c),G[g])}</i><span class="nm">${n}</span></div>`).join(''));
+  $('dock').innerHTML = `<i style="background:#4fbd6a">${ic('#fff',G.phone)}</i><i style="background:#3b86f0">${ic('#fff',G.web)}</i><button data-app="music" aria-label="Open Spotify"><i style="background:#17181b">${ic('#fff',G.music)}</i></button><button data-app="set" aria-label="Open Setlist"><i style="background:#f3efe6">${ic('#17181b',G.rec)}</i></button>`;
+  const pp = on => on ? '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>';
+  const set = (i,o,c='') => `<span class="set ${o ? 'out' : ''} ${c}"><span class="r" style="background-image:${bg('rec',i)}"></span><span class="c" style="background-image:${bg('cover',i)}"></span></span>`;
+  function sleeve(i,o){          // the only place the widget changes
+    const s = $('sl'), old = s.lastElementChild, same = old && i===shown; shown = i; out = o;
+    s.setAttribute('aria-label',`${A[i][0]} by ${A[i][1]}, ${o ? 'playing' : 'record tucked in'}. Tap to change`);
+    if (same) { old.classList.toggle('out',o); return }
+    if (!old || still.matches || $('home').inert) { s.innerHTML = set(i,o); return }
+    busy = true; s.insertAdjacentHTML('beforeend',set(i,false,'in')); const n = s.lastElementChild; n.offsetWidth; old.classList.add('gone'); n.classList.remove('in');
+    setTimeout(()=>{ old.remove(); if (o && out) n.classList.add('out'); busy = false },500);
+  }
+  function check(){ if (!follow || !music || music.id===POD) return; if (music.on) sleeve(music.id,true); else if (shown===music.id) sleeve(shown,false) }
+  function paint(){
+    document.body.classList.toggle('lockv',screen==='lock'); for (const n of ['lock','home','music','set']) $(n).inert = n!==screen;
+    $('pl').hidden = !music; if (music) { $('pi').style.background = music.id===POD ? '#7b61d9' : bg('cover',music.id)+' center/cover'; $('pt').textContent = name(music.id); document.querySelectorAll('[data-pp]').forEach(b=>{ b.innerHTML = pp(music.on); b.setAttribute('aria-label',music.on ? 'Pause' : 'Play') }) }
+    $('list').innerHTML = [1,3,5,2,6,0,POD].map(i=>{ const on = music && music.id===i && music.on; return `<button data-p="${i}" aria-pressed="${!!on}"><i ${i===POD ? '' : `style="background-image:${bg('cover',i)}"`}></i><b>${name(i)}<span>${i===POD ? 'Not an album' : A[i][1]}</span></b><em>${on ? 'Pause' : 'Play'}</em></button>` }).join('');
+    $('sa').style.backgroundImage = bg('lock',crate[0]); $('sb').style.backgroundImage = bg('cover',crate[1]);
+    $('ul').textContent = screen==='lock' ? 'Unlock' : 'Lock the phone'; document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='1')===follow));
+    const on = real(); $('cap').textContent = word || (screen==='lock' ? music ? 'iPhone’s own player shows what’s on. Your crate stays behind it. Tap the crate to flip.' : 'Your crate. Tap it to flip through your records.'
+      : screen==='music' ? 'Play an album, then go Home and look at the sleeve.' : screen==='set' ? 'Your crate when you want a change. Nothing to look after.'
+      : !follow ? 'The sleeve is a picture frame for your records. Tap it for the next one.' : on && out && shown===music.id ? `Record out: you’re playing ${name(shown)}.` : on ? 'Music is playing, but the sleeve hasn’t noticed. Tap it.' : 'Tucked in, so it’s just decoration. Tap it for the next record, or open the music app in the dock.'); word = '';
+  }
+  const go = s => { screen = s; paint() };
+  function tap(){ if (busy) return;
+    if (follow && real() && !(out && shown===music.id)) { const i = music.id; sleeve(i,true); word = `It checked, and you’re playing ${name(i)}. The record slides out.` }
+    else { if (crate[pos%8]===shown) pos++; const i = crate[pos%8]; pos++; sleeve(i,false); word = real() && follow ? 'Another record, tucked in. Tap again and it goes back to your music.' : '' } paint() }
+  function flip(){ if (busy) return; busy = true; wall = (wall+1)%8; const n = $('nx'), src = `img/lock${crate[wall]}.webp`; n.src = src; (n.decode ? n.decode().catch(()=>{}) : Promise.resolve()).then(()=>{ const end = () => { $('wl').src = src; busy = false }; still.matches ? end() : n.animate([{opacity:0},{opacity:1}],{duration:380}).onfinish = end }) }
+  const home = () => { const from = screen; if (from==='music') { const was = shown, w = out; go('home'); setTimeout(()=>{ if (screen!=='home') return; check(); if (follow && music) word = music.id===POD ? 'A podcast isn’t an album, so nothing changes.' : real() ? `You left Spotify, so the sleeve changed to ${name(music.id)}.` : ''; paint() },420) } else go('home') };
+  $('sl').onclick = tap; $('flip').onclick = flip; $('ml').onclick = () => { word = music && music.on ? 'You locked straight from Spotify, so the sleeve hasn’t noticed. Unlock and tap it.' : ''; go('lock') };
+  $('ul').onclick = () => go(screen==='lock' ? 'home' : 'lock'); document.querySelectorAll('[data-home]').forEach(b=>b.onclick = home);
+  $('dock').onclick = e => { const b = e.target.closest('[data-app]'); if (b) go(b.dataset.app) };
+  $('list').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const i = +b.dataset.p; music = music && music.id===i ? {id:i,on:!music.on} : {id:i,on:true}; const y = $('list').scrollTop; paint(); $('list').scrollTop = y; $('list').querySelector(`[data-p="${i}"]`).focus({preventScroll:true}) };
+  $('phone').addEventListener('click',e=>{ if (e.target.closest('[data-pp]') && music) { music.on = !music.on; paint() } });
+  $('hr').onclick = () => { if (busy) return; const had = out; music = null; if (out) sleeve(shown,false); word = had ? 'The music ended and the record slid back in. The same sleeve stays until you change it.' : 'Nothing to do. It looks the same as you left it.'; paint() };
+  $('fresh').onclick = () => { crate = [...crate.slice(3),...crate.slice(0,3)]; wall = 0; pos = 1; $('wl').src = `img/lock${crate[0]}.webp`; if (!out) sleeve(crate[1],false); word = 'New records on both screens. On your iPhone, your shortcut swaps the Lock Screen pictures.'; paint() };
+  document.querySelector('.mode').onclick = e => { const b = e.target.closest('[data-m]'); if (!b || busy) return; follow = b.dataset.m==='1'; if (!follow && out) sleeve(shown,false); word = follow ? 'The later version. It needs a Spotify sign-in.' : 'The first version. No sign-in, and it never looks like it’s playing.'; paint() };
+  let y0 = null; $('phone').addEventListener('pointerdown',e=>{ y0 = screen==='lock' ? e.clientY : null }); addEventListener('pointerup',e=>{ if (y0!==null && y0-e.clientY>60) { go('home') } y0 = null });
+  sleeve(0,false); paint(); for (const i of A.keys()) for (const k of ['rec','cover']) new Image().src = `img/${k}${i}.webp`;
+}
+</script></body></html>
