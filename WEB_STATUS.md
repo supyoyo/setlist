@@ -11,7 +11,7 @@ Updated December 27, 2026.
 
 ## Working rules from the owner
 Hands-off; make reasonable choices; stop only for money, things that cannot be undone, or a login. Put the update live only if it passes; check the live site after; put the old version back if it is broken. Then up to five small improvements: fixes can go live once they pass, design changes go on a `next` branch with before and after pictures for approval.
-Decisions: Spotify only. No Spotify logo. Wallpapers keep album covers. Spin test before the full iPhone app. Up to five friends later. Nothing cringy.
+Decisions: Spotify only. No Spotify logo. Wallpapers keep album covers. The spin test starts first; making crates in the iPhone app may run alongside it. Up to five friends later. Nothing cringy.
 Quality: beats speed. Run all tests after the last change and never loosen one. Look at real screenshots of every layout, lock and Home Screen, light and dark, small and large. Nothing in use gets worse; the owner stays signed in. Covers stay whole and untouched. Say what could not be tested on a real iPhone. Save after every change. If a problem fails three times, skip it and note why.
 
 ## Added December 27, 2026, approved by the owner and live on `main` (commit 7d6aea5)
@@ -58,7 +58,8 @@ Under Save crate, folded steps for the Save to Setlist shortcut, which replaces 
 - Choosing the clock color without reading the picture back: same result in 1,148 cases, but no faster in the test browser. Look at speed again only with timings from a real iPhone.
 - Big record, a wallpaper with only a blank record: dropped by the owner, because wallpapers keep album covers.
 
-## On `next`, waiting for the owner's approval (December 27, 2026)
+## Live since December 27, 2026: updates by themselves, and two fixes
+To go back: commit b2173ae on `main`.
 1. **New versions show up by themselves.** The build stamps a version. On opening, the app looks for a newer one: untouched, it reloads once; later, it shows "There is a new version of Setlist" with an Update button. Offline it says nothing, and it cannot reload in a loop. Works only from the version that contains it onward. Test: `web/tests/update.py`.
 2. **Text no longer runs under the close button** in the sheets; it fades out above. Worst case before: the warning that the shortcut deletes the old crate.
 3. **Vinyl view**: closing right after skipping no longer causes a hidden drawing error. Nothing was visible.

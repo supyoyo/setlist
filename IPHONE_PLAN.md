@@ -12,7 +12,7 @@ Bring CrateKit over once: `git checkout origin/next -- iphone`, then commit it o
 
 ## The owner's decisions
 - Spotify only, and no Spotify logo. Album covers stay on the wallpapers, whole and untouched. Nothing cringy.
-- The spin test comes before the full iPhone app.
+- The spin test starts before the full iPhone app, and making crates (step 3) may run alongside it.
 - The crate is the look: a wooden crate that never changes, one album lifted out of it, a background that follows the album. Home Screen: a collage of the same covers.
 - TestFlight only when the owner asks. No outside testers, no App Store review. Up to five friends, later.
 - The repository is public: no keys, emails, Client ID or personal details in it.
@@ -46,7 +46,7 @@ No app can set the wallpaper, and there is no way around that. So Setlist makes 
 ## Step 2. The spin test on the real iPhone
 The owner plugs in the iPhone and runs it from Xcode. Ask them to look at A to D for smoothness, on light and dark, after a restart, in Always On and in StandBy. Then the one-week test in `plan/design-round2.md`. Widgets are not made to animate, so a version may stop working in a later iOS. Say so.
 
-**Question for the owner, not for you to decide:** may step 3 start during that week? Their rule says the spin test comes first.
+**Decided by the owner on December 27, 2026:** step 3 may start during that week. Do not wait for the test to end.
 
 ## Step 3. Make crates in the app
 CrateKit does the hard part, and its numbers and pictures match the web app.
@@ -91,7 +91,7 @@ All tests after the last change. Real screenshots, looked at: small and large iP
 ```
 Read IPHONE_PLAN.md on the next branch of supyoyo/setlist (git show origin/next:IPHONE_PLAN.md) and follow it from the first step that isn't done. IPHONE_STATUS.md on iphone-app says where things stand.
 
-Start with step 1: read the crash log before changing anything, and tell me in one sentence what it says. When the widget stays up, go on to step 2 and tell me when to plug in my iPhone.
+Start with step 1: read the crash log before changing anything, and tell me in one sentence what it says. When the widget stays up, go on to step 2 and tell me when to plug in my iPhone. While the one-week spin test runs, go on with step 3.
 
 Work hands-off and make reasonable choices. Only stop to ask if something costs money, can't be undone, or needs my login. Work only on the iphone-app branch and save to GitHub after every change. Don't send anything to TestFlight unless I ask. Never loosen a test to make it pass. If the same problem fails three times, skip it and note why.
 
