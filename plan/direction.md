@@ -1,3 +1,5 @@
+> **December 27, 2026, 7:46 pm: the owner dropped the widget ("just wasted space").** So no iPhone app, no Mac work and no second sign-in. What remains: the Lock Screen crate, a matching Home Screen wallpaper, and the web app. Four Home Screen ideas are in `ideas/home/`, waiting for the owner's choice. Everything below about a sleeve or widget is history.
+
 # Direction: the whole phone
 From three meetings on December 27, 2026. **Proposed, not yet approved by the owner.** Pictures: `ideas/pair/whole.py`, `real.py`. Replaces "one record out" and the wood cabinet.
 
