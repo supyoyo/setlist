@@ -68,3 +68,10 @@ Checked on this build: all suites pass, Spotify test 73 of 75, 3,168 older layou
 
 ## For the iPhone app
 `IPHONE_PLAN.md` is the only plan. `iphone/CrateKit` is tested Swift code that makes the same crates as the web app.
+
+## On `next`, waiting for the owner's OK: the full set from the app
+To go back once live: the commit that is the head of `main` before it.
+Home Screens for a crate: **Expanded** (default), **Dock** (phones with a tall screen), **Collage**, **Shelves**. A tap on the cover in the preview changes it. A color picked by hand reaches the top of the expanded wall. Save crate makes the Lock Screen pictures and the matching Home Screen, saved with two buttons, because the shortcut puts everything shared into the shuffle album. If the Home picture fails, the Lock pictures can still be saved.
+Tests: `web/tests/homes.py`, and all others. `crate.py` now closes the sheet in the middle of slowed-down work: before, a fast run finished first and nothing was interrupted. Read the exit codes: a crashed test prints no FAIL line.
+Known: Light, Paper and White still give a dark expanded wall, so that app names stay readable. At 320x568 the side buttons can touch the header with Color or Albums open.
+Not tested on a real iPhone: speed and memory in Safari, Save Image from the share sheet, the exact place of the dock, dark app names.

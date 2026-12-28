@@ -168,6 +168,7 @@ label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .from{position:relative;display:flex;align-items:center;gap:7px;min-height:44px;max-width:150px;font-weight:600;cursor:pointer}.from span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.from svg{flex:none}.from select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.from:focus-within{outline:3px solid var(--ink);outline-offset:2px;border-radius:8px}.row:has(.from:not([hidden])) #sizel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #saveboth[data-new]::after{content:attr(data-new);position:absolute;top:-6px;right:-4px;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--ink);color:var(--panel);font-size:13px;line-height:24px;text-align:center}#saveboth{position:relative}
 #digs{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}#digs canvas{position:absolute;inset:0;width:100%;height:100%}#digs div{position:absolute;inset:0;overflow:hidden}
+.row.homes{grid-template-columns:1fr}.row.homes #sizel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;font-size:15px;font-weight:600;flex:none}
 /* Rows that scroll sideways run to the edges of the panel */
 .scroll{display:flex;overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:0 12px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;flex:none}
@@ -214,7 +215,7 @@ label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .spare button{flex:none;border-radius:4px}.spare canvas{width:78px;height:78px;border-radius:4px;display:block}
 .save{width:100%;min-height:52px;border-radius:26px;background:var(--ink);color:var(--panel);font-weight:700;font-size:17px;margin-top:4px}
 .save:disabled{opacity:.5}
-.saverow{display:flex;flex-wrap:wrap;gap:8px}.saverow .save{width:auto;flex:1 0 auto;padding:0 16px}.saverow .second{flex:0 1 auto;background:var(--well);color:var(--ink)}
+#cratehomego{background:var(--well);color:var(--ink);margin-top:8px}.saverow{display:flex;flex-wrap:wrap;gap:8px}.saverow .save{width:auto;flex:1 0 auto;padding:0 16px}.saverow .second{flex:0 1 auto;background:var(--well);color:var(--ink)}
 .pics{display:flex;justify-content:center;gap:16px;text-align:center;font-size:14px;font-weight:600}.pics figure{margin:0;display:grid;gap:6px;justify-items:center}
 @media(max-height:700px){.dock{--ph:172px;--th:70px}.pane{padding:6px 0 4px;gap:6px}.acts button{min-height:66px}.edit{gap:10px}}
 @media(max-width:340px){header{flex-wrap:wrap}.side.l{left:4px}.side.r{right:4px}.side{bottom:64px}.app:has(#p-albums:not([hidden])) #shuffle{display:none}.list li{row-gap:0}.list li{grid-template-columns:48px 1fr 44px}.list li>div{grid-column:2/-1}.list [data-k^=f]{grid-column:2;justify-self:end}}
@@ -436,20 +437,29 @@ dialog img{width:auto;height:min(34dvh,300px);border-radius:18px;box-shadow:0 0 
     <li>Tap Customize Home Screen, choose Photos and pick the Home picture.</li>
     <li>If it looks blurry, turn Blur off. Tap Done.</li>
   </ol>
+  <ol id="homesteps" hidden>
+    <li>In Settings, tap Wallpaper and swipe to the one you use now.</li>
+    <li>Tap Customize, then Home Screen, then Photos. Pick this picture.</li>
+    <li>If it looks blurry, turn Blur off. Tap Done. Your Lock Screen stays as it is.</li>
+  </ol>
   <button class="save" data-close>Done</button>
 </div></dialog>
 
 <dialog id="crate" aria-labelledby="crateh"><div>
   <h2 id="crateh" tabindex="-1" autofocus>Your crate</h2>
-  <p>Tap an empty part of your Lock Screen and the album changes.</p>
+  <div class="pics" id="cratepics" hidden>
+    <figure><img id="cratelock" alt="The first Lock Screen picture"><figcaption>Lock</figcaption></figure>
+    <figure><img id="cratehome" alt="The Home Screen picture"><figcaption>Home</figcaption></figure>
+  </div>
   <p id="cratenote" role="status"></p>
   <button class="save" id="crategive">Save pictures</button>
+  <button class="save second" id="cratehomego" disabled>Save Home Screen</button>
   <button class="text" id="cratesend" hidden>Send this crate to a friend</button>
   <ol>
     <li>In Settings, tap Wallpaper, Add New Wallpaper, then Photo Shuffle.</li>
-    <li>Choose Select Photos Manually and pick these pictures.</li>
-    <li>Set the shuffle frequency to On Tap, then tap Add.</li>
-    <li>For your Home Screen, tap Home in Setlist and save that picture too. Use it under Customize Home Screen.</li>
+    <li>Choose Select Photos Manually and pick only the Lock Screen pictures.</li>
+    <li>Set the shuffle frequency to On Tap, then tap Add. Now a tap on an empty part of your Lock Screen changes the album.</li>
+    <li>For your Home Screen, tap Save Home Screen above and choose Save Image, if you haven’t yet. In Settings, Wallpaper, tap Customize under your crate, then Home Screen, and pick that picture. Turn Blur off.</li>
   </ol>
   <details class="more" id="luck"><summary>A Lock Screen button that picks a record</summary>
     <p>It replaces the flashlight or camera and opens a random album from this crate in Spotify.</p>
@@ -464,7 +474,7 @@ dialog img{width:auto;height:min(34dvh,300px);border-radius:18px;box-shadow:0 0 
     </ol>
   </details>
   <details class="more"><summary>Skip these steps next time</summary>
-    <p>A shortcut can put each new crate in its own album, and Photo Shuffle can use that album. You set it up once.</p>
+    <p>A shortcut can put each new crate in its own album, and Photo Shuffle can use that album. You set it up once. Use it only for the Lock Screen pictures.</p>
     <p><strong>This shortcut deletes your old crate, so check step 3 before you run it.</strong> Without Album is Setlist, it would try to delete all your photos. iPhone asks first and shows how many. If that is more than your last crate, tap Don’t Allow.</p>
     <ol>
       <li>In Photos, make an empty album called Setlist. Keep only crate pictures in it.</li>
@@ -504,12 +514,12 @@ const store = {
 };
 const inClaude = !!window.claude?.use;
 
-const S = {layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:'',shelves:false,mix:true,follow:true,from:'top'};
+const S = {layout:'ranked',size:'m',range:'medium_term',singles:false,bg:'deep',clock:true,arrange:'played',hidden:[],pins:[],order:{},fade:true,tint:'',home:'',hero:'',shelves:false,mix:true,follow:true,from:'top'};
 { // Saved settings are used only where they are the right kind of value and a choice this version knows
   const was = Object(store.get('settings')), kind = v => Array.isArray(v) ? 'list' : v===null ? 'none' : typeof v, ids = v => Array.isArray(v) ? v.filter(x=>typeof x==='string') : [];
   for (const k in was) if (!(k in S) || kind(was[k])===kind(S[k])) S[k] = was[k];
   S.hidden = ids(S.hidden); S.pins = ids(S.pins); S.order = Object.fromEntries(Object.entries(S.order).map(([k,v])=>[k,ids(v)]));
-  const known = {range:['medium_term','short_term','long_term'],size:['m','s','l','x'],bg:['deep','rich','light','paper','black','white','own'],arrange:['played','colour']};
+  const known = {range:['medium_term','short_term','long_term'],size:['m','s','l','x'],bg:['deep','rich','light','paper','black','white','own'],arrange:['played','colour'],home:['','expand','dock','collage','shelf']};
   for (const k in known) if (!known[k].includes(S[k])) S[k] = known[k][0];
   const sent = /^#crate=([\w-]{20,9000})$/.exec(location.hash);         // a crate from a friend, carried in the link itself
   if (sent) { try { history.replaceState(null,'',location.pathname+location.search) } catch {} const got = takeCrate(sent[1]); if (got) openFriend(got) }
@@ -1210,21 +1220,32 @@ function topCrate(o){           // mostly your top albums, with a few forgotten 
   const all = top.slice(0,room-old.length); old.forEach((a,i)=>all.splice(Math.round((i+1)*room/(old.length+1)),0,a));
   crate.old = new Set(old.map(a=>a.id)); return all;
 }
+/* The Home Screens that go with a crate. All use whole covers. Expanded: one cover at the bottom, and a wall that carries its colors up behind the apps.
+   Dock: the crate's wooden front behind the dock, with four covers standing on it. Then a collage, and shelves. */
+const HOMES = {expand:'Expanded', dock:'Dock', collage:'Collage', shelf:'Shelves'};
+const homeOf = o => { const h = o.home || (o.shelves ? 'shelf' : 'expand'); return h==='dock' && H/W<2 ? 'expand' : h };        // no room above the dock on older iPhones
+const fit = a => { const i = art.get(a.id); if (i.fit==null) { const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d',{willReadFrequently:true}); x.imageSmoothingQuality = 'high'; x.drawImage(i.mini,0,0,48,48); i.fit = suits(x.getImageData(0,0,48,48).data) } return i.fit };
+const heroes = all => all.map((a,i)=>[a,fit(a)-i*1e-6]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);       // best suited first
+const heroOf = (o,all) => all.find(a=>a.id===o.hero) || heroes(all)[0];
+function nextHero(){ const all = heroes(inCrate(S)); if (all.length<2) return; S.hero = all[(all.indexOf(heroOf(S,all))+1)%all.length].id; change(); tell(heroOf(S,all).name+' on your Home Screen') }
 function crateLook(W,H,o){
   const all = o.all || inCrate(o); if (!all.length) return {t:[],use:[],all};
   if (o.clock) { const a = all[(o.at ?? crate.at)%all.length], dig = o.layout==='crate'; return {t:tiles(W,H,1,o), use:[a], lead:dig && !o.follow ? all[0] : a, all, dig} }
-  if (!o.shelves) { const t = tiles(W,H,all.length,o); return {t, lead:all[0], all, use:o.arrange==='colour' && all.length>2 ? byColour(all,t,true) : all} }
+  const home = homeOf(o);
+  if (home==='expand') { const a = heroOf(o,all); return {t:[{x:0,y:H-W,s:W}], use:[a], lead:a, all, expand:true} }
+  if (home==='dock') { const u = W/393, top = H/u-107, s = 62, use = all.slice(0,4); return {t:use.map((_,i)=>({x:(393*(14.5+i*23.67)/100-s/2)*u, y:(top-s)*u, s:s*u, r:1})), use, lead:all[0], all, dock:top*u} }
+  if (home==='collage') { const t = tiles(W,H,all.length,o); return {t, lead:all[0], all, use:o.arrange==='colour' && all.length>2 ? byColour(all,t,true) : all} }
   const shelves = shelfLists(), use = shelves.flat(); return {t:[], use, lead:use[0], all:use, shelves};
 }
 function shelfLists(){
-  const mine = usable(), used = new Set(), whole = got => !isSample && !isOwn && ranges.every(r=>r===got || crate.lists[r]), ranges = ['short_term','medium_term','long_term'];
+  const theirs = S.from!=='top' && (lent() || THEMES[S.from]) && inCrate(S), mine = theirs || usable(), used = new Set(), whole = got => !theirs && !isSample && !isOwn && ranges.every(r=>r===got || crate.lists[r]), ranges = ['short_term','medium_term','long_term'];
   const real = whole(got), each = real ? 9 : Math.min(9,Math.max(3,Math.ceil(mine.length/3)));           // a short list is spread over the shelves
   const from = real ? ranges.map(r=>r===got ? mine : crate.lists[r].filter(fitsCrate)) : [mine,mine,mine];
   return from.map(list=>{ const row = list.filter(a=>!used.has(a.id)).slice(0,each); row.forEach(a=>used.add(a.id)); return row }).filter(row=>row.length);
 }
 /* The other two periods are only fetched when a crate layout needs them. If that fails, it uses the albums already here. */
 async function fetchShelves(){
-  const key = got; if (!isCrate(S.layout) || !S.mix && !THEMES[S.from] && (S.clock || !S.shelves) || isSample || isOwn || !store.get('token') || crate.asked===key || $('phone').classList.contains('busy')) return;
+  const key = got; if (!isCrate(S.layout) || !S.mix && !THEMES[S.from] && homeOf(S)!=='shelf' || isSample || isOwn || !store.get('token') || crate.asked===key || $('phone').classList.contains('busy')) return;
   crate.asked = key; const me = run;
   try {
     for (const r of ['short_term','medium_term','long_term']) if (r!==got && !crate.lists[r]) { const list = (await topAlbums(r)).slice(0,30); await Promise.all(list.map(a=>loadArt(a))); if (me!==run) { crate.asked = ''; return } crate.lists[r] = list }
@@ -1303,6 +1324,86 @@ const planks = (() => { let kept; return (w,h) => {        // grain, drawn once
   const cut = Math.round(h*.5); for (const [y,t] of [[0,0],[cut,-.022]]) { x.fillStyle = css([WOOD[0]+t,WOOD[1],WOOD[2]]); x.fillRect(0,y,w,h-y);
     for (let k=0;k<46;k++) { const y0 = y+rnd()*(y ? h-cut : cut), a = (rnd()-.5)*h*.05, dark = rnd()<.62; x.strokeStyle = dark ? `rgb(30 12 0/${(.04+rnd()*.13).toFixed(3)})` : `rgb(255 225 180/${(.02+rnd()*.06).toFixed(3)})`; x.lineWidth = h*(.003+rnd()*.012); x.beginPath(); x.moveTo(0,y0); x.bezierCurveTo(w*.3,y0+a,w*.65,y0-a,w,y0+a*.4); x.stroke() } }
   x.fillStyle = 'rgb(20 8 0/.55)'; x.fillRect(0,cut-h*.008,w,h*.016); x.fillStyle = 'rgb(255 225 180/.16)'; x.fillRect(0,cut+h*.008,w,h*.007); kept = {key,c}; return c } })();
+function grained(c, W, H, y1){
+  const u = W/393; c.save(); c.beginPath(); c.roundRect(8*u,y1,377*u,H-y1+20*u,6*u); c.clip(); c.drawImage(planks(Math.round(377*u),Math.round(H-y1)),8*u,y1); const e = c.createLinearGradient(0,y1,0,H); e.addColorStop(0,'rgb(255 230 190/.3)'); e.addColorStop(.025,'rgb(255 230 190/.06)'); e.addColorStop(.5,'rgb(0 0 0/0)'); e.addColorStop(1,'rgb(0 0 0/.34)'); c.fillStyle = e; c.fillRect(0,y1,W,H-y1); c.restore();
+}
+/* ----- expanded: start ----- */
+function drawExpanded(c, W, H, im, ground, small, exact) {        // exact: a color picked by hand, so the wall ends in just that
+  const h = Math.max(0, H - W), n = Math.max(4, Math.round(W * .035)), iw = im.naturalWidth || im.videoWidth || im.width;
+  const sheet = (w, h) => { const e = document.createElement('canvas'); e.width = w; e.height = h; const x = e.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high'; return x };
+  const lin = Float32Array.from({length: 256}, (_, i) => i < 11 ? i / 3294.6 : ((i / 255 + .055) / 1.055) ** 2.4);
+  const gam = Float32Array.from({length: 4097}, (_, i) => { const v = i / 4096; return 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055) });
+  const top = sheet(W, n); top.drawImage(im, 0, 0, W, W);
+  const d = top.getImageData(0, 0, W, n).data, lab = [0, 1, 2].map(() => new Float32Array(W * n));
+  for (let i = 0; i < W * n; i++) {
+    const r = lin[d[i * 4]], g = lin[d[i * 4 + 1]], b = lin[d[i * 4 + 2]];
+    const l = Math.cbrt(.4122 * r + .5363 * g + .0515 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g + .63 * b);
+    lab[0][i] = .2105 * l + .7936 * m - .0041 * s; lab[1][i] = 1.978 * l - 2.4286 * m + .4506 * s; lab[2][i] = .0259 * l + .7828 * m - .8087 * s;
+  }
+  // The cover's own grain: the typical small difference between neighbors, so that real edges do not count
+  const step = Math.max(1, Math.round(W / iw)), two = 2 * step, diff = [];
+  for (let i = two; i < W * n - two; i += 3) diff.push(Math.abs(lab[0][i] - (lab[0][i - two] + lab[0][i + two]) / 2));
+  const grain = Math.min(.05, diff.sort((a, b) => a - b)[diff.length >> 1] * 1.42);
+  // The edge at ever wider blurs; wider ones also look a little deeper into the cover
+  const blur = (a, r) => { const o = new Float32Array(W), at = i => a[i < 0 ? Math.min(W - 1, -i) : i >= W ? Math.max(0, 2 * W - 2 - i) : i]; let s = 0;
+    for (let i = -r; i <= r; i++) s += at(i); for (let i = 0; i < W; i++) { o[i] = s / (2 * r + 1); s += at(i + r + 1) - at(i - r) } return o };
+  const first = W * .0016, levels = Array.from({length: 9}, (_, k) => lab.map(a => {
+    const rows = Math.min(n, Math.ceil(step * 2 ** k)), r = Math.round(first * 2 ** k); let o = new Float32Array(W);
+    for (let y = 0; y < rows; y++) for (let i = 0; i < W; i++) o[i] += a[y * W + i] / rows;
+    if (r) for (let p = 0; p < 3; p++) o = blur(o, r); return o }));
+  const N = small ? 128 : 512, cell = W / iw > 1 ? N / Math.round(N * iw / W) : 1, G = Math.round(N / cell), seeds = new Float32Array(G * G), noise = new Float32Array(N * N); let q = 7; const rnd = () => (q = Math.imul(q, 1664525) + 1013904223 | 0) / 4294967296;
+  for (let i = 0; i < G * G; i++) seeds[i] = rnd() + rnd() + rnd();
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / cell, v = y / cell, a = u | 0, b = v | 0, f = u - a, g = v - b, a2 = (a + 1) % G, b2 = (b + 1) % G * G, b1 = b * G;
+    noise[y * N + x] = 2.6 * ((seeds[b1 + a] * (1 - f) + seeds[b1 + a2] * f) * (1 - g) + (seeds[b2 + a] * (1 - f) + seeds[b2 + a2] * f) * g) }
+  // Destination: the ground, turned toward the edge's own hue where the two would otherwise mix to mud
+  const [mL, mA, mB] = levels[8].map(o => o.reduce((s, v) => s + v, 0) / W), mC = Math.hypot(mA, mB) + 1e-6, gL = exact ? Math.min(ground[0], .42) : Math.min(ground[0], .3, Math.max(.1, mL * 1.05)), gC = ground[1] * gL / Math.max(.01, ground[0]);
+  const hue = ground[2] * Math.PI / 180, unit = v => Math.min(1, Math.max(0, v)), own = unit((mC - .012) / .05), turn = exact ? 0 : .8 * Math.max(own, unit(mC / (gC * 1.5 + .01))) * unit((1 - (mA * Math.cos(hue) + mB * Math.sin(hue)) / mC) / .5);
+  let gA = Math.cos(hue) * (1 - turn) + mA / mC * turn, gB = Math.sin(hue) * (1 - turn) + mB / mC * turn; const norm = (gC + Math.min(0, mC - gC) * turn) / Math.max(.3, Math.hypot(gA, gB)); gA *= norm; gB *= norm;
+  const tint = 1.7 * (1 - .75 * own), wall = sheet(W, Math.max(1, h)), out = wall.createImageData(W, Math.max(1, h)), p = out.data;
+  for (let y = 0; y < h; y++) {
+    const far = (h - y) / W, t = Math.min(1, (h - y) / h / .96), ease = t * t * (3 - 2 * t), near = Math.exp(-((far / .033) ** 1.6)), cap = .27 + .23 * Math.exp(-far / .4) + .53 * near, knee = .12 * (1 - near) + 1e-6, easeC = 1 - (1 - ease) ** 1.6;
+    const z = Math.min(7.999, Math.max(0, Math.log2(1 + far * W * .5 / first))), k = z | 0, f = z - k, [A, B] = [levels[k], levels[k + 1]], g = grain * (1 - .4 * t), ny = (y & N - 1) * N;
+    for (let x = 0, i = y * W * 4; x < W; x++, i += 4) {
+      let L = A[0][x] + (B[0][x] - A[0][x]) * f, a = A[1][x] + (B[1][x] - A[1][x]) * f, b = A[2][x] + (B[2][x] - A[2][x]) * f;
+      const v = L - .15 * a - cap, m = v <= -knee ? 0 : (v < knee ? (v + knee) * (v + knee) / (4 * knee) : v) / Math.max(.08, L - gL);
+      L += (gL - L) * (m + ease - m * ease) + g * noise[ny + (x & N - 1)]; a += (gA * tint - a * .5) * m; b += (gB * tint - b * .5) * m; a += (gA - a) * easeC; b += (gB - b) * easeC;
+      const l1 = L + .3963 * a + .2158 * b, u1 = L - .1056 * a - .0639 * b, s1 = L - .0895 * a - 1.2915 * b, l = l1 * l1 * l1, u = u1 * u1 * u1, s = s1 * s1 * s1, e = rnd() + .5;
+      const R = 4.0767 * l - 3.3077 * u + .231 * s, V = -1.2685 * l + 2.6098 * u - .3413 * s, S = -.0042 * l - .7034 * u + 1.7076 * s;
+      p[i] = gam[R <= 0 ? 0 : R >= 1 ? 4096 : R * 4096 | 0] + e; p[i + 1] = gam[V <= 0 ? 0 : V >= 1 ? 4096 : V * 4096 | 0] + e; p[i + 2] = gam[S <= 0 ? 0 : S >= 1 ? 4096 : S * 4096 | 0] + e; p[i + 3] = 255;
+  } }
+  wall.putImageData(out, 0, 0); c.drawImage(wall.canvas, 0, 0); for (const x of [wall, top]) x.canvas.width = x.canvas.height = 0; c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, H - W, W, W);
+}
+// How well a cover (RGBA, 48x48) suits the foot of a Home Screen under 24 apps. Higher is better, from -3.6 to 0.5.
+// Weights: names must be readable, so fine pattern (0.9), big shapes or letters (0.5) and glare (1) under them cost
+// most, and the worse of the two rows counts extra; an uneven top edge (0.8) shows as a seam or stripes in the wall,
+// and a pale one (0.4) makes a wall that hides the names of rows 1 to 4; the free band can earn at most 0.5, so a
+// striking picture never buys back unreadable names. Beauty is not measured.
+function suits(px) {
+  const N = 48, clamp = v => Math.max(0, Math.min(1, v));
+  const at = (x, y) => [0, 1, 2].map(c => px[(y * N + x) * 4 + c] / 255);
+  const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const light = p => .2126 * p[0] + .7152 * p[1] + .0722 * p[2];
+  function strip(y0, y1) {                       // rows y0 to y1, both included
+    const all = [];
+    let busy = 0, steps = 0;
+    for (let y = y0; y <= y1; y++) for (let x = 0; x < N; x++) {
+      all.push(at(x, y));
+      if (x) { busy += apart(at(x, y), at(x - 1, y)); steps++; }
+    }
+    const mean = [0, 1, 2].map(c => all.reduce((s, p) => s + p[c], 0) / all.length);
+    const spread = Math.sqrt(all.reduce((s, p) => s + apart(p, mean) ** 2, 0) / all.length);
+    const glare = all.reduce((s, p) => s + clamp((light(p) - .5) / .4), 0) / all.length;  // white text fades from .5 up
+    return { busy: clamp(busy / steps / .15), spread: clamp(spread / .35), glare };
+  }
+  const top = strip(0, 1), band = strip(24, 34);
+  const names = [strip(9, 11), strip(21, 22)].map(s => .9 * s.busy + .5 * s.spread + s.glare);
+  return .5 * band.spread - .8 * (top.busy + top.spread) / 2 - .4 * top.glare
+    - (Math.max(...names) + (names[0] + names[1]) / 2) / 2;
+}
+/* ----- expanded: end ----- */
+function woodFront(c, W, H, y, small){
+  const u = W/393; c.save(); c.shadowColor = 'rgb(0 0 0/.45)'; c.shadowBlur = 14*u; c.shadowOffsetY = -3*u; c.fillStyle = css(WOOD); c.beginPath(); c.roundRect(8*u,y,377*u,H-y+20*u,6*u); c.fill(); c.restore(); if (!small) grained(c,W,H,y);
+}
 function drawCrate(c, W, H, look, base, small, wood){
   const u = W/393, p = look.t[0], [L,C,h] = base, dark = L<PALE, tone = (d,k=1) => css([Math.max(0,Math.min(1,L<.05 ? .13+d*.9 : dark ? L+d : L-d)),C*k,h]), y0 = p.y+p.s+32*u, y1 = H-142*u, zone = y1-y0, n = look.all.length, step = (zone-20*u)/n;
   const deep = css(dark ? [L*.45,C*.7,h] : [Math.max(.16,L-.62),C*.8,h]), shape = pts => { c.beginPath(); pts.forEach(([x,y],i)=>c[i ? 'lineTo' : 'moveTo'](x,y)); c.closePath(); c.fill() };
@@ -1314,7 +1415,7 @@ function drawCrate(c, W, H, look, base, small, wood){
     c.fillStyle = labCss(pal[0]); c.fillRect(x,y,half*2,high); c.fillStyle = 'rgb(255 255 255/.32)'; c.fillRect(x,y,half*2,Math.max(1,1.2*u)); if (step>8*u) { c.fillStyle = labCss(pal[1]); c.fillRect(x,y+4*u,half*2,2*u) } });
   const g = c.createLinearGradient(0,y1,0,H); g.addColorStop(0,tone(.16)); g.addColorStop(.05,tone(.11)); g.addColorStop(1,tone(.02));
   c.save(); c.shadowColor = 'rgb(0 0 0/.45)'; c.shadowBlur = 14*u; c.shadowOffsetY = -3*u; c.fillStyle = g; c.beginPath(); c.roundRect(8*u,y1,377*u,H-y1+20*u,6*u); c.fill(); c.restore();
-  if (wood && !small) { c.save(); c.beginPath(); c.roundRect(8*u,y1,377*u,H-y1+20*u,6*u); c.clip(); c.drawImage(planks(Math.round(377*u),Math.round(H-y1)),8*u,y1); const e = c.createLinearGradient(0,y1,0,H); e.addColorStop(0,'rgb(255 230 190/.3)'); e.addColorStop(.025,'rgb(255 230 190/.06)'); e.addColorStop(.5,'rgb(0 0 0/0)'); e.addColorStop(1,'rgb(0 0 0/.34)'); c.fillStyle = e; c.fillRect(0,y1,W,H-y1); c.restore() }
+  if (wood && !small) grained(c,W,H,y1);
   c.fillStyle = deep; c.beginPath(); c.roundRect(144*u,H-86*u,105*u,28*u,14*u); c.fill();
 }
 /* In the app the old record sinks into the crate and the next one rises. The phone's own Lock Screen fades between the pictures instead. */
@@ -1335,15 +1436,30 @@ function digging(was, now){
 }
 /* Saving takes two taps: making many pictures is too slow for the share sheet to still accept the first one. */
 async function openCrate(){
-  const me = crate.job = {}, all = inCrate(S), o = {...S,clock:true}, go = $('crategive'), c = document.createElement('canvas'); c.width = W; c.height = H; crate.files = []; const x = c.getContext('2d');
+  const me = crate.job = {}, all = inCrate(S), o = {...S,clock:true}, go = $('crategive'), c = document.createElement('canvas'); c.width = W; c.height = H; crate.files = []; crate.home = null; cratePics(); $('cratehomego').disabled = true; const x = c.getContext('2d');
   go.disabled = true; $('cratenote').textContent = `Making 1 of ${all.length}`; go.textContent = 'Making your crate'; crate.link = packCrate(all).length>20 && !isOwn && (!isSample || isGuest()) ? REDIRECT+'#crate='+packCrate(all) : ''; $('cratesend').hidden = !crate.link; crate.ids = S.from==='top' ? all.map(a=>a.id) : null; $('crateh').textContent = isGuest() ? 'Your friend’s crate' : 'Your crate'; $('crate').querySelectorAll('details').forEach(d=>d.open = false); $('luck').hidden = !crate.link; crate.urls = all.map(a=>a.url).filter(u=>/^https:\/\/open\.spotify\.com\/album\/\w+$/.test(u||'')); $('luckcopy').textContent = 'Copy album links'; sheet('crate');
   for (let i=0;i<all.length;i++) {
-    await new Promise(r=>setTimeout(r)); if (crate.job!==me || !$('crate').open) { c.width = c.height = 0; crate.files = []; return }
+    await new Promise(r=>setTimeout(r)); if (crate.job!==me || !$('crate').open) { if (crate.job===me) crate.files = []; c.width = c.height = 0; return }
     $('cratenote').textContent = `Making ${i+1} of ${all.length}`; paint(x,W,H,crateLook(W,H,{...o,all,at:i}),o);
-    const b = await new Promise(r=>c.toBlob(r,'image/jpeg',.93)); if (b) crate.files.push(new File([b],`setlist-crate-${String(i+1).padStart(2,'0')}.jpg`,{type:'image/jpeg'}));
+    const b = await new Promise(r=>c.toBlob(r,'image/jpeg',.93)); if (b && crate.job===me) crate.files.push(new File([b],`setlist-crate-${String(i+1).padStart(2,'0')}.jpg`,{type:'image/jpeg'}));
   }
-  c.width = c.height = 0; if (crate.job!==me) return;
-  const n = crate.files.length; go.disabled = !n; go.textContent = n ? `Save ${n} picture${n===1?'':'s'}` : 'Try again later'; $('cratenote').textContent = n ? 'Ready. One picture for each album.' : 'The pictures could not be made.';
+  await new Promise(r=>setTimeout(r)); if (crate.job!==me) { c.width = c.height = 0; return }
+  let hb = null; try {       // the Home Screen chosen under Home. If it fails, the crate is still there to save
+    if (homeOf(S)==='shelf') await fetchShelves(); const back = {...o,clock:false}; paint(x,W,H,crateLook(W,H,{...back,all}),back); hb = await new Promise(r=>c.toBlob(r,'image/png'));
+  } catch {}
+  c.width = c.height = 0; if (crate.job!==me) return; if (!$('crate').open) { crate.files = []; return } if (hb) crate.home = new File([hb],'setlist-home.png',{type:'image/png'}); $('cratehomego').disabled = !hb; cratePics();
+  const n = crate.files.length; go.disabled = !n; go.textContent = n ? `Save ${n} for Lock Screen` : 'Try again later'; $('cratenote').textContent = n ? hb ? `Ready: ${n} for your Lock Screen, one for your Home Screen.` : `Ready: ${n} for your Lock Screen. The Home Screen picture could not be made.` : 'The pictures could not be made.';
+}
+function cratePics(){ (cratePics.urls || []).forEach(u=>URL.revokeObjectURL(u)); const ok = crate.files?.length && crate.home; cratePics.urls = ok ? [crate.files[0],crate.home].map(f=>URL.createObjectURL(f)) : []; $('cratepics').hidden = !ok; if (ok) [$('cratelock').src,$('cratehome').src] = cratePics.urls }
+/* On its own, because the Save to Setlist shortcut puts everything it gets into the Photo Shuffle album */
+async function giveHome(){
+  const f = crate.home, note = $('cratenote'); if (!f || crate.giving) return; crate.giving = true;
+  try {
+    if (inClaude) { if (!downloads) throw 0; await downloads.save({filename:f.name, data:f}); note.textContent = 'Home Screen picture saved.' }
+    else if (navigator.canShare?.({files:[f]}) && matchMedia('(pointer:coarse)').matches) { await navigator.share({files:[f]}); note.textContent = 'Now set it with step 4 below.' }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),9000); note.textContent = 'The Home Screen picture is in your downloads.' }
+  } catch (e) { if (e.name!=='AbortError') note.textContent = 'It could not be saved. Touch and hold the Home picture above instead.' }
+  finally { crate.giving = false }
 }
 function crateSaved(){ if (crate.ids && !isSample) { store.set('saved',{...store.get('saved'),[crate.ids.length]:crate.ids}); draw() } }
 /* The link holds the albums themselves, so a friend needs no account and nothing is uploaded */
@@ -1375,6 +1491,8 @@ function drawLedge(c, W, p, [L,C,h]){
 function paint(c, W, H, look, o, small){
   if (look.shelves) return paintShelves(c,W,H,look,o,small);
   const base = ground(o, toneOf(look.lead)), pt = W/390, shelf = look.t.some(p=>p.ledge); paintGround(c,W,H,base,o,look); if (look.dig) drawCrate(c,W,H,look,o.follow ? WOOD : base,small,o.follow);
+  if (look.expand) { const i = art.get(look.use[0].id); drawExpanded(c,W,H,small ? i.mini : i.im,base,small,o.bg==='own'); return base }
+  if (look.dock) woodFront(c,W,H,look.dock,small);
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';           // plenty for a blurred shadow
   if (look.lifted) return base;
   const corner = p => Math.min(pt*3.5,p.s*.035), at = (p,f) => { c.save(); c.translate(p.x+p.s/2,p.y+p.s/2); if (p.a) c.rotate(p.a); f(); c.restore() };
@@ -1424,14 +1542,17 @@ function draw(fade){
   clearTimeout(draw.t); draw.t = setTimeout(()=>cv.toBlob(b=>{ if (job===blobJob) blob=b }, 'image/png'), 250);
   const busy = $('phone').classList.contains('busy');
   $('follow').checked = S.follow && fromAlbum();
-  const crating = isCrate(S.layout); if (!saving) $('saveboth').textContent = crating ? 'Save crate' : 'Save both'; $('saveboth').setAttribute('aria-label',crating ? 'Save crate, one lock screen picture for each album' : 'Save both, one picture for the lock screen and one for the home screen'); if (crating) { fetchShelves(); fetchLent() } if (header.guest!==isGuest()) header();
+  const crating = isCrate(S.layout); if (!saving) $('saveboth').textContent = crating ? 'Save crate' : 'Save both'; $('saveboth').setAttribute('aria-label',crating ? 'Save crate, a lock screen picture for each album and a home screen picture' : 'Save both, one picture for the lock screen and one for the home screen'); if (crating) { fetchShelves(); fetchLent() } if (header.guest!==isGuest()) header();
   const before = crating && S.from==='top' && !isSample && (store.get('saved') || {})[look.all?.length], fresh = before ? look.all.filter(a=>!before.includes(a.id)).length : 0; if (fresh) $('saveboth').dataset.new = fresh+' new'; else delete $('saveboth').dataset.new;
   $('save').disabled = (busy || !use.length) && !!store.get('token'); $('saveboth').disabled = busy || !use.length;
   const when = {short_term:'the last 4 weeks',medium_term:'the last 6 months',long_term:'the last year'}[got];
   if (!busy) $('cap').textContent = isSample ? 'Your top albums as a wallpaper. Samples shown.' : !use.length ? '' : isOwn ? use.length < usable().length ? `${use.length} of your ${usable().length} covers ${use.length===1?'fits':'fit'} this layout` : use.length===1 ? 'Your cover' : `Your ${use.length} covers` : !use.length ? '' : edited() ? `Your picks from ${when}` : `Your top ${use.length === 1 ? 'album' : use.length+(use.some(a=>a.type==='single') ? ' albums and singles' : ' albums')} from ${when}`;
   if (crating && use.length && !busy) {
     if (S.clock) { const now = use[0], old = crate.old?.has(now.id), most = old ? 18 : 22; $('cap').textContent = `${now.name.length>most ? now.name.slice(0,most-1).trimEnd()+'…' : now.name}, ${old ? 'forgotten favorite' : `${look.all.indexOf(now)+1} of ${look.all.length}`}.`+(isSample && !isGuest() ? ' Samples shown.' : ''); if (/^https:\/\/open\.spotify\.com\//.test(now.url||'')) $('cap').append(' ',make('a','Open in Spotify',{href:now.url,target:'_blank',rel:'noopener'})) }
-    else if (S.shelves && !isSample) $('cap').textContent = isOwn ? 'Your covers on shelves' : 'Your 4 weeks, 6 months and year';
+    else if (homeOf(S)==='expand') { const n = use[0].name; $('cap').textContent = `${n.length>18 ? n.slice(0,17).trimEnd()+'…' : n+'.'}${look.all.length>1 ? ' Tap the cover for another.' : ''}${isSample && !isGuest() ? ' Samples shown.' : ''}` }
+    else if (homeOf(S)==='dock') $('cap').textContent = 'Your crate behind the dock.'+(isSample && !isGuest() ? ' Samples shown.' : '');
+    else if (homeOf(S)==='shelf' && !isSample) $('cap').textContent = S.from!=='top' && (lent() || THEMES[S.from]) ? 'This crate on shelves' : isOwn ? 'Your covers on shelves' : 'Top shelf: 4 weeks. Then 6 months and 1 year.';
+    else if (S.from!=='top' && (lent() || THEMES[S.from])) $('cap').textContent = `${use.length} from ${crateNames().find(([v])=>v===S.from)?.[1] ?? 'this crate'}`;
   }
   const about = `${LAYOUTS.find(l=>l[0]===S.layout)[1]} layout for the ${S.clock?'lock':'home'} screen, ${S.bg==='own'?'custom':S.bg} background, ${use.length} album${use.length===1?'':'s'}: ${use.slice(0,6).map(a=>a.name+' by '+a.artist).join(', ')}${use.length>6?` and ${use.length-6} more`:''}.`;
   cv.setAttribute('aria-label', 'Wallpaper preview. '+about); $('savimg').alt = 'Your finished wallpaper. '+about;
@@ -1448,7 +1569,7 @@ function labels(){
   $('phone').style.setProperty('--label', L>.75 ? '#111' : '#fff'); $('phone').style.setProperty('--ls', L>.75 ? 0 : .45);
 }
 const shrink = (look,k) => { const fit = (b,keys) => { if (!b) return b; b = {...b}; for (const i of keys) if (b[i]!=null) b[i] *= k; return b };
-  return {...look, t:look.t.map(p=>({...fit(p,['x','y','s']), text:fit(p.text,['x','y','w']), disc:fit(p.disc,['x','y','r']), ledge:fit(p.ledge,['x','y','w'])}))} };
+  return {...look, dock:look.dock && look.dock*k, t:look.t.map(p=>({...fit(p,['x','y','s']), text:fit(p.text,['x','y','w']), disc:fit(p.disc,['x','y','r']), ledge:fit(p.ledge,['x','y','w'])}))} };
 /* The layout buttons are small versions of the real wallpaper, drawn from your own covers. They are laid out at full size, so the same covers show. */
 function drawThumbs(){
   cancelAnimationFrame(drawThumbs.f);
@@ -1460,15 +1581,14 @@ function drawThumbs(){
   drawThumbs.f = requestAnimationFrame(()=>drawThumbs.f = requestAnimationFrame(next));
 }
 function drawSizes(){
-  const n = isCrate(S.layout) ? wholeCrate().length : usable().length, all = [...(SIZES[S.layout] || '')], crating = isCrate(S.layout), solo = S.layout==='solo', now = crating && !S.clock && S.shelves ? 'shelf' : sizeFor(S.layout,S.size);
+  const n = isCrate(S.layout) ? wholeCrate().length : usable().length, all = [...(SIZES[S.layout] || '')], crating = isCrate(S.layout), solo = S.layout==='solo', now = crating && !S.clock ? homeOf(S) : sizeFor(S.layout,S.size);
   const count = v => isCrate(S.layout) ? Math.min(n,crateSize({size:v})) : tiles(W,H,n,{...S,size:v}).length, name = {s:'Small',m:'Medium',l:'Large'};
-  const opts = solo ? all.map(v=>[v,name[v]]) : [...new Map(all.map(v=>[count(v),v]).concat(all.length && now!=='shelf' ? [[count(now),now]] : []))].sort((a,b)=>a[0]-b[0]).map(([c,v])=>[v,c]);
-  if (crating && !S.clock) opts.push(['shelf','Shelves']);
-  const show = opts.length>1 && n>0; $('sizerow').hidden = !show; $('hint').hidden = show; $('sizel').textContent = solo ? 'Size' : crating ? S.clock ? 'Albums in the crate' : 'Collage' : 'Covers';
+  const opts = crating && !S.clock ? Object.entries(HOMES).filter(([v])=>v!=='dock' || H/W>=2) : solo ? all.map(v=>[v,name[v]]) : [...new Map(all.map(v=>[count(v),v]).concat(all.length ? [[count(now),now]] : []))].sort((a,b)=>a[0]-b[0]).map(([c,v])=>[v,c]);
+  const show = opts.length>1 && n>0; $('sizerow').hidden = !show; $('hint').hidden = show; $('sizel').textContent = solo ? 'Size' : crating ? S.clock ? 'Albums in the crate' : 'Home Screen' : 'Covers';
   $('hint').textContent = !n ? '' : S.layout==='ranked' ? (!isOwn && (S.arrange==='colour' || edited()) ? 'Your first album leads. The rest get smaller.' : isOwn ? 'Your first cover leads. The rest get smaller.' : 'The more you play it, the bigger it gets.') : S.layout==='record' ? `Your first ${isOwn ? 'cover' : 'album'}, with its record.` : S.layout==='five' ? (n>4 ? `Your first five ${isOwn ? 'covers' : 'albums'}, with the first one’s record.` : `Add ${isOwn ? 'covers' : 'albums'} until you have five to fill this one.`) : S.layout==='spiral' ? 'Your first covers, from biggest to smallest.' : `With more ${isOwn ? 'covers' : 'albums'}, you can choose how many show.`;
-  $('fromrow').hidden = !crating || !show; if (crating) { const names = crateNames(), pick = names.some(([v])=>v===S.from) ? S.from : 'top', list = [...names, ...(inClaude ? [] : [['add','Add a friend’s crate…']])].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  $('fromrow').hidden = !crating || !show || !S.clock; $('sizerow').classList.toggle('homes',crating && !S.clock); if (crating) { const names = crateNames(), pick = names.some(([v])=>v===S.from) ? S.from : 'top', list = [...names, ...(inClaude ? [] : [['add','Add a friend’s crate…']])].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
     if (drawSizes.from!==list) { $('from').innerHTML = list; drawSizes.from = list } $('from').value = pick; $('fromname').textContent = names.find(([v])=>v===pick)[1] }
-  const html = opts.map(([v,l])=>`<label>${l}<input type="radio" name="size" id="size-${v}" value="${v}" aria-label="${solo || v==='shelf' ? l : l+' covers'}"></label>`).join('');
+  const html = opts.map(([v,l])=>`<label>${l}<input type="radio" name="size" id="size-${v}" value="${v}" aria-label="${solo || HOMES[v] ? l : l+' covers'}"></label>`).join('');
   if (drawSizes.was !== html) { $('size').innerHTML = html; drawSizes.was = html }
   const on = $('size-'+now); if (on) on.checked = true;
 }
@@ -1504,11 +1624,11 @@ function drawEdit(focus){
   x.setAttribute('aria-label','Done'); text.append(make('strong',a.name),make('small',{move:'Tap the cover to swap it with',replace:'Pick a cover to go here'}[sel.mode] || a.artist)); who.append(picture(a,156),text,x);
   let body;
   if (sel.mode==='move') body = strip(shown.use.filter(b=>b!==a),'Swap with',b=>swap(a.id,b.id,true));
-  else if (sel.mode==='replace') body = strip(spares(),'Use',b=>swap(a.id,b.id));
+  else if (sel.mode==='replace') body = shown.expand ? strip(shown.all.filter(b=>b!==a),'Use',b=>S.hero = b.id) : strip(spares(),'Use',b=>swap(a.id,b.id));
   else { body = make('div',null,{className:'acts'});
     const act = (icon,label,fn,off) => { const b = make('button',null,{innerHTML:svg(icon),onclick:fn,disabled:!!off}); b.append(label); body.append(b) };
-    act('move','Move',()=>choose(a.id,'move'),shown.use.length<2 && p); act('swap','Replace',()=>choose(a.id,'replace'),!p||!spares().length);
-    act('first','Make first',done(()=>makeFirst(a.id),`${a.name} is now first`),ordered()[0]===a); act('hide','Hide',done(()=>S.hidden=[...S.hidden,a.id],`${a.name} hidden`)) }
+    act('move','Move',()=>choose(a.id,'move'),shown.use.length<2 && p); act('swap','Replace',()=>choose(a.id,'replace'),!p||!(shown.expand ? shown.all.length>1 : spares().length));
+    act('first','Make first',done(()=>{ if (shown.expand) S.hero = a.id; makeFirst(a.id) },`${a.name} is now first`),ordered()[0]===a); act('hide','Hide',done(()=>S.hidden=[...S.hidden,a.id],`${a.name} hidden`)) }
   box.replaceChildren(who,body); box.hidden = false; if (focus) (sel.mode==='' ? body.querySelector('button:enabled') : x)?.focus({preventScroll:true});
 }
 const spares = () => usable().filter(a=>!shown.use.includes(a));
@@ -1520,7 +1640,7 @@ function coverAt(e){
 cv.onclick = e => {
   if ($('full').open || coverAt.swiped || e.timeStamp-(cv.tapped||-999) < 350) return;
   cv.tapped = e.timeStamp;
-  if (isCrate(S.layout)) { if (S.clock && !sel) return flip(); if (S.clock || S.shelves) return choose(null) }
+  if (isCrate(S.layout)) { if (S.clock && !sel) return flip(); if (S.clock) return choose(null); const h = homeOf(S); if (h==='expand' && !sel) return nextHero(); if (h!=='collage') return choose(null) }
   const a = coverAt(e);
   if (sel?.mode==='move' && a) { const from = sel.id; sel = null; if (a.id!==from) { swap(from,a.id,true); sync(); change(); tell('Swapped') } else drawEdit(); return }
   choose(a && a.id!==sel?.id ? a.id : null);
@@ -1599,9 +1719,9 @@ const radios = (box, name, opts, inner) => { $(box).innerHTML = opts.map(([v,l])
 radios('lay','layout',LAYOUTS,v=>`<canvas data-v="${v}" width="138" height="300" aria-hidden="true"></canvas>`);
 radios('range','range',[['short_term','4 weeks'],['medium_term','6 months'],['long_term','1 year']]);
 radios('arrange','arrange',[['played','Most played'],['colour','By color']]);
-$('size').onchange = e => { const v = e.target.value; if (v==='shelf') S.shelves = true; else { S.size = v; if (!S.clock) S.shelves = false } change() };
+$('size').onchange = e => { const v = e.target.value; if (HOMES[v]) { S.home = v; S.shelves = v==='shelf'; sel = null } else S.size = v; change() };
 $('bg').onchange = e => { drawSwatches.hold = false; const v=e.target.value; if (isHex(v)) { S.bg='own'; S.tint=v } else S.bg=v; e.target.id==='tint' && e.target.blur(); change() };
-$('bg').oninput = e => { if (e.target.id==='tint') { drawSwatches.hold = true; S.bg='own'; S.tint=e.target.value; e.target.parentElement.querySelector('i').style.background=S.tint; draw() } };
+$('bg').oninput = e => { if (e.target.id==='tint') { drawSwatches.hold = true; S.bg='own'; S.tint=e.target.value; e.target.parentElement.querySelector('i').style.background=S.tint; cancelAnimationFrame(draw.tint); draw.tint = requestAnimationFrame(()=>draw()) } };
 /* Only Deep, Rich and Light come from the album. With a fixed color the switch reads off, and turning it on picks Rich. */
 const fromAlbum = () => ['deep','rich','light'].includes(S.bg);
 $('follow').onchange = e => { S.follow = e.target.checked; if (S.follow && !fromAlbum()) S.bg = 'rich'; change() };
@@ -1819,8 +1939,8 @@ let savedUrl, opened = 0;
 const sheet = id => { document.querySelectorAll('dialog[open]').forEach(d=>d.close()); opened = Date.now(); $(id).showModal() };     // one sheet at a time
 function showSaved(hint){
   const both = showSaved.pics.length>1; [savedUrl].flat().forEach(u=>u && URL.revokeObjectURL(u)); savedUrl = showSaved.pics.map(b=>URL.createObjectURL(b));
-  $('savimg').src = savedUrl[0]; $('savcap').hidden = $('savfig').hidden = $('bothsteps').hidden = !both; $('onesteps').hidden = both; if (both) $('savimg2').src = savedUrl[1]; else $('savimg2').removeAttribute('src');
-  $('savh').textContent = both ? 'Set them as your wallpapers' : 'Set it as your wallpaper'; $('savhint').textContent = hint; sheet('saved');
+  $('savimg').src = savedUrl[0]; $('savcap').hidden = $('savfig').hidden = $('bothsteps').hidden = !both; $('onesteps').hidden = both || showSaved.home; $('homesteps').hidden = both || !showSaved.home; if (both) $('savimg2').src = savedUrl[1]; else $('savimg2').removeAttribute('src');
+  $('savh').textContent = both ? 'Set them as your wallpapers' : showSaved.home ? 'Set it as your Home Screen' : 'Set it as your wallpaper'; $('savhint').textContent = hint; sheet('saved');
 }
 $('save').onclick = () => store.get('token') || inClaude || isGuest() ? saveImage() : connect();
 let saving = false;
@@ -1830,7 +1950,8 @@ async function otherScreen(){
   const b = await new Promise(r=>c.toBlob(r,'image/png')); c.width = c.height = 0; return b;
 }
 $('saveboth').onclick = () => isCrate(S.layout) ? openCrate() : saveImage(true);
-$('crategive').onclick = giveCrate; $('cratesend').onclick = sendCrate;
+$('crategive').onclick = giveCrate; $('cratehomego').onclick = giveHome; $('crate').addEventListener('close',()=>{ if (!$('crate').open) { crate.home = null; cratePics() } });        // several megabytes
+$('cratesend').onclick = sendCrate;
 $('luckcopy').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(crate.urls.join('\n')) } catch { ok = false } $('luckcopy').textContent = ok ? `Copied ${crate.urls.length} links` : 'The links could not be copied' };
 $('from').onchange = e => { const v = e.target.value; if (v==='add') { e.target.value = S.from; $('cratelink').value = ''; $('addnote').textContent = ''; return sheet('addcrate') } S.from = v; crate.at = 0; sel = null; change() };
 $('addgo').onclick = () => { const m = /#crate=([\w-]{20,9000})/.exec($('cratelink').value), rows = m && takeCrate(m[1]); if (!rows) return void ($('addnote').textContent = 'That isn’t a crate link. Copy the whole link and try again.'); openFriend(rows); crate.at = 0; $('addcrate').close(); sync(); reveal('layout-crate'); change() }; $('crate').addEventListener('close',()=>{ if (!$('crate').open) { crate.job = null; crate.files = [] } });
@@ -1843,7 +1964,7 @@ async function saveNow(both){
   const lock = S.clock, mine = Promise.resolve(blob ?? new Promise(r=>cv.toBlob(r,'image/png'))), other = both ? otherScreen() : null;      // both start now, so a later change can't mix them
   const pics = both ? await Promise.all(lock ? [mine,other] : [other,mine]) : [await mine];
   if (pics.some(p=>!p)) return say('The picture could not be made. Try again.','Try again',draw);
-  showSaved.pics = pics;
+  showSaved.pics = pics; showSaved.home = !both && !lock;
   const files = pics.map((p,i)=>new File([p],both ? `setlist-${i ? 'home' : 'lock'}.png` : 'setlist-wallpaper.png',{type:'image/png'}));
   const it = both ? 'a picture' : 'the picture', hold = both ? 'If they are not in Photos yet, touch and hold each picture above and choose Save to Photos.' : 'If it is not in Photos yet, touch and hold the picture above and choose Save to Photos.';
   if (inClaude) {
