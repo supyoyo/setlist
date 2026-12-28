@@ -1,20 +1,20 @@
-# Direction: one record out
-From a four-person workshop, December 27, 2026. **Proposed, not yet approved by the owner.**
+# Direction: one place, on both screens
+From the second meeting, December 27, 2026. **Proposed, not yet approved by the owner.** It replaces "one record out".
 
-**Setlist is a crate of your own records, with one always left out for you.** It stays out until you have heard it, then the next one comes out.
+The owner wants "a cool lock screen and Home Screen with a little interactivity in the decor". Listening features may come along, but are not the focus: neither ruled out nor required.
 
-- **Lock Screen:** flip through the crate. Exists, unchanged.
-- **Home Screen widget:** the one record that is out. A tap opens it in Spotify. As it is played, the record rises from the sleeve and the widget says where you stopped, "6 of 11".
-- **App:** fill and save the crate.
+**Done means:** both screens look like one place made from the owner's albums, and each has one thing that is nice to tap.
 
-Which record is out: the album last started and not finished; otherwise a forgotten favorite. An ignored one goes back after a few days without a notice. If the place is uncertain, show no number. Covers stay whole. Never claim that the widget matches the wallpaper. No statistics, streaks or reminders.
+- **Lock Screen:** the crate, as it is.
+- **Home Screen:** a cabinet of the same wood. One opening shows the crate; app icons sit on plain wood, never on a cover. Picture: `ideas/pair/make.py`.
+- **The touch:** the opening is a large widget. A tap drops the album into the crate, the next one rises and the wall changes color. No text, counts or reminders. Listening fits in quietly: tapping the cover may open the album, tapping the crate brings the next. Try both on the phone.
 
-Rejected: several records at once (a list, not a suggestion), opening the album on the wallpaper, Back Tap, spinning as the main idea, playing one side.
+## Steps
+1. Web app: the wood Home Screen, complete without a widget. The collage stays as a choice.
+2. The owner lives with it for a few days. Happy without a widget is a fine ending.
+3. Mac: one new, bare widget with three built-in albums and one tap action. No Spotify, no sign-in, not based on the crashing one. Prove on the real iPhone: does the edge look like an opening, is the first tap prompt, do 20 quick taps stay clean? Albums can later come from a crate link.
+4. Then stop adding. A new idea must replace something.
 
-## Test before building, in the web app
-Permission `user-read-recently-played`; ask to reconnect if the saved sign-in lacks it, and never block wallpapers because of it. A play counts only if its context is that track's own album, type album, 6 or more tracks. An album counts as started after three plays in order from track 1 or 2, and as finished with one track left (two from 15 tracks). Spotify returns only the last 50 plays, so after a gap hide the number.
-One week. Pass: at least three of the records that were out got played, at most one wrong place in ten. If albums are rarely left midway, keep the forgotten record and drop the place.
-Also to prove on the real iPhone: whether a tap can open at the right track.
-
-## Spotify's rules, effective January 7, 2027
-The owner must decide knowingly. Artwork and names must appear with Spotify's logo and link back; covers may only be resized; lasting copies are not allowed. Wallpapers are not mentioned, but conflict with this on a plain reading. Sign-ins end after six months. Real Spotify data may not go into AI tools: use only the invented albums in `iphone/fixtures`.
+Set aside: the four-version spin test, sign-in and crate making inside the iPhone app, the weekly automation. The code stays.
+Limits: the two screens share a look, not the same album at the same moment. A large widget leaves two rows of apps and the dock. iOS may draw a glass edge around widgets.
+Spotify's rules from January 7, 2027 are still an open decision for the owner: logo with artwork, and no lasting copies.
