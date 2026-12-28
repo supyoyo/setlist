@@ -18,3 +18,10 @@ The owner wants "a cool lock screen and Home Screen with a little interactivity 
 Set aside: the four-version spin test, sign-in and crate making inside the iPhone app, the weekly automation. The code stays.
 Limits: the two screens share a look, not the same album at the same moment. A large widget leaves two rows of apps and the dock. iOS may draw a glass edge around widgets.
 Spotify's rules from January 7, 2027 are still an open decision for the owner: logo with artwork, and no lasting copies.
+
+## Update, later the same evening: made for a normal Home Screen
+The owner asked for a design that works with many apps and other widgets. This replaces the cabinet with a large widget. Pictures: `ideas/pair/real.py`. **Proposed, not yet approved.**
+- The wallpaper is quiet: one color from the crate and its wooden front behind the dock. Nothing in it depends on where icons or widgets are.
+- The album is an ordinary widget that can go anywhere, also in a Smart Stack. Small: cover with its record peeking out. Medium: cover beside a turntable. No large size.
+- One tap brings the next record. It must look right beside other apps' widgets, in every icon style iOS offers.
+- The Home Screen wallpaper then has no cover. The owner's rule says wallpapers keep covers, so this needs their OK. Keep the collage as a choice.
