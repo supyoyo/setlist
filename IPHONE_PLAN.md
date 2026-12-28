@@ -1,4 +1,6 @@
 # Setlist for iPhone: the plan
+> **ON HOLD since December 27, 2026.** The owner is choosing a simpler direction, see `plan/direction.md`. Do not start from this file; ask the owner first.
+
 For Claude Code on the owner's Mac. Written December 27, 2026. This is the only plan to follow. `plan/` is background; where it disagrees, this file wins.
 
 ## Where things are

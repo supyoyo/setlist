@@ -1,27 +1,30 @@
-# Direction: one place, on both screens
-From the second meeting, December 27, 2026. **Proposed, not yet approved by the owner.** It replaces "one record out".
+# Direction: the whole phone
+From three meetings on December 27, 2026. **Proposed, not yet approved by the owner.** Pictures: `ideas/pair/whole.py`, `real.py`. Replaces "one record out" and the wood cabinet.
 
-The owner wants "a cool lock screen and Home Screen with a little interactivity in the decor". Listening features may come along, but are not the focus: neither ruled out nor required.
+**Done means:** both screens look like one place made from the owner's albums, each has one thing that is nice to tap, and nothing needs weekly care.
 
-**Done means:** both screens look like one place made from the owner's albums, and each has one thing that is nice to tap.
+| Where | Its one job |
+|---|---|
+| Lock Screen | The crate. Tap to flip. Unchanged |
+| Home Screen | Quiet dark wallpaper, crate wood behind the dock, one small album widget among ordinary widgets and apps |
+| Setlist | Makes a fresh crate when the owner wants one |
+| Spotify | Plays music |
 
-- **Lock Screen:** the crate, as it is.
-- **Home Screen:** a cabinet of the same wood. One opening shows the crate; app icons sit on plain wood, never on a cover. Picture: `ideas/pair/make.py`.
-- **The touch:** the opening is a large widget. A tap drops the album into the crate, the next one rises and the wall changes color. No text, counts or reminders. Listening fits in quietly: tapping the cover may open the album, tapping the crate brings the next. Try both on the phone.
+## The sleeve
+**Record out: this is playing. Tucked in: decoration.** One target, the whole widget.
+- Tap while other music plays: that album appears with its record out. Nothing playing, or already right: the next record, tucked in.
+- Leaving Spotify runs a silent automation with the same check. A forum report says locking the iPhone from inside Spotify does not trigger it on iOS 27.2.1; the tap covers that.
+- The record tucks itself in when the song or album should be over, 30 minutes at most, unless a new check says otherwise. Same sleeve, no blank.
+- Podcast, ad, offline, signed out: nothing changes. No words, play symbol, progress or spinning. Cover stays full color in tinted looks.
+- The neutral panel does not take the album's color. The Lock Screen keeps its record peeking out; the rule is only for the widget.
+- Not in a Smart Stack that rotates.
 
-## Steps
-1. Web app: the wood Home Screen, complete without a widget. The collage stays as a choice.
-2. The owner lives with it for a few days. Happy without a widget is a fine ending.
-3. Mac: one new, bare widget with three built-in albums and one tap action. No Spotify, no sign-in, not based on the crashing one. Prove on the real iPhone: does the edge look like an opening, is the first tap prompt, do 20 quick taps stay clean? Albums can later come from a crate link.
-4. Then stop adding. A new idea must replace something.
+## Order
+1. Web app: the quiet Home Screen wallpaper, and the app opens on Crate with the other layouts further back. The collage stays a choice; the owner must OK a Home wallpaper without covers.
+2. Owner: the 20 minute phone setup.
+3. Mac: small widget, built-in albums, tap for the next, always tucked in. No sign-in. Albums later through a crate link.
+4. Only if missed: sign-in and "record out". Test the automation, the tap and Spotify's delay first.
+5. Maybe: medium size with the turntable, arm parked unless playing.
 
-Set aside: the four-version spin test, sign-in and crate making inside the iPhone app, the weekly automation. The code stays.
-Limits: the two screens share a look, not the same album at the same moment. A large widget leaves two rows of apps and the dock. iOS may draw a glass edge around widgets.
-Spotify's rules from January 7, 2027 are still an open decision for the owner: logo with artwork, and no lasting copies.
-
-## Update, later the same evening: made for a normal Home Screen
-The owner asked for a design that works with many apps and other widgets. This replaces the cabinet with a large widget. Pictures: `ideas/pair/real.py`. **Proposed, not yet approved.**
-- The wallpaper is quiet: one color from the crate and its wooden front behind the dock. Nothing in it depends on where icons or widgets are.
-- The album is an ordinary widget that can go anywhere, also in a Smart Stack. Small: cover with its record peeking out. Medium: cover beside a turntable. No large size.
-- One tap brings the next record. It must look right beside other apps' widgets, in every icon style iOS offers.
-- The Home Screen wallpaper then has no cover. The owner's rule says wallpapers keep covers, so this needs their OK. Keep the collage as a choice.
+Set aside: spin test, Live Activity, weekly automation, new layouts, statistics, Focus wallpapers, Shortcuts that set wallpapers.
+Friends: a crate link; pictures work on any phone. Owner's decisions still open: Spotify's rules from January 7, 2027, and how the app stays installed (paid Apple account or TestFlight).
