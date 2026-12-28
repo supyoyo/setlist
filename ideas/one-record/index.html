@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One record out</title>
+<meta name="claude:search" content="An interactive phone showing four ideas for a Setlist Home Screen widget with made-up albums. Tap the widget to open the album, play a few songs and come back to see the record risen from its sleeve, move to the next day, or lock the phone and flip through a wooden crate of records.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--bg:oklch(.265 .078 264.6)}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:500 16px/1.45 "Instrument Sans",system-ui,sans-serif;transition:background .6s;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main{min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;justify-items:center;padding:12px 16px 18px}
+h1{font:400 24px/1.1 "Dela Gothic One",sans-serif;margin:0;text-align:center}
+#phone{--p:min(82vw,calc((100dvh - 292px)*.4613),400px);width:max(var(--p),236px);aspect-ratio:393/852;container-type:size;position:relative;background:#000;border-radius:14cqw;overflow:hidden;box-shadow:0 0 0 .4rem #0c0d10,0 0 0 .48rem rgb(255 255 255/.16),0 26px 60px -18px rgb(0 0 0/.7);border-radius:44px;align-self:center;user-select:none;-webkit-user-select:none}
+.scr{position:absolute;inset:0;transition:opacity .35s,scale .35s;overflow:hidden}.scr[inert]{opacity:0;scale:.96;pointer-events:none}
+.scr>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.isl{position:absolute;z-index:9;top:1.3%;left:50%;translate:-50%;width:31cqw;height:9cqw;border-radius:9cqw;background:#000}
+.clock{position:absolute;top:9.6%;left:0;right:0;text-align:center;text-shadow:0 1px 10px rgb(0 0 0/.25)}.clock b{display:block;font-size:22cqw;line-height:1;letter-spacing:-.02em}.clock span{font-size:4.9cqw;font-weight:600}
+#lock button.all{position:absolute;inset:0;width:100%;height:100%}
+#next{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.wid{position:absolute;left:6.6cqw;right:6.6cqw;top:16.5cqw;height:42cqw;border-radius:6cqw;overflow:hidden;background:#efe6da;color:#2f1d10;box-shadow:0 2cqw 6cqw rgb(0 0 0/.35)}
+.wood{position:absolute;left:0;right:0;bottom:0;height:7.4cqw;background:url(img/wood.webp) center/cover;box-shadow:0 -.9cqw 2.4cqw rgb(60 30 10/.28);border-top:.5cqw solid #c79c6c;z-index:3}
+.alb{position:absolute;bottom:7cqw;width:24.5cqw;height:34cqw;z-index:2;transition:translate .55s cubic-bezier(.45,0,.2,1),opacity .3s}
+.alb .sl{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:1;background-size:cover;border-radius:.7cqw;box-shadow:0 .6cqw 2cqw rgb(40 20 5/.45)}
+.alb .rc{position:absolute;left:3%;bottom:1%;width:94%;aspect-ratio:1;background-size:cover;border-radius:50%;transition:translate .8s cubic-bezier(.2,.9,.3,1)}
+.alb.down{translate:0 40cqw}
+.say{position:absolute;z-index:4}.nm{font-weight:700;font-size:4.4cqw;line-height:1.18}.by{font-size:3.6cqw;color:#6c523c;line-height:1.3;margin-top:.8cqw}.of{font-size:3.7cqw;font-weight:600;color:#6c523c}.of b{font-size:9.6cqw;line-height:1;color:#2f1d10;margin-right:1.2cqw}
+.side{left:34.5cqw;right:4cqw;top:6cqw;bottom:10cqw;display:flex;flex-direction:column}.side .of{margin-top:auto}
+.lbl{bottom:1.3cqw;width:24.5cqw;text-align:center;color:#fff3e2;font-size:3.6cqw;font-weight:600}
+.hit{position:absolute;inset:0;width:100%;height:100%;z-index:5;border-radius:6cqw}
+.pill{position:absolute;z-index:6;right:4cqw;bottom:10.6cqw;height:9.6cqw;padding:0 4.4cqw;border-radius:5cqw;background:#2f1d10;color:#fff6e8;font-size:3.7cqw;font-weight:600}
+.pill::after{content:"";position:absolute;inset:-2cqw}
+.dock{position:absolute;left:3.4cqw;right:3.4cqw;bottom:3.2cqw;height:22cqw;border-radius:9cqw;background:rgb(255 255 255/.26);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;justify-content:space-around;align-items:center;padding:0 3cqw}.dock i{width:15cqw;height:15cqw;border-radius:3.6cqw}
+#play{background:var(--pb,#222);display:grid;grid-template-rows:auto 1fr auto;padding:16cqw 7cqw 7cqw;justify-items:center;text-align:center;translate:0 0;transition:translate .42s cubic-bezier(.3,.9,.3,1)}#play[inert]{translate:0 104%;opacity:1;scale:1}
+#play small{font-size:max(12px,3.4cqw);opacity:.78}#play .mid{align-self:center;width:100%}#play .pc{width:64cqw;aspect-ratio:1;border-radius:1.6cqw;background-size:cover;margin:0 auto 5cqw;box-shadow:0 3cqw 9cqw rgb(0 0 0/.45)}
+#play h2{font-size:5.6cqw;line-height:1.2;margin:0}#play p{margin:1cqw 0 4cqw;font-size:4.2cqw;opacity:.8}
+.dots{display:flex;gap:1cqw}.dots i{flex:1;height:1.6cqw;border-radius:1cqw;background:rgb(255 255 255/.25);transition:background .3s}.dots i.on{background:#fff}
+#tr{font-size:max(13px,3.8cqw);margin-top:2.6cqw}
+.acts{display:grid;gap:2.4cqw;width:100%}.acts button{min-height:max(44px,12cqw);border-radius:7cqw;font-weight:600;font-size:max(14px,4.1cqw)}.acts .m{background:#fff;color:#16181d}.acts .s{background:rgb(255 255 255/.16)}
+#cap{max-width:470px;text-align:center;margin:4px 0 0;min-height:66px;text-wrap:pretty}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:10px}.bar button,.tabs button{min-height:44px;padding:0 16px;border-radius:22px;background:rgb(255 255 255/.15);font-weight:600;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(100%,520px);margin-top:10px}.tabs button{padding:4px 6px;font-size:14px;line-height:1.15;border-radius:16px}.tabs [aria-pressed=true]{background:#fff;color:#16181d}
+.note{font-size:13px;opacity:.75;margin:10px 0 0;text-align:center}
+@media(min-width:820px){main{grid-template:1fr/1fr 1fr;column-gap:56px;max-width:1060px;margin:auto;align-items:center}#phone{--p:min(38vw,calc((100dvh - 60px)*.4613),400px);grid-area:1/1}h1{font-size:44px;text-align:left}.ctl{grid-area:1/2;justify-self:start}header{grid-area:1/2;display:none}#cap{font-size:19px;text-align:left;min-height:112px}.bar{justify-content:flex-start}.note{text-align:left}.big{display:block!important}}
+.big{display:none}
+/* On a phone the Home Screen fills the page, so the widget has its true size. The Lock Screen shows the whole picture. */
+@media(max-width:819px){header{position:absolute;opacity:0;pointer-events:none}main{height:100dvh;min-height:540px;grid-template-rows:minmax(0,1fr) auto;padding:0 0 12px;gap:8px}.ctl{padding:0 12px;display:grid;justify-items:center}#cap{min-height:46px;font-size:15px;line-height:1.4;margin:2px 0 0}.bar{margin-top:6px}.tabs{margin-top:8px}.note{font-size:12px;margin:6px 0 0}
+body:not(.lockv) #phone{width:100%;max-width:480px;height:100%;aspect-ratio:auto;border-radius:0 0 30px 30px;box-shadow:0 18px 40px -20px rgb(0 0 0/.7)}body:not(.lockv) .isl{display:none}body:not(.lockv) .bg{object-position:50% 100%}body:not(.lockv) .wid{top:6cqw}body:not(.lockv) #play{padding:4.5cqw 7cqw 5cqw}body:not(.lockv) #play .pc{width:min(52cqw,36cqh);margin-bottom:3cqw}body:not(.lockv) #play p{margin:0 0 3cqw}body:not(.lockv) .acts{grid-template-columns:1fr 1fr;gap:8px}body:not(.lockv) .acts .m{grid-column:1/3}body:not(.lockv) #pe[hidden]+#ps{grid-column:1/3}
+.lockv #phone{--p:min(82vw,calc((100dvh - 200px)*.4613));width:var(--p);margin-top:10px}}
+.acts [hidden]{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<header><h1>One record out</h1></header>
+<div id="phone" role="group" aria-label="An iPhone you can use"><div class="isl"></div>
+ <div class="scr" id="lock" inert><img class="bg" id="wall" alt="" src="img/lock0.webp"><img id="next" alt="" src="img/lock0.webp"><div class="clock"><span id="ld"></span><b>9:41</b></div><button class="all" id="flip" aria-label="Flip to the next record in the crate"></button></div>
+ <div class="scr" id="home"><img class="bg" alt="" src="img/home.webp"><div class="wid" id="wid"></div><div class="dock"><i style="background:#5cc26b"></i><i style="background:#3b86f0"></i><i style="background:#f3efe6"></i><i style="background:#e9574a"></i></div></div>
+ <div class="scr" id="play" inert><small>Spotify opens here</small><div class="mid"><div class="pc" id="pc"></div><h2 id="pn"></h2><p id="pa"></p><div class="dots" id="dots"></div><div id="tr"></div></div><div class="acts"><button class="m" id="p3"></button><button class="s" id="pe">Play to the end</button><button class="s" id="ps">Stop and go back</button></div></div>
+</div>
+<div class="ctl"><h1 class="big">One record out</h1><p id="cap" role="status"></p>
+ <div class="bar"><button id="day"></button><button id="lk">Lock Screen</button></div>
+ <div class="tabs" id="tabs" role="group" aria-label="Which idea"></div>
+ <p class="note">Four ideas for the widget. Made-up albums.</p></div>
+</main><script>
+{ const $ = id => document.getElementById(id), A = [
+  ['Room Inside a Room','Paper Admiral',11,'oklch(.265 .078 264.6)','March'],['Carmine Weather','Odile Marchetta',10,'oklch(.271 .075 26.9)','June'],['The Last House on Linnet Road','Halvard & Moss',12,'oklch(.269 .044 248)','April'],['Ask Me Again on Sunday','Velour Parliament',9,'oklch(.28 .034 125.8)','May'],
+  ['Konstrukt 5','Ensemble Nord',8,'oklch(.27 .049 24.5)','February'],['Casa Sin Relojes','Patio Doble',12,'oklch(.27 .076 9)','July'],['Long Way to Water','Sable Ferreira',10,'oklch(.278 .04 57)','August'],['Picnic for One','Sunny Delgado',11,'oklch(.28 .028 81)','April']].map(([name,by,n,bg,m],i)=>({name,by,n,bg,m,i}));
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const ideas = [['one','One record'],['few','Left out'],['crate','Little crate'],['side','One side']];
+  let idea = 'one', day = 0, out, since, at, wall = 0, cur, heard, few, side, screen = 'home', word = '', busy = false;
+  const reset = () => { heard = A.map(()=>0); out = 0; since = 0; at = 0; day = 0; few = [2,4,6]; if (idea==='few') { heard[2] = 7; heard[4] = 3 } side = null; word = '' };
+  const cover = i => `background-image:url(img/cover${i}.webp)`, rec = i => `background-image:url(img/rec${i}.webp)`;
+  const rise = i => heard[i] ? -(14 + 32*heard[i]/A[i].n) : 0;
+  const alb = (i,x,cls='',r=rise(i)) => `<div class="alb ${cls}" data-a="${i}" style="left:${x}cqw"><div class="rc" style="${rec(i)};translate:0 ${r}%"></div><div class="sl" style="${cover(i)}"></div></div>`;
+  const place = i => heard[i] ? `<div class="of"><b>${Math.min(heard[i]+1,A[i].n)}</b>of ${A[i].n}</div>` : '';
+  const go = (i,label,css='') => `<button class="hit" data-go="${i}" style="${css}" aria-label="${label}"></button>`;
+  const mins = [18,23,31];
+  function widget(cls=''){
+    const w = $('wid'), wood = '<div class="wood"></div>';
+    if (idea==='one') w.innerHTML = alb(out,5,cls)+wood+`<div class="say side"><div class="nm">${A[out].name}</div><div class="by">${A[out].by}</div>${place(out)}</div>`+go(out,`Open ${A[out].name} by ${A[out].by}${heard[out] ? `, track ${heard[out]+1} of ${A[out].n}` : ''}`);
+    if (idea==='few') { const all = [...few,...(few.length<3 ? [7] : [])]; w.innerHTML = all.map((i,k)=>alb(i,4+k*27.4,cls)).join('')+wood+all.map((i,k)=>heard[i] ? `<div class="say lbl" style="left:${4+k*27.4}cqw">${heard[i]+1} of ${A[i].n}</div>` : '').join('')+all.map((i,k)=>go(i,`Open ${A[i].name}`,`left:${4+k*27.4}cqw;width:24.5cqw`)).join('') }
+    if (idea==='crate') w.innerHTML = alb(at,5,cls,-22)+wood+`<div class="say side"><div class="nm">${A[at].name}</div><div class="by">${A[at].by}</div></div>`+go(at,`Open ${A[at].name}`)+`<button class="pill" id="flipw">Next record</button>`;
+    if (idea==='side') { if (side) w.innerHTML = alb(side.i,5,cls,-30)+wood+`<div class="say side"><div class="nm">${A[side.i].name}</div><div class="by">Side A has ended</div></div><button class="pill" data-b="1">Play side B</button>`;
+      else w.innerHTML = [0,1,2].map((i,k)=>alb(i,4+k*27.4,cls)).join('')+wood+[0,1,2].map(i=>`<div class="say lbl" style="left:${4+i*27.4}cqw">${mins[i]} min</div>`).join('')+[0,1,2].map(i=>go(i,`Play side A of ${A[i].name}, ${mins[i]} minutes`,`left:${4+i*27.4}cqw;width:24.5cqw`)).join('') }
+  }
+  function caption(){
+    const a = A[out]; let t;
+    if (screen==='lock') t = 'Your crate, as it is today. Tap to flip through it.';
+    else if (screen==='play') t = 'Play a few songs, then stop. See what happens to the record.';
+    else if (word) t = word;
+    else if (idea==='one') t = heard[out] ? `You stopped after track ${heard[out]}. It stays out until you’ve heard the rest. Tap it to carry on.` : `A favorite you haven’t played since ${a.m}. It’s out for you. Tap it to listen.`;
+    else if (idea==='few') t = few.length ? 'Every album you started and didn’t finish. Finish one and it goes away.' : 'Nothing unfinished, so one forgotten favorite is out.';
+    else if (idea==='crate') t = 'Flip through your crate right in the widget, then tap the cover to open it.';
+    else t = side ? 'The side is over and the music has stopped. Turn the record over, or leave it.' : 'Pick a record by how long you have. It plays one side, then stops.';
+    $('cap').textContent = t; $('day').textContent = `${days[day%7]}. Skip a day`; $('ld').textContent = new Date(2026,11,28+day).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}); $('lk').textContent = screen==='lock' ? 'Home Screen' : 'Lock Screen'; $('lk').disabled = $('day').disabled = screen==='play';
+    document.body.style.setProperty('--bg',screen==='lock' ? A[wall].bg : screen==='play' ? A[cur].bg : idea==='one' ? a.bg : idea==='crate' ? A[at].bg : A[0].bg);
+  }
+  function show(s){ screen = s; document.body.classList.toggle('lockv',s==='lock'); for (const n of ['lock','home']) $(n).inert = s==='play' ? true : s!==n; $('home').style.opacity = s==='play' ? 1 : ''; $('play').inert = s!=='play'; caption() }
+  const track = () => { const a = A[cur]; $('dots').innerHTML = Array.from({length:a.n},(_,k)=>`<i class="${k<heard[cur] ? 'on' : ''}"></i>`).join(''); $('tr').textContent = heard[cur]>=a.n ? 'Finished' : `Track ${heard[cur]+1} of ${a.n}`; $('pe').hidden = heard[cur]>=a.n || idea==='side'; $('p3').hidden = heard[cur]>=a.n; $('p3').textContent = idea==='side' ? heard[cur] ? 'Play side B' : 'Play side A' : 'Play 3 songs' };
+  function open(i){ if (busy) return; cur = i; word = ''; const a = A[i]; $('pc').style.cssText = cover(i); $('pn').textContent = a.name; $('pa').textContent = a.by; $('play').style.setProperty('--pb',a.bg); track(); show('play') }
+  const later = (f,ms) => setTimeout(f,matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : ms);
+  function swap(change){ busy = true; $('wid').querySelectorAll('.alb').forEach(e=>e.classList.add('down')); later(()=>{ change(); widget('down'); $('wid').offsetWidth; later(()=>{ $('wid').querySelectorAll('.alb').forEach(e=>e.classList.remove('down')); busy = false; caption() },40) },520) }
+  const pick = () => { do out = (out+1)%A.length; while (heard[out]>=A[out].n && A.some(a=>heard[a.i]<a.n)); if (heard[out]>=A[out].n) heard.fill(0); since = day };
+  function back(){
+    const a = A[cur], done = heard[cur]>=a.n; show('home');
+    if (idea==='side') { side = done || !heard[cur] ? null : {i:cur}; if (done) heard[cur] = 0; word = done ? 'Both sides played. Back in the crate.' : ''; later(()=>swap(()=>{}),250); return }
+    if (idea==='few') { if (done) { word = `${a.name} is finished, so it’s back in the crate.`; later(()=>swap(()=>{ few = few.filter(i=>i!==cur); heard[cur] = 0 }),350) } else { if (heard[cur] && !few.includes(cur)) few.push(cur); later(widgetRise,250) } return }
+    if (idea==='crate') { heard[cur] = 0; return caption() }
+    if (done) { word = `You’ve heard all of ${a.name}. It goes back in the crate, and the next one comes out.`; later(()=>{ widgetRise(); later(()=>swap(pick),900) },300) } else later(widgetRise,300);
+  }
+  function widgetRise(){ $('wid').querySelectorAll('.alb').forEach(e=>e.querySelector('.rc').style.translate = `0 ${rise(+e.dataset.a)}%`); later(()=>{ if (!busy) widget(); caption() },820) }
+  $('wid').onclick = e => { if (busy) return; const b = e.target.closest('button'); if (!b) return; if (b.id==='flipw') return swap(()=>{ at = (at+1)%A.length }); if (b.dataset.b) return open(side.i); open(+b.dataset.go) };
+  $('p3').onclick = () => { const a = A[cur]; heard[cur] = idea==='side' ? heard[cur] ? a.n : Math.ceil(a.n/2) : Math.min(a.n,heard[cur]+3); track(); if (idea==='side') later(back,900) };
+  $('pe').onclick = () => { heard[cur] = A[cur].n; track() }; $('ps').onclick = back;
+  $('lk').onclick = () => { word = ''; show(screen==='lock' ? 'home' : 'lock') };
+  $('flip').onclick = () => { if (busy) return; busy = true; wall = (wall+1)%A.length; const n = $('next'); n.src = `img/lock${wall}.webp`; (n.decode ? n.decode().catch(()=>{}) : Promise.resolve()).then(()=>{ caption(); const end = () => { $('wall').src = n.src; n.style.opacity = 0; busy = false }; matchMedia('(prefers-reduced-motion:reduce)').matches ? end() : n.animate([{opacity:0},{opacity:1}],{duration:380,fill:'none'}).onfinish = end }) };
+  $('day').onclick = () => { if (busy) return; day++; word = ''; if (idea==='one' && screen==='home') { if (!heard[out] && day-since>=3) { word = 'You left it alone for three days, so another record is out.'; return swap(pick) } word = heard[out] ? `Still out. You stopped after track ${heard[out]}.` : 'Still out, in case you want it.' } else if (idea==='one' && !heard[out] && day-since>=3) { pick(); widget() } caption(); word = '' };
+  const tabs = () => { $('tabs').innerHTML = ideas.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===idea}">${l}</button>`).join('') };
+  $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b || busy) return; idea = b.dataset.v; reset(); tabs(); widget(); show('home'); $('tabs').querySelector(`[data-v=${idea}]`).focus({preventScroll:true}) };
+  addEventListener('keydown',e=>{ if (e.key==='Escape' && screen==='play') back() });
+  reset(); tabs(); widget(); show('home'); for (const i of A.keys()) { new Image().src = `img/rec${i}.webp`; new Image().src = `img/cover${i}.webp` }
+}
+</script></body></html>
