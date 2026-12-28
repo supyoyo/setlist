@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Setlist</title>
 <meta name="claude:search" content="Setlist is a phone app that turns a person's most played albums into a lock screen wallpaper. They connect a music account, pick one of fourteen layouts, a time range and a background, reorder or hide albums, preview lock and home screens, save the image, or show albums on a spinning record player. An editor-style screen with a phone preview, colored by the top album cover. Also known as an album cover wallpaper maker or album collage generator.">
+<meta name="version" content="6bcd2689c914">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -265,15 +266,16 @@ label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 </div>
 
 <style>
-dialog{border:0;padding:0;color:var(--ink);background:var(--panel);width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:28px 28px 0 0;overflow-y:auto;overscroll-behavior:contain;animation:sheet .34s cubic-bezier(.2,.85,.25,1)}
+dialog{scroll-padding-top:72px;border:0;padding:0;color:var(--ink);background:var(--panel);width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:28px 28px 0 0;overflow-y:auto;overscroll-behavior:contain;animation:sheet .34s cubic-bezier(.2,.85,.25,1)}
 dialog::backdrop{background:rgb(0 0 0/.5);animation:fade .25s}
 @keyframes sheet{from{transform:translateY(100%)}}
 #saved{animation-name:fade}
 /* The grabber and close button stay put while a sheet scrolls */
 .grab{position:sticky;z-index:1;top:0;height:0;touch-action:none}
-.grab::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--soft);opacity:.45}
+.grab::before{content:"";z-index:1;position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--soft);opacity:.45}
 .grab::after{content:"";position:absolute;inset:0 64px auto;height:28px}
 .grab .round{position:absolute;top:14px;right:14px}
+.grab i{position:absolute;inset:0 0 auto;height:76px;background:linear-gradient(var(--panel) 72%,transparent);opacity:0;pointer-events:none;transition:opacity .15s}.moved>.grab i{opacity:1}      /* so text does not run under the close button */
 dialog>.grab+div{padding:28px 20px calc(16px + env(safe-area-inset-bottom));display:grid;gap:16px}
 dialog h2:focus{outline:0}dialog h2{font:400 22px/1.2 "Dela Gothic One","Instrument Sans",sans-serif;text-wrap:balance;padding-right:50px}
 dialog ol{padding-left:1.4em;display:grid;gap:18px}dialog li::marker{font-weight:700}
@@ -2624,7 +2626,7 @@ $('pick').onchange = e => { const f=[...e.target.files]; e.target.value=''; if (
 $('refresh').onclick = () => { for (const k in cache) delete cache[k]; $('account').close(); load().then(()=>{ if ($('msg').hidden && store.get('token')) { const c=$('cap').textContent; $('cap').textContent='Albums updated'; setTimeout(()=>{ if ($('cap').textContent==='Albums updated') $('cap').textContent=c },2500) } }) };
 $('logout').onclick = () => { store.del('token'); for (const k in cache) delete cache[k]; S.order={}; S.pins=[]; S.hidden=[]; keep(); forget(); $('account').close(); header(); load() };
 document.querySelectorAll('dialog:not(#full,#rec)').forEach(d=>{       // grabber, drag to close, and a close button that stays in view
-  const g = make('div',null,{className:'grab',innerHTML:`<button class="round" data-close aria-label="Close">${svg('close')}</button>`}); let y0; d.prepend(g);
+  const g = make('div',null,{className:'grab',innerHTML:`<i></i><button class="round" data-close aria-label="Close">${svg('close')}</button>`}); let y0; d.prepend(g); d.addEventListener('scroll',()=>d.classList.toggle('moved',d.scrollTop>14),{passive:true});
   const top = d.querySelector('h2'); top.tabIndex = -1; top.autofocus = true;       // a sheet opens on its heading
   g.addEventListener('touchstart',e=>{ y0 = e.touches[0].clientY },{passive:true});
   g.addEventListener('touchmove',e=>{ e.preventDefault(); d.style.transform = `translateY(${Math.max(0,e.touches[0].clientY-y0)}px)` },{passive:false});
@@ -2696,7 +2698,7 @@ document.querySelectorAll('dialog:not(#full,#rec)').forEach(d=>d.addEventListene
     if (still.matches) return show();
     if (swapping) return;                            // already on its way in: it comes out as the newest choice
     swapping = true; deck.classList.add('in'); motor();
-    timer = setTimeout(()=>{ show(); swapping = false; deck.classList.remove('in'); drift.currentTime = 0; motor() },560);
+    timer = setTimeout(()=>{ if (!view.open) return; show(); swapping = false; deck.classList.remove('in'); drift.currentTime = 0; motor() },560);
   }
   function wake(){ view.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(()=>view.classList.add('idle'),6000) }
   const clock = () => $('rtime').textContent = new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
@@ -2776,9 +2778,21 @@ tick(); setInterval(tick,10000);
 addEventListener('pageshow',e=>{ const p=store.get('pkce'); if (e.persisted && p && !store.get('token')) { store.set('pkce',{...p,told:true}); say("Spotify isn't connected yet. If its page showed an error, check the setup steps.",'Connect again',connect) } });
 addEventListener('online',()=>{ if (!$('msg').hidden && $('msgb').textContent === 'Try again') $('msgb').click() });
 document.addEventListener('visibilitychange',()=>{ if (!document.hidden && source.length) { tick(); draw() } });
+/* A new version shows up by itself. Right after opening, before anything is touched, the page just reloads, once. Later it asks first. */
+const versionOf = html => /<meta name="version" content="(\w{12})">/.exec(html)?.[1], version = document.querySelector('meta[name=version]').content;
+let touched = false, checked = 0; for (const e of ['pointerdown','keydown']) addEventListener(e,()=>touched = true,{capture:true});
+async function lookForUpdate(opening){
+  if (!version || inClaude || !location.protocol.startsWith('http') || Date.now()-checked<6e5) return; checked = Date.now(); let fresh;
+  try { const r = await fetch(location.href.split('#')[0],{cache:'no-cache', signal:AbortSignal.timeout?.(12000)}); fresh = r.ok && versionOf(await r.text()) } catch { checked = 0; return }          // offline: next time
+  if (!fresh || fresh===version) return;
+  let again = true; try { again = sessionStorage.getItem('setlist.update')===fresh; sessionStorage.setItem('setlist.update',fresh) } catch {}
+  if (opening && !again && !touched && performance.now()<8000 && !document.querySelector('dialog[open]')) return location.reload();
+  if ($('msg').hidden) say('There is a new version of Setlist.','Update',()=>location.reload()); else checked = 0;
+}
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden) lookForUpdate(false) });
 sync(); tab(tabs.includes(store.get('tab')) ? store.get('tab') : 'layout'); header(); reveal('layout-'+S.layout);
 new Promise(ok=>{ const l = $('fonts'); if (l.media==='all') ok(); else l.addEventListener('load',()=>setTimeout(ok,50)) }).then(()=>Promise.all([`400 20px ${FACE}`,`500 20px ${BODY}`,`600 20px ${BODY}`,`700 20px ${BODY}`].map(f=>document.fonts.load(f)))).then(()=>{ if (source.length) draw() }).catch(()=>{});
-loadOwn().then(finishSignIn).then(load, async e=>{ header(); await load(); fail(e) });
+loadOwn().then(finishSignIn).then(load, async e=>{ header(); await load(); fail(e) }).finally(()=>lookForUpdate(true));
 }
 </script>
 </body>
